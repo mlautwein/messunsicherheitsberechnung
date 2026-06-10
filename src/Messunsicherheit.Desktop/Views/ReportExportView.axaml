@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Messunsicherheit.Desktop.ViewModels.Pages"
+             x:Class="Messunsicherheit.Desktop.Views.ReportExportView"
+             x:DataType="pages:ReportExportViewModel">
+  <StackPanel Margin="16" Spacing="12">
+    <WrapPanel>
+      <Button Content="Projekt speichern" Command="{Binding SaveProjectCommand}" Margin="0,0,8,0" Padding="14,8" />
+      <Button Content="PDF" Command="{Binding ExportPdfCommand}" Margin="0,0,8,0" Padding="14,8" />
+      <Button Content="CSV" Command="{Binding ExportCsvCommand}" Margin="0,0,8,0" Padding="14,8" />
+      <Button Content="JSON" Command="{Binding ExportJsonCommand}" Padding="14,8" />
+    </WrapPanel>
+
+    <Border Padding="12" Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="1">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{Binding Workspace.ExportStatus}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Workspace.StorageLocationLabel}" Foreground="#4B5563" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>
+

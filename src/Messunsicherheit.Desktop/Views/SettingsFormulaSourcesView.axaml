@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Messunsicherheit.Desktop.ViewModels.Pages"
+             x:Class="Messunsicherheit.Desktop.Views.SettingsFormulaSourcesView"
+             x:DataType="pages:SettingsFormulaSourcesViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="16" Spacing="12">
+      <Grid ColumnDefinitions="220,*" RowDefinitions="Auto,Auto,Auto,Auto">
+        <TextBlock Text="Speicherort" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="1"
+                  ItemsSource="{Binding StorageLocations}"
+                  SelectedItem="{Binding SelectedStorageLocation}" />
+
+        <TextBlock Grid.Row="1" Text="Formelverzeichnis" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding FormulaDirectory}" />
+
+        <TextBlock Grid.Row="2" Text="Aktueller Pfad" VerticalAlignment="Center" />
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Workspace.StorageLocationLabel}" IsReadOnly="True" />
+
+        <TextBlock Grid.Row="3" Text="Profil" VerticalAlignment="Center" />
+        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Workspace.ProfileLabel}" IsReadOnly="True" />
+      </Grid>
+
+      <Button Content="Einstellungen speichern" Command="{Binding SaveSettingsCommand}" HorizontalAlignment="Left" Padding="14,8" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

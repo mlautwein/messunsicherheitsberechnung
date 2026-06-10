@@ -1,0 +1,32 @@
+{
+  "description": "Frei erfundene Dummy-Rechnung fuer den Domain-Berechnungskern. Profil iso-11352-2025.",
+  "profileId": "iso-11352-2025",
+  "input": {
+    "unit": "mg/L",
+    "measuredValue": 10.15,
+    "precisionReplicates": [10.0, 10.2, 9.8, 10.0],
+    "reference": {
+      "observedValues": [10.2, 10.1, 10.3],
+      "referenceValue": 10.0,
+      "referenceStandardUncertainty": 0.05
+    },
+    "coverageFactor": 2.0
+  },
+  "note": "expectedRoundedResult ist nach Profil iso-11352-2025 gerundet (standardUncertaintyDigits=4, relativePercentDigits=2). Die unrundeten Trace-Ausgaben sind z. B. combined=0.269258240357, expanded=0.538516480713.",
+  "expectedRoundedResult": {
+    "reportedValue": 10.15,
+    "precisionStandardUncertaintyAbsolute": 0.1633,
+    "biasStandardUncertaintyAbsolute": 0.2141,
+    "combinedStandardUncertaintyAbsolute": 0.2693,
+    "expandedUncertaintyAbsolute": 0.5385,
+    "relativeExpandedUncertaintyPercent": 5.31,
+    "selectedPresentation": "Relative"
+  },
+  "auditTrailFormulaIds": [
+    "precision.sample-standard-deviation",
+    "bias.single-reference",
+    "combination.combined-standard-uncertainty",
+    "combination.expanded-uncertainty",
+    "presentation.relative-uncertainty"
+  ]
+}

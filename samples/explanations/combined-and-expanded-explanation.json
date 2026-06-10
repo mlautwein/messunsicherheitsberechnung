@@ -1,0 +1,110 @@
+{
+  "title": "Explain Calculation",
+  "calculationProfileId": "iso-11352-2025",
+  "items": [
+    {
+      "resultName": "combinedStandardUncertainty",
+      "formulaId": "combination.combined-standard-uncertainty",
+      "formulaVersion": "2025.1",
+      "formulaName": "Kombinierte Standardunsicherheit",
+      "mathematicalNotation": "u_c = sqrt(u_precision^2 + u_bias^2 + sum(u_additional^2))",
+      "variables": [
+        {
+          "name": "u_precision",
+          "symbol": "u_precision",
+          "meaning": "Standardunsicherheit aus der Praezisionskomponente.",
+          "unitRole": "Ergebniseinheit",
+          "direction": "input"
+        },
+        {
+          "name": "u_bias",
+          "symbol": "u_bias",
+          "meaning": "Standardunsicherheit aus Bias- bzw. Richtigkeitsdaten.",
+          "unitRole": "Ergebniseinheit",
+          "direction": "input"
+        },
+        {
+          "name": "u_additional",
+          "symbol": "u_additional",
+          "meaning": "Weitere optionale Standardunsicherheitsanteile.",
+          "unitRole": "Ergebniseinheit",
+          "direction": "input"
+        },
+        {
+          "name": "combinedStandardUncertainty",
+          "symbol": "u_c",
+          "meaning": "Kombinierte Standardunsicherheit.",
+          "unitRole": "Ergebniseinheit",
+          "direction": "output"
+        }
+      ],
+      "insertedValues": [
+        {
+          "name": "u_precision",
+          "value": "0.163299316186 mg/L"
+        },
+        {
+          "name": "u_bias",
+          "value": "0.214087209644 mg/L"
+        },
+        {
+          "name": "u_additional",
+          "value": ""
+        }
+      ],
+      "intermediateResults": [],
+      "finalResult": "0.269258240357 mg/L",
+      "unit": "mg/L",
+      "rounding": "Profil: standardUncertaintyDigits",
+      "sourceReference": "GUM-kompatible Kombination; ISO 11352:2025 Top-down-Auswertung.",
+      "plausibilityWarnings": []
+    },
+    {
+      "resultName": "expandedUncertainty",
+      "formulaId": "combination.expanded-uncertainty",
+      "formulaVersion": "2025.1",
+      "formulaName": "Erweiterte Unsicherheit",
+      "mathematicalNotation": "U = k * u_c",
+      "variables": [
+        {
+          "name": "k",
+          "symbol": "k",
+          "meaning": "Erweiterungsfaktor aus dem Berechnungsprofil.",
+          "unitRole": "dimensionslos",
+          "direction": "input"
+        },
+        {
+          "name": "u_c",
+          "symbol": "u_c",
+          "meaning": "Kombinierte Standardunsicherheit, die erweitert wird.",
+          "unitRole": "Ergebniseinheit",
+          "direction": "input"
+        },
+        {
+          "name": "expandedUncertainty",
+          "symbol": "U",
+          "meaning": "Erweiterte Unsicherheit.",
+          "unitRole": "Ergebniseinheit",
+          "direction": "output"
+        }
+      ],
+      "insertedValues": [
+        {
+          "name": "k",
+          "value": "2"
+        },
+        {
+          "name": "u_c",
+          "value": "0.269258240357 mg/L"
+        }
+      ],
+      "intermediateResults": [],
+      "finalResult": "0.538516480713 mg/L",
+      "unit": "mg/L",
+      "rounding": "Profil: standardUncertaintyDigits",
+      "sourceReference": "GUM-kompatible Berichtsform; k im Profil konfiguriert.",
+      "plausibilityWarnings": []
+    }
+  ]
+}
+

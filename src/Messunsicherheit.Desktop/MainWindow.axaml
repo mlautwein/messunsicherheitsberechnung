@@ -1,0 +1,80 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Messunsicherheit.Desktop.ViewModels"
+        xmlns:pages="using:Messunsicherheit.Desktop.ViewModels.Pages"
+        xmlns:views="using:Messunsicherheit.Desktop.Views"
+        x:Class="Messunsicherheit.Desktop.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Messunsicherheit"
+        Width="1220"
+        Height="780"
+        MinWidth="1040"
+        MinHeight="680">
+  <Window.DataTemplates>
+    <DataTemplate DataType="{x:Type pages:StartProjectListViewModel}">
+      <views:StartProjectListView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type pages:NewProjectViewModel}">
+      <views:NewProjectView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type pages:MethodMasterDataViewModel}">
+      <views:MethodMasterDataView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type pages:InputDataViewModel}">
+      <views:InputDataView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type pages:CalculationViewModel}">
+      <views:CalculationView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type pages:CalculationTraceViewModel}">
+      <views:CalculationTraceView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type pages:ReportExportViewModel}">
+      <views:ReportExportView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type pages:ValidationViewModel}">
+      <views:ValidationView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type pages:SettingsFormulaSourcesViewModel}">
+      <views:SettingsFormulaSourcesView />
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid RowDefinitions="Auto,*,Auto" Background="#F4F6F8">
+    <Border Grid.Row="0" Background="#18212F" Padding="18,12">
+      <DockPanel>
+        <TextBlock Text="Messunsicherheit" Foreground="White" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding Workspace.ProfileLabel}" Foreground="#CFD7E3" Margin="18,4,0,0" />
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="240,*">
+      <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#D8DEE8" BorderThickness="0,0,1,0" Padding="10">
+        <ListBox ItemsSource="{Binding NavigationItems}"
+                 SelectedItem="{Binding SelectedNavigationItem}"
+                 Background="Transparent"
+                 BorderThickness="0">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Title}" Padding="10,8" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+
+      <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="18">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding CurrentPage.Title}" FontSize="22" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding CurrentPage.Subtitle}" Foreground="#4B5563" />
+        </StackPanel>
+        <Border Grid.Row="1" Margin="0,14,0,0" Background="White" BorderBrush="#D8DEE8" BorderThickness="1">
+          <ContentControl Content="{Binding CurrentPage}" />
+        </Border>
+      </Grid>
+    </Grid>
+
+    <Border Grid.Row="2" Background="#EEF2F7" BorderBrush="#D8DEE8" BorderThickness="0,1,0,0" Padding="16,8">
+      <TextBlock Text="{Binding Workspace.Status}" />
+    </Border>
+  </Grid>
+</Window>

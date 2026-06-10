@@ -1,0 +1,74 @@
+{
+  "id": "synthetic-001",
+  "name": "Synthetisches Validierungsbeispiel",
+  "source": "Frei erfundener Datensatz; nicht aus DIN-/AQS-BW-Unterlagen.",
+  "project": {
+    "name": "Synthetisches Validierungsprojekt",
+    "calculationProfileId": "iso-11352-2025",
+    "method": {
+      "methodName": "Synthetische Hausmethode",
+      "parameter": "Analyt P",
+      "matrix": "Wasser",
+      "unit": "mg/L",
+      "calibrationRange": {
+        "lower": 0.0,
+        "upper": 100.0,
+        "unit": "mg/L"
+      },
+      "concentrationRanges": [
+        {
+          "name": "Arbeitsbereich",
+          "lower": 0.0,
+          "upper": 100.0,
+          "unit": "mg/L",
+          "uncertaintyPresentation": "Relative"
+        }
+      ],
+      "uncertaintyMode": "Auto"
+    },
+    "precisionData": {
+      "mode": "Replicates",
+      "replicates": [10.0, 10.2, 9.8, 10.0],
+      "unit": "mg/L"
+    },
+    "biasData": {
+      "mode": "SingleReference",
+      "correctionMode": "NoCorrection",
+      "references": [
+        {
+          "name": "CRM synthetisch",
+          "observedValues": [10.2, 10.1, 10.3],
+          "referenceValue": 10.0,
+          "referenceStandardUncertainty": 0.05,
+          "unit": "mg/L"
+        }
+      ],
+      "unit": "mg/L"
+    },
+    "additionalComponents": [],
+    "resultContext": {
+      "measuredValue": 10.15,
+      "unit": "mg/L",
+      "decimalPlaces": 4
+    }
+  },
+  "expectedMetrics": [
+    {
+      "name": "reportedExpandedUncertainty",
+      "expected": 0.5385,
+      "tolerance": 0.0001,
+      "unit": "mg/L"
+    },
+    {
+      "name": "relativeUncertaintyPercent",
+      "expected": 5.31,
+      "tolerance": 0.01,
+      "unit": "%"
+    }
+  ],
+  "expectedWarningCodes": [
+    "precision.too-few-values",
+    "bias.too-few-values"
+  ]
+}
+

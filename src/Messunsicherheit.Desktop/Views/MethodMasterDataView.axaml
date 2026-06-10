@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Messunsicherheit.Desktop.ViewModels.Pages"
+             x:Class="Messunsicherheit.Desktop.Views.MethodMasterDataView"
+             x:DataType="pages:MethodMasterDataViewModel">
+  <ScrollViewer>
+    <Grid Margin="16" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+      <StackPanel>
+        <TextBlock Text="Analysenverfahren" />
+        <TextBox Text="{Binding Workspace.MethodName}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1">
+        <TextBlock Text="Parameter" />
+        <TextBox Text="{Binding Workspace.Parameter}" />
+      </StackPanel>
+      <StackPanel Grid.Row="1">
+        <TextBlock Text="Matrix" />
+        <TextBox Text="{Binding Workspace.Matrix}" />
+      </StackPanel>
+      <StackPanel Grid.Row="1" Grid.Column="1">
+        <TextBlock Text="Einheit" />
+        <TextBox Text="{Binding Workspace.Unit}" />
+      </StackPanel>
+      <StackPanel Grid.Row="2">
+        <TextBlock Text="Konzentrationsbereich von" />
+        <TextBox Text="{Binding Workspace.RangeLower}" />
+      </StackPanel>
+      <StackPanel Grid.Row="2" Grid.Column="1">
+        <TextBlock Text="Konzentrationsbereich bis" />
+        <TextBox Text="{Binding Workspace.RangeUpper}" />
+      </StackPanel>
+      <StackPanel Grid.Row="3">
+        <TextBlock Text="Grenzwert" />
+        <TextBox Text="{Binding Workspace.ReportingLimit}" />
+      </StackPanel>
+      <StackPanel Grid.Row="3" Grid.Column="1">
+        <TextBlock Text="Messergebnis" />
+        <TextBox Text="{Binding Workspace.MeasuredValue}" />
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

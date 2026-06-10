@@ -1,0 +1,146 @@
+{
+  "$schema": "../../schemas/validation-testcase.schema.json",
+  "schemaVersion": "1.0",
+  "id": "dummy-suite-001",
+  "name": "Dummy-Validierung Messunsicherheit",
+  "sourceReference": "Frei erfundene Dummy-Werte; keine DIN-/AQS-BW-/Koch-Originaldaten.",
+  "cases": [
+    {
+      "id": "dummy-case-001",
+      "name": "Dummy kombinierte und erweiterte Unsicherheit",
+      "source": "Interner Dummy-Testfall",
+      "sourceReference": "Synthetischer Testfall fuer UI und Runner.",
+      "project": {
+        "name": "Dummy-Validierungsprojekt",
+        "calculationProfileId": "iso-11352-2025",
+        "method": {
+          "methodName": "Dummy-Analysenverfahren",
+          "parameter": "Nitrat",
+          "matrix": "Wasser",
+          "unit": "mg/L",
+          "calibrationRange": {
+            "lower": 0.0,
+            "upper": 100.0,
+            "unit": "mg/L"
+          },
+          "concentrationRanges": [
+            {
+              "name": "Arbeitsbereich",
+              "lower": 0.0,
+              "upper": 100.0,
+              "unit": "mg/L",
+              "uncertaintyPresentation": "Relative"
+            }
+          ],
+          "uncertaintyMode": "Auto"
+        },
+        "precisionData": {
+          "mode": "Replicates",
+          "replicates": [10.0, 10.2, 9.8, 10.0],
+          "coversWholeAnalyticalProcess": true,
+          "unit": "mg/L"
+        },
+        "biasData": {
+          "mode": "SingleReference",
+          "correctionMode": "NoCorrection",
+          "references": [
+            {
+              "name": "Dummy CRM",
+              "observedValues": [10.2, 10.1, 10.3],
+              "referenceValue": 10.0,
+              "referenceStandardUncertainty": 0.05,
+              "unit": "mg/L"
+            }
+          ],
+          "unit": "mg/L"
+        },
+        "additionalComponents": [],
+        "resultContext": {
+          "measuredValue": 10.15,
+          "unit": "mg/L",
+          "decimalPlaces": 4
+        }
+      },
+      "expectedFinalResults": [
+        {
+          "name": "precisionStandardUncertainty",
+          "expected": 0.1633,
+          "tolerance": 0.0001,
+          "unit": "mg/L",
+          "sourceReference": "Dummy Erwartungswert"
+        },
+        {
+          "name": "biasStandardUncertainty",
+          "expected": 0.2141,
+          "tolerance": 0.0001,
+          "unit": "mg/L",
+          "sourceReference": "Dummy Erwartungswert"
+        },
+        {
+          "name": "combinedStandardUncertainty",
+          "expected": 0.2693,
+          "tolerance": 0.0001,
+          "unit": "mg/L",
+          "sourceReference": "Dummy Erwartungswert"
+        },
+        {
+          "name": "expandedUncertainty",
+          "expected": 0.5385,
+          "tolerance": 0.0001,
+          "unit": "mg/L",
+          "sourceReference": "Dummy Erwartungswert"
+        },
+        {
+          "name": "relativeUncertaintyPercent",
+          "expected": 5.31,
+          "tolerance": 0.01,
+          "unit": "%",
+          "sourceReference": "Dummy Erwartungswert"
+        }
+      ],
+      "expectedIntermediateResults": [
+        {
+          "stepId": "precision-replicates",
+          "valueKind": "intermediate",
+          "name": "mean",
+          "expected": 10.0,
+          "tolerance": 0.0001,
+          "unit": "mg/L",
+          "sourceReference": "Dummy Erwartungswert"
+        },
+        {
+          "stepId": "bias-single-reference",
+          "valueKind": "intermediate",
+          "name": "meanObserved",
+          "expected": 10.2,
+          "tolerance": 0.0001,
+          "unit": "mg/L",
+          "sourceReference": "Dummy Erwartungswert"
+        },
+        {
+          "stepId": "combined-standard-uncertainty",
+          "valueKind": "output",
+          "name": "combinedStandardUncertainty",
+          "expected": 0.269258240357,
+          "tolerance": 0.000000001,
+          "unit": "mg/L",
+          "sourceReference": "Dummy Erwartungswert"
+        },
+        {
+          "stepId": "expanded-uncertainty",
+          "valueKind": "output",
+          "name": "expandedUncertainty",
+          "expected": 0.538516480713,
+          "tolerance": 0.000000001,
+          "unit": "mg/L",
+          "sourceReference": "Dummy Erwartungswert"
+        }
+      ],
+      "expectedWarningCodes": [
+        "precision.too-few-values",
+        "bias.too-few-values"
+      ]
+    }
+  ]
+}
+

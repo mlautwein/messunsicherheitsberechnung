@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Messunsicherheit.Desktop.ViewModels.Pages"
+             x:Class="Messunsicherheit.Desktop.Views.InputDataView"
+             x:DataType="pages:InputDataViewModel">
+  <Grid Margin="16" ColumnDefinitions="*,*">
+    <StackPanel Spacing="8">
+      <TextBlock Text="Praezisionsdaten" FontSize="16" FontWeight="SemiBold" />
+      <TextBox Text="{Binding Workspace.PrecisionValues}" AcceptsReturn="True" MinHeight="300" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <StackPanel Grid.Column="1" Spacing="8">
+      <TextBlock Text="Referenz- und Biasdaten" FontSize="16" FontWeight="SemiBold" />
+      <TextBlock Text="Messwerte Referenz" />
+      <TextBox Text="{Binding Workspace.ReferenceObservedValues}" AcceptsReturn="True" MinHeight="120" TextWrapping="Wrap" />
+      <TextBlock Text="Referenzwert" />
+      <TextBox Text="{Binding Workspace.ReferenceValue}" />
+      <TextBlock Text="Standardunsicherheit Referenzwert" />
+      <TextBox Text="{Binding Workspace.ReferenceStandardUncertainty}" />
+      <CheckBox Content="Bias-Korrektur anwenden" IsChecked="{Binding Workspace.ApplyBiasCorrection}" />
+      <TextBlock Text="Zusatzkomponenten" />
+      <TextBox Text="{Binding Workspace.AdditionalComponentsText}"
+               Watermark="z. B. Probenvorbereitung=0.03; Pipette=0.01"
+               AcceptsReturn="True"
+               MinHeight="80"
+               TextWrapping="Wrap" />
+    </StackPanel>
+  </Grid>
+</UserControl>
