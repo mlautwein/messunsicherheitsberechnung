@@ -1,0 +1,181 @@
+{
+  "$schema": "../../../schemas/reference-validation.schema.json",
+  "schemaVersion": "1.0",
+  "id": "nordtest-tr537-bod-crm",
+  "name": "Nordtest TR 537 Edition 4 - BOD CRM",
+  "source": {
+    "name": "Nordtest TR 537",
+    "version": "Edition 4, 2017",
+    "documentReference": "Handbook for Calculation of Measurement Uncertainty in Environmental Laboratories, section 8.2 Example A, page 28 of 51; Appendix 7, page 43 of 51. URL: https://nordtest.info/images/documents/nt-technical-reports/NT_TR_537_edition4_English_Handbook_for_calculation_of_measurement_uncertainty_in_environmental_laboratories.pdf",
+    "dataStatus": "reference"
+  },
+  "cases": [
+    {
+      "id": "nordtest-tr537-bod-crm-001",
+      "name": "BOD in wastewater, internal quality control plus one CRM",
+      "description": "Real public reference case from Nordtest TR 537 Edition 4. The source reports BOD CRM 206 +/- 5 mg/L O2, average 214.8 mg/L, s = 5.6 mg/L, s = 2.6 %, bias 8.8 mg/L or 4.3 %, u(Cref) = 2.5 mg/L or 1.2 %, u(bias) = 4.5 %, uc = 5.2 %, U = 10.4 % approx 11 %. The public appendix lists x1/x2 pairs; this case uses the exact pair means from those source measurements, not synthetic values.",
+      "project": {
+        "name": "Nordtest TR 537 BOD CRM",
+        "calculationProfileId": "iso-11352-2025",
+        "method": {
+          "methodName": "EN 1899-1 BOD with dilution, seeding and ATU",
+          "parameter": "Biological Oxygen Demand",
+          "matrix": "Wastewater",
+          "unit": "mg/L",
+          "calibrationRange": {
+            "lower": 0.0,
+            "upper": 500.0,
+            "unit": "mg/L"
+          },
+          "concentrationRanges": [
+            {
+              "name": "BOD CRM level",
+              "lower": 0.0,
+              "upper": 500.0,
+              "unit": "mg/L",
+              "uncertaintyPresentation": "Relative"
+            }
+          ],
+          "uncertaintyMode": "Relative"
+        },
+        "precisionData": {
+          "mode": "Replicates",
+          "replicates": [
+            217.0,
+            213.5,
+            215.5,
+            211.0,
+            208.5,
+            218.0,
+            214.5,
+            205.5,
+            208.5,
+            225.5,
+            218.0,
+            207.5,
+            219.0,
+            207.5,
+            221.0,
+            217.5,
+            217.0,
+            220.5
+          ],
+          "coversWholeAnalyticalProcess": true,
+          "unit": "mg/L"
+        },
+        "biasData": {
+          "mode": "SingleReference",
+          "correctionMode": "NoCorrection",
+          "references": [
+            {
+              "name": "BOD CRM",
+              "observedValues": [
+                217.0,
+                213.5,
+                215.5,
+                211.0,
+                208.5,
+                218.0,
+                214.5,
+                205.5,
+                208.5,
+                225.5,
+                218.0,
+                207.5,
+                219.0,
+                207.5,
+                221.0,
+                217.5,
+                217.0,
+                220.5
+              ],
+              "referenceValue": 206.0,
+              "referenceStandardUncertainty": 2.5,
+              "unit": "mg/L"
+            }
+          ],
+          "unit": "mg/L"
+        },
+        "additionalComponents": [],
+        "resultContext": {
+          "measuredValue": 206.0,
+          "unit": "mg/L",
+          "decimalPlaces": 1
+        }
+      },
+      "expectedIntermediateResults": [
+        {
+          "stepId": "precision-replicates",
+          "valueKind": "intermediate",
+          "name": "mean",
+          "expected": 214.8,
+          "tolerance": 0.1,
+          "unit": "mg/L",
+          "sourceReference": "Nordtest TR 537 Ed. 4, Appendix 7, page 43 of 51"
+        },
+        {
+          "stepId": "precision-replicates",
+          "valueKind": "output",
+          "name": "s",
+          "expected": 5.6,
+          "tolerance": 0.1,
+          "unit": "mg/L",
+          "sourceReference": "Nordtest TR 537 Ed. 4, Appendix 7, page 43 of 51"
+        },
+        {
+          "stepId": "bias-single-reference",
+          "valueKind": "intermediate",
+          "name": "meanObserved",
+          "expected": 214.8,
+          "tolerance": 0.1,
+          "unit": "mg/L",
+          "sourceReference": "Nordtest TR 537 Ed. 4, section 8.2 Example A, page 28 of 51"
+        },
+        {
+          "stepId": "bias-single-reference",
+          "valueKind": "intermediate",
+          "name": "bias",
+          "expected": 8.8,
+          "tolerance": 0.1,
+          "unit": "mg/L",
+          "sourceReference": "Nordtest TR 537 Ed. 4, section 8.2 Example A, page 28 of 51"
+        },
+        {
+          "stepId": "bias-single-reference",
+          "valueKind": "intermediate",
+          "name": "relativeBiasPercent",
+          "expected": 4.3,
+          "tolerance": 0.1,
+          "unit": "%",
+          "sourceReference": "Nordtest TR 537 Ed. 4, section 8.2 Example A, page 28 of 51"
+        }
+      ],
+      "expectedFinalResults": [
+        {
+          "name": "reportedValue",
+          "expected": 206.0,
+          "tolerance": 0.0,
+          "unit": "mg/L",
+          "sourceReference": "Nordtest TR 537 Ed. 4, section 8.2 Example A, page 28 of 51"
+        },
+        {
+          "name": "precisionStandardUncertainty",
+          "expected": 5.6,
+          "tolerance": 0.1,
+          "unit": "mg/L",
+          "sourceReference": "Nordtest TR 537 Ed. 4, Appendix 7, page 43 of 51"
+        },
+        {
+          "name": "relativeUncertaintyPercent",
+          "expected": 10.4,
+          "tolerance": 0.1,
+          "unit": "%",
+          "sourceReference": "Nordtest TR 537 Ed. 4, section 8.2 Example A, page 28 of 51"
+        }
+      ],
+      "expectedWarningCodes": [
+        "precision.too-few-values"
+      ]
+    }
+  ]
+}
