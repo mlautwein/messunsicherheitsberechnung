@@ -1,0 +1,65 @@
+{
+  "$schema": "../../schemas/reference-validation.schema.json",
+  "schemaVersion": "1.0",
+  "id": "ref-multiple-references",
+  "name": "Mehrfachreferenz ueber den Arbeitsbereich",
+  "source": {
+    "name": "PLATZHALTER (AQS-BW / Koch / Nordtest)",
+    "version": "TODO",
+    "documentReference": "TODO: konkrete Tabelle/Abschnitt/Seite der realen Quelle eintragen.",
+    "dataStatus": "dummy"
+  },
+  "cases": [
+    {
+      "id": "multiple-references-001",
+      "name": "Nitrat, drei CRM-Niveaus",
+      "description": "Frei erfundene Dummy-Werte ueber drei Referenzniveaus (5/10/20 mg/L). Bewusste Festlegung: u_bias nutzt RMS(bias_j), ObservedBias=mean(bias_j). 9 Referenzmessungen -> keine bias.too-few-values-Warnung. Erwartungswerte nach Profil iso-11352-2025 gerundet.",
+      "project": {
+        "name": "Ref Mehrfachreferenz",
+        "calculationProfileId": "iso-11352-2025",
+        "method": {
+          "methodName": "Nitrat-Verfahren",
+          "parameter": "Nitrat",
+          "matrix": "Wasser",
+          "unit": "mg/L",
+          "calibrationRange": { "lower": 0.0, "upper": 25.0, "unit": "mg/L" },
+          "concentrationRanges": [
+            { "name": "Arbeitsbereich", "lower": 0.0, "upper": 25.0, "unit": "mg/L", "uncertaintyPresentation": "Relative" }
+          ],
+          "uncertaintyMode": "Auto"
+        },
+        "precisionData": {
+          "mode": "Replicates",
+          "replicates": [10.0, 10.2, 9.8, 10.0, 10.1],
+          "unit": "mg/L"
+        },
+        "biasData": {
+          "mode": "MultipleReferences",
+          "correctionMode": "NoCorrection",
+          "references": [
+            { "name": "CRM-A", "observedValues": [5.1, 5.0, 5.2], "referenceValue": 5.0, "referenceStandardUncertainty": 0.03, "unit": "mg/L" },
+            { "name": "CRM-B", "observedValues": [10.2, 10.1, 10.3], "referenceValue": 10.0, "referenceStandardUncertainty": 0.05, "unit": "mg/L" },
+            { "name": "CRM-C", "observedValues": [20.1, 20.0, 20.2], "referenceValue": 20.0, "referenceStandardUncertainty": 0.08, "unit": "mg/L" }
+          ],
+          "unit": "mg/L"
+        },
+        "resultContext": { "measuredValue": 10.0, "unit": "mg/L", "decimalPlaces": 3 }
+      },
+      "expectedIntermediateResults": [
+        { "stepId": "precision-replicates", "valueKind": "intermediate", "name": "mean", "expected": 10.02, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "stepId": "bias-multiple-references", "valueKind": "intermediate", "name": "rmsBias", "expected": 0.141421356237, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "stepId": "bias-multiple-references", "valueKind": "intermediate", "name": "meanBias", "expected": 0.133333333333, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" }
+      ],
+      "expectedFinalResults": [
+        { "name": "reportedValue", "expected": 10.0, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "precisionStandardUncertainty", "expected": 0.1483, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "biasStandardUncertainty", "expected": 0.1631, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "biasResidualStandardUncertainty", "expected": 0.0812, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "combinedStandardUncertainty", "expected": 0.2205, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "expandedUncertainty", "expected": 0.4409, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "relativeUncertaintyPercent", "expected": 4.41, "tolerance": 0.01, "unit": "%", "sourceReference": "Dummy" }
+      ],
+      "expectedWarningCodes": ["precision.too-few-values"]
+    }
+  ]
+}
