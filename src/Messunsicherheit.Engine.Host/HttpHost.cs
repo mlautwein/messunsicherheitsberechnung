@@ -1,0 +1,261 @@
+using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Messunsicherheit.Application.Validation;
+using Messunsicherheit.Infrastructure.Validation;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Messunsicherheit.Engine.Host;
+
+/// <summary>
+/// ASP.NET-Core-Mini-Host. Bindet ausschliesslich auf loopback (127.0.0.1).
+/// Jeder Endpunkt delegiert an <see cref="EngineService"/> und verpackt die
+/// Antwort in <see cref="EngineResponse{T}"/>.
+/// </summary>
+public static class HttpHost
+{
+    public const string DefaultUrl = "http://127.0.0.1:5217";
+
+    public static WebApplication Build(string[] args, string formulaDirectory, out string resolvedUrl)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+        builder.Logging.ClearProviders();
+        // Hosting- und Request-Logs sind im CLI-One-Shot-Modus störend (sie
+        // verunreinigen die JSON-Antwort auf stdout). Im Server-Modus helfen
+        // sie bei der Diagnose. Wir geben nur Warnungen+ auf stderr aus.
+        builder.Logging.AddSimpleConsole(opts =>
+        {
+            opts.SingleLine = true;
+            opts.IncludeScopes = false;
+        });
+        builder.Logging.AddFilter(null, LogLevel.Warning);
+
+        var port = ResolvePort(args);
+        resolvedUrl = $"http://127.0.0.1:{port}";
+        builder.WebHost.UseUrls(resolvedUrl);
+
+        builder.Services.Configure<JsonOptions>(opts =>
+        {
+            opts.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+            opts.SerializerOptions.PropertyNameCaseInsensitive = true;
+            // Enum-Felder (z. B. Unit, Profile.Basis) kommen aus dem TS-Client als
+            // Strings an und muessen zurueck in Enums gemappt werden.
+            opts.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        });
+
+        builder.Services.AddSingleton(_ => new EngineService(formulaDirectory));
+
+        var app = builder.Build();
+
+        // CORS fuer Vite-Default (Phase 2 Vorbereitung, loopback-only).
+        app.Use(async (ctx, next) =>
+        {
+            ctx.Response.Headers["Access-Control-Allow-Origin"] = "http://localhost:5173";
+            ctx.Response.Headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
+            ctx.Response.Headers["Access-Control-Allow-Headers"] = "Content-Type";
+            if (HttpMethods.IsOptions(ctx.Request.Method))
+            {
+                ctx.Response.StatusCode = (int)HttpStatusCode.NoContent;
+                return;
+            }
+            await next();
+        });
+
+        app.MapGet("/version", () => EngineResponse<object>.Ok(new
+        {
+            schemaVersion = EngineInfoProvider.SchemaVersion,
+            engine = new EngineInfo(EngineInfoProvider.Name, EngineInfoProvider.Version),
+            api = "1.0"
+        }));
+
+        app.MapGet("/health", () => EngineResponse<object>.Ok(new { status = "ok", uptimeMs = (long)(DateTimeOffset.UtcNow - ProcessStarted).TotalMilliseconds }));
+
+        app.MapPost("/v1/calculate", async (HttpContext ctx, EngineService engine) =>
+        {
+            await RunAsync(ctx, async () =>
+            {
+                var request = await ReadJsonAsync<CalculateRequest>(ctx, ctx.RequestAborted)
+                    ?? throw new ArgumentException("Body ist erforderlich (CalculateRequest).");
+                var (result, profile) = await engine.CalculateAsync(request.Project, ctx.RequestAborted);
+                return EngineResponse<CalculateResponse>.Ok(new CalculateResponse(result, ToHeader(profile), result.Warnings));
+            });
+        });
+
+        app.MapPost("/v1/calculate:explain", async (HttpContext ctx, EngineService engine) =>
+        {
+            await RunAsync(ctx, async () =>
+            {
+                var request = await ReadJsonAsync<ExplainRequest>(ctx, ctx.RequestAborted)
+                    ?? throw new ArgumentException("Body ist erforderlich (ExplainRequest).");
+                var (explanation, profile) = await engine.ExplainAsync(request.Project, request.FormulaIds, ctx.RequestAborted);
+                return EngineResponse<ExplainResponse>.Ok(new ExplainResponse(explanation, ToHeader(profile)));
+            });
+        });
+
+        app.MapPost("/v1/validate", async (HttpContext ctx, EngineService engine) =>
+        {
+            await RunAsync(ctx, async () =>
+            {
+                var request = await ReadJsonAsync<ValidateRequest>(ctx, ctx.RequestAborted)
+                    ?? throw new ArgumentException("Body ist erforderlich (ValidateRequest).");
+                var (report, reference) = await engine.ValidateAsync(request.Project, request.ReferenceDir, ctx.RequestAborted);
+                return EngineResponse<ValidateResponse>.Ok(new ValidateResponse(report, reference));
+            });
+        });
+
+        app.MapPost("/v1/projects:load", async (HttpContext ctx) =>
+        {
+            await RunAsync(ctx, async () =>
+            {
+                var body = await ReadJsonAsync<LoadRequest>(ctx, ctx.RequestAborted)
+                    ?? throw new ArgumentException("Body ist erforderlich (LoadRequest).");
+                if (string.IsNullOrWhiteSpace(body.Path))
+                {
+                    throw new ArgumentException("Pfad ist erforderlich.");
+                }
+                var engine = ctx.RequestServices.GetRequiredService<EngineService>();
+                var project = await engine.LoadProjectAsync(body.Path, ctx.RequestAborted);
+                return EngineResponse<LoadResponse>.Ok(new LoadResponse(project, body.Path));
+            });
+        });
+
+        app.MapPost("/v1/projects:save", async (HttpContext ctx) =>
+        {
+            await RunAsync(ctx, async () =>
+            {
+                var body = await ReadJsonAsync<SaveRequest>(ctx, ctx.RequestAborted)
+                    ?? throw new ArgumentException("Body ist erforderlich (SaveRequest).");
+                if (string.IsNullOrWhiteSpace(body.Path) || body.Project is null)
+                {
+                    throw new ArgumentException("Pfad und Projekt sind erforderlich.");
+                }
+                var engine = ctx.RequestServices.GetRequiredService<EngineService>();
+                await engine.SaveProjectAsync(body.Project, body.Path, ctx.RequestAborted);
+                return EngineResponse<SaveResponse>.Ok(new SaveResponse(body.Path, new FileInfo(body.Path).Length));
+            });
+        });
+
+        app.MapPost("/v1/reports:export", async (HttpContext ctx, EngineService engine) =>
+        {
+            await RunAsync(ctx, async () =>
+            {
+                var request = await ReadJsonAsync<ExportReportRequest>(ctx, ctx.RequestAborted)
+                    ?? throw new ArgumentException("Body ist erforderlich (ExportReportRequest).");
+                var response = await engine.ExportReportAsync(request.Project, request.Format, request.Path, ctx.RequestAborted);
+                return EngineResponse<ExportReportResponse>.Ok(response);
+            });
+        });
+
+        return app;
+    }
+
+    private static ProfileHeader ToHeader(Messunsicherheit.Domain.Formulas.CalculationProfile profile) =>
+        new(profile.Id, profile.DisplayName, profile.Basis);
+
+    /// <summary>
+    /// Liest den Request-Body und deserialisiert ihn mit <see cref="EngineSerialization.Options"/>.
+    /// Eine fehlgeschlagene JSON-Deserialisierung wird in <see cref="JsonException"/>
+    /// umgewandelt, die der <c>RunAsync</c>-Wrapper in eine <c>request.invalid_json</c>
+    /// Engine-Response verpackt. Das ist wichtiger als die ASP.NET-eigene 400-Antwort,
+    /// weil unsere CLI-Clients die Engine-Antwort konsistent parsen muessen.
+    /// </summary>
+    private static async Task<T?> ReadJsonAsync<T>(HttpContext ctx, CancellationToken cancellationToken) where T : class
+    {
+        try
+        {
+            return await JsonSerializer.DeserializeAsync<T>(ctx.Request.Body, EngineSerialization.Options, cancellationToken);
+        }
+        catch (JsonException ex)
+        {
+            throw new JsonException(ex.Message, ex);
+        }
+    }
+
+    private static string ResolvePort(string[] args)
+    {
+        for (var i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i] == "--http-port" && int.TryParse(args[i + 1], out var p))
+            {
+                return p.ToString();
+            }
+        }
+        var envPort = Environment.GetEnvironmentVariable("ENGINE_HOST_HTTP_PORT");
+        return !string.IsNullOrWhiteSpace(envPort) ? envPort : "5217";
+    }
+
+    private static readonly DateTimeOffset ProcessStarted = DateTimeOffset.UtcNow;
+
+    private static async Task RunAsync<T>(HttpContext ctx, Func<Task<EngineResponse<T>>> action) where T : class
+    {
+        try
+        {
+            var response = await action();
+            var status = response.Error is null
+                ? (int)HttpStatusCode.OK
+                : response.Error.Code switch
+                {
+                    EngineErrorCodes.RequestInvalidJson => (int)HttpStatusCode.BadRequest,
+                    EngineErrorCodes.ProjectInvalid => (int)HttpStatusCode.UnprocessableEntity,
+                    EngineErrorCodes.CalculationFailed => (int)HttpStatusCode.UnprocessableEntity,
+                    EngineErrorCodes.ProfileUnknown => (int)HttpStatusCode.NotFound,
+                    EngineErrorCodes.ExportUnknownFormat => (int)HttpStatusCode.BadRequest,
+                    EngineErrorCodes.MethodUnknown => (int)HttpStatusCode.NotFound,
+                    EngineErrorCodes.ReferenceDirInvalid => (int)HttpStatusCode.BadRequest,
+                    _ => (int)HttpStatusCode.InternalServerError
+                };
+            ctx.Response.StatusCode = status;
+            ctx.Response.ContentType = "application/json; charset=utf-8";
+            await JsonSerializer.SerializeAsync(ctx.Response.Body, response, EngineSerialization.Options, ctx.RequestAborted);
+        }
+        catch (JsonException ex)
+        {
+            await WriteErrorAsync(ctx, HttpStatusCode.BadRequest, EngineErrorCodes.RequestInvalidJson, ex.Message);
+        }
+        catch (DirectoryNotFoundException ex)
+        {
+            await WriteErrorAsync(ctx, HttpStatusCode.BadRequest, EngineErrorCodes.ReferenceDirInvalid, ex.Message);
+        }
+        catch (NotSupportedException ex)
+        {
+            await WriteErrorAsync(ctx, HttpStatusCode.BadRequest, EngineErrorCodes.ExportUnknownFormat, ex.Message);
+        }
+        catch (ArgumentException ex)
+        {
+            await WriteErrorAsync(ctx, HttpStatusCode.BadRequest, EngineErrorCodes.RequestInvalidJson, ex.Message);
+        }
+        catch (FileNotFoundException ex)
+        {
+            await WriteErrorAsync(ctx, HttpStatusCode.NotFound, EngineErrorCodes.ProfileUnknown, ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            await WriteErrorAsync(ctx, HttpStatusCode.UnprocessableEntity, EngineErrorCodes.CalculationFailed, ex.Message);
+        }
+        catch (Exception ex)
+        {
+            await WriteErrorAsync(ctx, HttpStatusCode.InternalServerError, EngineErrorCodes.EngineInternal, ex.Message, ex);
+        }
+    }
+
+    private static async Task WriteErrorAsync(HttpContext ctx, HttpStatusCode status, string code, string message, Exception? ex = null)
+    {
+        var details = ex is not null
+            ? new Dictionary<string, object?> { ["type"] = ex.GetType().Name, ["stack"] = ex.StackTrace }
+            : null;
+        var response = EngineResponse<object>.Fail(new EngineError(code, message, details));
+        ctx.Response.StatusCode = (int)status;
+        ctx.Response.ContentType = "application/json; charset=utf-8";
+        await JsonSerializer.SerializeAsync(ctx.Response.Body, response, EngineSerialization.Options, ctx.RequestAborted);
+    }
+
+    private sealed record LoadRequest(string Path);
+    private sealed record LoadResponse(Messunsicherheit.Domain.Models.UncertaintyProject Project, string Path);
+    private sealed record SaveRequest(Messunsicherheit.Domain.Models.UncertaintyProject Project, string Path);
+    private sealed record SaveResponse(string Path, long Bytes);
+}

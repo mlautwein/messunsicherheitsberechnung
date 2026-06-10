@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Messunsicherheit.Engine.Host</RootNamespace>
+    <AssemblyName>engine</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Messunsicherheit.Application\Messunsicherheit.Application.csproj" />
+    <ProjectReference Include="..\Messunsicherheit.Infrastructure\Messunsicherheit.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\data\formulas\iso-11352-2025.json" Link="data\formulas\iso-11352-2025.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\data\formulas\iso-11352-2025.sample.json" Link="data\formulas\iso-11352-2025.sample.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
