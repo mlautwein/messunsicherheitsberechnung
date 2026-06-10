@@ -62,6 +62,9 @@ Referenzlinks fuer Metadaten und nicht lizenzierte Kontextinformationen:
   eingegeben wird.
 - Keine qualitative Analytik.
 - Keine stille Einheitenumrechnung.
+- Kein bottom-up-GUM-Ansatz in Phase 1.0; das GUM-Modul (Unsicherheitsbudget,
+  Sensitivitaeten, Verteilungen, Korrelationen, Welch-Satterthwaite,
+  Monte-Carlo) ist fuer Phase 2.0 konzipiert (`docs/11-roadmap-gum-modul.md`).
 
 ## Fachliche Anforderungen
 
