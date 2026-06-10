@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schemas/reference-validation.schema.json",
+  "schemaVersion": "1.0",
+  "id": "ref-range-absolute",
+  "name": "Bereich mit absoluter Unsicherheit",
+  "source": {
+    "name": "PLATZHALTER (AQS-BW / Koch / Nordtest)",
+    "version": "TODO",
+    "documentReference": "TODO: konkrete Tabelle/Abschnitt/Seite der realen Quelle eintragen.",
+    "dataStatus": "dummy"
+  },
+  "cases": [
+    {
+      "id": "range-absolute-001",
+      "name": "Phosphat, Wert unterhalb der Umschaltkonzentration",
+      "description": "Frei erfundene Dummy-Werte nahe der Bestimmungsgrenze. concentrationRange mit switchConcentration=1.0; Ergebnis 0.10 mg/L liegt darunter -> SelectedPresentation=Absolute. Geprueft werden absoluteUncertainty und relativeUncertaintyPercent. Der Wert liegt nahe am unteren Bereichsrand -> range.near-edge. Erwartungswerte nach Profil iso-11352-2025 gerundet.",
+      "project": {
+        "name": "Ref Bereich absolut",
+        "calculationProfileId": "iso-11352-2025",
+        "method": {
+          "methodName": "Phosphat-Verfahren",
+          "parameter": "Phosphat",
+          "matrix": "Wasser",
+          "unit": "mg/L",
+          "calibrationRange": { "lower": 0.0, "upper": 100.0, "unit": "mg/L" },
+          "concentrationRanges": [
+            { "name": "Arbeitsbereich", "lower": 0.0, "upper": 100.0, "unit": "mg/L", "uncertaintyPresentation": "Relative", "switchConcentration": 1.0 }
+          ],
+          "uncertaintyMode": "Auto"
+        },
+        "precisionData": {
+          "mode": "Replicates",
+          "replicates": [0.10, 0.11, 0.09, 0.10, 0.11],
+          "unit": "mg/L"
+        },
+        "biasData": {
+          "mode": "SingleReference",
+          "correctionMode": "NoCorrection",
+          "references": [
+            { "name": "CRM Phosphat", "observedValues": [0.10, 0.11, 0.10], "referenceValue": 0.10, "referenceStandardUncertainty": 0.005, "unit": "mg/L" }
+          ],
+          "unit": "mg/L"
+        },
+        "resultContext": { "measuredValue": 0.10, "unit": "mg/L", "decimalPlaces": 3 }
+      },
+      "expectedIntermediateResults": [
+        { "stepId": "precision-replicates", "valueKind": "intermediate", "name": "mean", "expected": 0.102, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "stepId": "bias-single-reference", "valueKind": "intermediate", "name": "meanObserved", "expected": 0.103333333333, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" }
+      ],
+      "expectedFinalResults": [
+        { "name": "reportedValue", "expected": 0.10, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "precisionStandardUncertainty", "expected": 0.0084, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "biasStandardUncertainty", "expected": 0.0069, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "combinedStandardUncertainty", "expected": 0.0108, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "expandedUncertainty", "expected": 0.0217, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "absoluteUncertainty", "expected": 0.0217, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "relativeUncertaintyPercent", "expected": 21.65, "tolerance": 0.01, "unit": "%", "sourceReference": "Dummy" }
+      ],
+      "expectedWarningCodes": ["precision.too-few-values", "bias.too-few-values", "range.near-edge"]
+    }
+  ]
+}

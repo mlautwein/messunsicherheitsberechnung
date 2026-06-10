@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Messunsicherheit.Desktop.ViewModels.Pages"
+             x:Class="Messunsicherheit.Desktop.Views.CalculationView"
+             x:DataType="pages:CalculationViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" Margin="16">
+    <Button Content="Berechnen" Command="{Binding CalculateCommand}" HorizontalAlignment="Left" Padding="18,8" />
+
+    <UniformGrid Grid.Row="1" Columns="3" Rows="2">
+      <Border Margin="0,0,10,10" Padding="12" Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="1">
+        <StackPanel>
+          <TextBlock Text="Berichtswert" Foreground="#4B5563" />
+          <TextBlock Text="{Binding Workspace.ReportedValueLabel}" FontSize="22" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Margin="0,0,10,10" Padding="12" Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="1">
+        <StackPanel>
+          <TextBlock Text="u kombiniert" Foreground="#4B5563" />
+          <TextBlock Text="{Binding Workspace.CombinedUncertaintyLabel}" FontSize="22" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Margin="0,0,0,10" Padding="12" Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="1">
+        <StackPanel>
+          <TextBlock Text="U erweitert" Foreground="#4B5563" />
+          <TextBlock Text="{Binding Workspace.ExpandedUncertaintyLabel}" FontSize="22" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Margin="0,0,10,0" Padding="12" Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="1">
+        <StackPanel>
+          <TextBlock Text="u Praezision" Foreground="#4B5563" />
+          <TextBlock Text="{Binding Workspace.PrecisionUncertaintyLabel}" FontSize="18" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Margin="0,0,10,0" Padding="12" Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="1">
+        <StackPanel>
+          <TextBlock Text="u Bias" Foreground="#4B5563" />
+          <TextBlock Text="{Binding Workspace.BiasUncertaintyLabel}" FontSize="18" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Padding="12" Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="1">
+        <StackPanel>
+          <TextBlock Text="relativ" Foreground="#4B5563" />
+          <TextBlock Text="{Binding Workspace.RelativeUncertaintyLabel}" FontSize="18" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+    </UniformGrid>
+
+    <StackPanel Grid.Row="2" Spacing="8">
+      <TextBlock Text="Plausibilitaet" FontSize="16" FontWeight="SemiBold" />
+      <ItemsControl ItemsSource="{Binding Workspace.WarningRows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Margin="0,0,0,6" Padding="9" Background="#FFF7ED" BorderBrush="#FDBA74" BorderThickness="1">
+              <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </Grid>
+</UserControl>

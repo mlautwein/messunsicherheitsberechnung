@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Messunsicherheit.Desktop.ViewModels.Pages"
+             x:Class="Messunsicherheit.Desktop.Views.CalculationTraceView"
+             x:DataType="pages:CalculationTraceViewModel">
+  <Grid RowDefinitions="Auto,*" Margin="16">
+    <Button Content="Neu berechnen" Command="{Binding RecalculateCommand}" HorizontalAlignment="Left" Padding="14,8" />
+    <ListBox Grid.Row="1" ItemsSource="{Binding Workspace.TraceRows}">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <Border Margin="0,0,0,8" Padding="10" BorderBrush="#E5E7EB" BorderThickness="1">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Source}" Foreground="#4B5563" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Output}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Details}" Foreground="#4B5563" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+</UserControl>

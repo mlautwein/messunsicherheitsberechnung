@@ -1,0 +1,63 @@
+{
+  "$schema": "../../schemas/reference-validation.schema.json",
+  "schemaVersion": "1.0",
+  "id": "ref-single-with-correction",
+  "name": "Einzelreferenz mit Bias-Korrektur",
+  "source": {
+    "name": "PLATZHALTER (AQS-BW / Koch / Nordtest)",
+    "version": "TODO",
+    "documentReference": "TODO: konkrete Tabelle/Abschnitt/Seite der realen Quelle eintragen.",
+    "dataStatus": "dummy"
+  },
+  "cases": [
+    {
+      "id": "single-with-correction-001",
+      "name": "Ammonium, Einzel-CRM, bias-korrigiert",
+      "description": "Identische Eingaben wie 01, jedoch CorrectionMode=CorrectedResult: der beobachtete Bias (0.03 mg/L) wird vom Ergebnis abgezogen (0.51 -> 0.48); fuer die Restunsicherheit zaehlt nur die Korrekturunsicherheit. Erwartungswerte nach Profil iso-11352-2025 gerundet. Dummy-Werte.",
+      "project": {
+        "name": "Ref Einzelreferenz mit Korrektur",
+        "calculationProfileId": "iso-11352-2025",
+        "method": {
+          "methodName": "Ammonium-Verfahren",
+          "parameter": "Ammonium",
+          "matrix": "Wasser",
+          "unit": "mg/L",
+          "calibrationRange": { "lower": 0.0, "upper": 2.0, "unit": "mg/L" },
+          "concentrationRanges": [
+            { "name": "Arbeitsbereich", "lower": 0.0, "upper": 2.0, "unit": "mg/L", "uncertaintyPresentation": "Relative" }
+          ],
+          "uncertaintyMode": "Auto"
+        },
+        "precisionData": {
+          "mode": "Replicates",
+          "replicates": [0.50, 0.52, 0.49, 0.51, 0.48, 0.50],
+          "unit": "mg/L"
+        },
+        "biasData": {
+          "mode": "SingleReference",
+          "correctionMode": "CorrectedResult",
+          "references": [
+            { "name": "CRM Ammonium", "observedValues": [0.53, 0.52, 0.54], "referenceValue": 0.50, "referenceStandardUncertainty": 0.01, "unit": "mg/L" }
+          ],
+          "unit": "mg/L"
+        },
+        "resultContext": { "measuredValue": 0.51, "unit": "mg/L", "decimalPlaces": 3 }
+      },
+      "expectedIntermediateResults": [
+        { "stepId": "precision-replicates", "valueKind": "intermediate", "name": "mean", "expected": 0.50, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "stepId": "bias-single-reference", "valueKind": "intermediate", "name": "meanObserved", "expected": 0.53, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" }
+      ],
+      "expectedFinalResults": [
+        { "name": "reportedValue", "expected": 0.48, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "precisionStandardUncertainty", "expected": 0.0141, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "biasStandardUncertainty", "expected": 0.0321, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "biasResidualStandardUncertainty", "expected": 0.0115, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "residualCombinedStandardUncertainty", "expected": 0.0183, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "residualExpandedUncertainty", "expected": 0.0365, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "reportedExpandedUncertainty", "expected": 0.0365, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Dummy" },
+        { "name": "relativeUncertaintyPercent", "expected": 7.61, "tolerance": 0.01, "unit": "%", "sourceReference": "Dummy" }
+      ],
+      "expectedWarningCodes": ["precision.too-few-values", "bias.too-few-values"]
+    }
+  ]
+}

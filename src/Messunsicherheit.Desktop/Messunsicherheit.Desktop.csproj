@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>false</UseWPF>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.1.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.1.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.1.3" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.1.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Messunsicherheit.Application\Messunsicherheit.Application.csproj" />
+    <ProjectReference Include="..\Messunsicherheit.Domain\Messunsicherheit.Domain.csproj" />
+    <ProjectReference Include="..\Messunsicherheit.Infrastructure\Messunsicherheit.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\data\formulas\iso-11352-2025.json" Link="data\formulas\iso-11352-2025.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\data\formulas\iso-11352-2025.sample.json" Link="data\formulas\iso-11352-2025.sample.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\samples\projects\example-project.json" Link="samples\projects\example-project.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\samples\calculations\dummy-calculation.json" Link="samples\calculations\dummy-calculation.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\samples\validation\dummy-validation-suite.json" Link="samples\validation\dummy-validation-suite.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\schemas\validation-testcase.schema.json" Link="schemas\validation-testcase.schema.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

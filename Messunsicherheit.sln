@@ -1,0 +1,49 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4C}") = "Messunsicherheit.Domain", "src\Messunsicherheit.Domain\Messunsicherheit.Domain.csproj", "{0A2C9706-EBD2-4973-BB4E-44DF2CF59F01}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4C}") = "Messunsicherheit.Application", "src\Messunsicherheit.Application\Messunsicherheit.Application.csproj", "{41F1A9F6-87E8-46EE-94C8-C5A6E7E64F4C}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4C}") = "Messunsicherheit.Infrastructure", "src\Messunsicherheit.Infrastructure\Messunsicherheit.Infrastructure.csproj", "{0E714F94-80BC-4593-98F9-48FA7E2CC7D3}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4C}") = "Messunsicherheit.Desktop", "src\Messunsicherheit.Desktop\Messunsicherheit.Desktop.csproj", "{E00C1D0A-E80F-4C6D-874C-274DE7C451C8}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4C}") = "Messunsicherheit.Domain.Tests", "tests\Messunsicherheit.Domain.Tests\Messunsicherheit.Domain.Tests.csproj", "{21F6CCAB-443E-4F89-B4A3-A16766BB0FAD}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4C}") = "Messunsicherheit.Application.Tests", "tests\Messunsicherheit.Application.Tests\Messunsicherheit.Application.Tests.csproj", "{572DA8E2-8F12-4187-93A3-86FF99C71E12}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0A2C9706-EBD2-4973-BB4E-44DF2CF59F01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0A2C9706-EBD2-4973-BB4E-44DF2CF59F01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0A2C9706-EBD2-4973-BB4E-44DF2CF59F01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0A2C9706-EBD2-4973-BB4E-44DF2CF59F01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{41F1A9F6-87E8-46EE-94C8-C5A6E7E64F4C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{41F1A9F6-87E8-46EE-94C8-C5A6E7E64F4C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{41F1A9F6-87E8-46EE-94C8-C5A6E7E64F4C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{41F1A9F6-87E8-46EE-94C8-C5A6E7E64F4C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0E714F94-80BC-4593-98F9-48FA7E2CC7D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0E714F94-80BC-4593-98F9-48FA7E2CC7D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0E714F94-80BC-4593-98F9-48FA7E2CC7D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0E714F94-80BC-4593-98F9-48FA7E2CC7D3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E00C1D0A-E80F-4C6D-874C-274DE7C451C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E00C1D0A-E80F-4C6D-874C-274DE7C451C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E00C1D0A-E80F-4C6D-874C-274DE7C451C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E00C1D0A-E80F-4C6D-874C-274DE7C451C8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{21F6CCAB-443E-4F89-B4A3-A16766BB0FAD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{21F6CCAB-443E-4F89-B4A3-A16766BB0FAD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{21F6CCAB-443E-4F89-B4A3-A16766BB0FAD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{21F6CCAB-443E-4F89-B4A3-A16766BB0FAD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{572DA8E2-8F12-4187-93A3-86FF99C71E12}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{572DA8E2-8F12-4187-93A3-86FF99C71E12}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{572DA8E2-8F12-4187-93A3-86FF99C71E12}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{572DA8E2-8F12-4187-93A3-86FF99C71E12}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
+
