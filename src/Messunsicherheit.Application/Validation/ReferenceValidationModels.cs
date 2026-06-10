@@ -1,12 +1,19 @@
+using System.Text.Json.Serialization;
 using Messunsicherheit.Domain.Models;
 
 namespace Messunsicherheit.Application.Validation;
 
-/// <summary>Kennzeichnet, ob ein Referenzfall reale Quelldaten oder nur Platzhalter/Dummywerte enthaelt.</summary>
+/// <summary>
+/// Kennzeichnet die Herkunft der Quelldaten eines Referenzfalls:
+/// <see cref="Dummy"/> = Platzhalter/Template, <see cref="Reference"/> = reale
+/// oeffentliche Referenzquelle, <see cref="HandCalculated"/> = internes
+/// RC-Validierungsszenario mit handgerechneten Sollwerten (nicht oeffentlich).
+/// </summary>
 public enum ReferenceDataStatus
 {
     Dummy,
-    Reference
+    Reference,
+    HandCalculated
 }
 
 public sealed record ReferenceSource
@@ -14,6 +21,7 @@ public sealed record ReferenceSource
     public string Name { get; init; } = "";
     public string Version { get; init; } = "";
     public string DocumentReference { get; init; } = "";
+    [JsonConverter(typeof(ReferenceDataStatusJsonConverter))]
     public ReferenceDataStatus DataStatus { get; init; } = ReferenceDataStatus.Dummy;
 }
 

@@ -18,11 +18,14 @@ public sealed class ReferenceValidationTests
         Assert.All(loads, load => Assert.Empty(load.SchemaErrors)); // alle Suiten schema-gueltig
         Assert.All(loads, load => Assert.NotNull(load.Suite));
 
-        // Der Lader erfasst Dummy-Templates und das public/-Unterverzeichnis (oeffentliche Referenzfaelle).
+        // Der Lader erfasst Dummy-Templates, das public/-Unterverzeichnis (oeffentliche Referenzfaelle)
+        // und das hand-calculated/-Unterverzeichnis (interne RC-Validierungsszenarien).
         var dummyLoads = loads.Where(load => load.Suite!.Source.DataStatus == ReferenceDataStatus.Dummy).ToList();
         var referenceLoads = loads.Where(load => load.Suite!.Source.DataStatus == ReferenceDataStatus.Reference).ToList();
-        Assert.NotEmpty(dummyLoads);     // Dummy-Suiten werden geladen
-        Assert.NotEmpty(referenceLoads); // Public-Reference-Suiten werden geladen
+        var handCalculatedLoads = loads.Where(load => load.Suite!.Source.DataStatus == ReferenceDataStatus.HandCalculated).ToList();
+        Assert.NotEmpty(dummyLoads);           // Dummy-Suiten werden geladen
+        Assert.NotEmpty(referenceLoads);       // Public-Reference-Suiten werden geladen
+        Assert.NotEmpty(handCalculatedLoads);  // Hand-calculated RC-Suiten werden geladen
 
         var report = await CreateRunner().RunAsync(loads);
 
@@ -30,8 +33,8 @@ public sealed class ReferenceValidationTests
         Assert.True(report.Passed);
         Assert.Equal(loads.Count, report.SuiteCount);
         Assert.Equal(loads.Sum(load => load.Suite!.Cases.Count), report.CaseCount);
-        Assert.Equal(dummyLoads.Count, report.DummySuiteCount);                          // dataStatus=dummy korrekt gezaehlt
-        Assert.Equal(referenceLoads.Count, report.SuiteCount - report.DummySuiteCount);  // dataStatus=reference korrekt gezaehlt
+        Assert.Equal(dummyLoads.Count, report.DummySuiteCount);                                                  // dataStatus=dummy korrekt gezaehlt
+        Assert.Equal(referenceLoads.Count + handCalculatedLoads.Count, report.SuiteCount - report.DummySuiteCount); // alle Nicht-Dummy-Suiten korrekt gezaehlt
         Assert.All(report.Suites, suite => Assert.Equal(ValidationStatus.Passed, suite.Status));
 
         var comparisons = report.Suites

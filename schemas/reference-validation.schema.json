@@ -26,7 +26,7 @@
         "name": { "type": "string", "minLength": 1 },
         "version": { "type": "string" },
         "documentReference": { "type": "string" },
-        "dataStatus": { "type": "string", "enum": ["dummy", "reference"] }
+        "dataStatus": { "type": "string", "enum": ["dummy", "reference", "hand-calculated"] }
       }
     },
     "referenceCase": {
