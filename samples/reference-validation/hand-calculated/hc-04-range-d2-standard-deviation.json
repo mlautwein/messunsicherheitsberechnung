@@ -1,0 +1,109 @@
+{
+  "$schema": "../../../schemas/reference-validation.schema.json",
+  "schemaVersion": "1.0",
+  "id": "hc-range-d2-standard-deviation",
+  "name": "RC-Validierung - Spannweiten-/d2-Standardabweichung (handgerechnet)",
+  "source": {
+    "name": "Internes RC-Validierungsszenario",
+    "version": "RC-1.0",
+    "documentReference": "Handgerechnetes Szenario, keine oeffentliche Quelle. Eingaben, Rechenweg, Soll-Zwischen- und Soll-Endwerte siehe docs/rc-validation-scenarios.md Abschnitt 4. Validiert den Praezisionsmodus Ranges (Spannweiten/d2) inkl. Verhalten bei fehlendem d2-Faktor (Warnung precision.range-factor-missing, Beobachtung wird uebersprungen).",
+    "dataStatus": "hand-calculated"
+  },
+  "cases": [
+    {
+      "id": "hc-range-d2-001-all-factors",
+      "name": "Spannweiten mit konfigurierten d2-Faktoren (n=2 und n=4)",
+      "description": "Drei Spannweiten-Beobachtungen: R1=0.4/n=2 (d2=1.128 -> 0.354610), R2=0.6/n=2 (d2=1.128 -> 0.531915), R3=0.9/n=4 (d2=2.059 -> 0.437105). s_R=sqrt(Mittel der Quadrate)=sqrt(0.439118/3)=0.447118. Keine Bias-Daten. Soll-Werte handgerechnet nach Strategie RangeStandardDeviation, gerundet nach Profil iso-11352-2025.",
+      "project": {
+        "name": "RC Spannweiten d2 vollstaendig",
+        "calculationProfileId": "iso-11352-2025",
+        "method": {
+          "methodName": "RC-Szenario Ranges",
+          "parameter": "Modellparameter",
+          "matrix": "Modellmatrix",
+          "unit": "mg/L",
+          "uncertaintyMode": "Relative"
+        },
+        "precisionData": {
+          "mode": "Ranges",
+          "ranges": [
+            { "name": "Dublette 1", "range": 0.4, "replicateCount": 2 },
+            { "name": "Dublette 2", "range": 0.6, "replicateCount": 2 },
+            { "name": "Vierfachbestimmung 1", "range": 0.9, "replicateCount": 4 }
+          ],
+          "unit": "mg/L"
+        },
+        "biasData": {
+          "mode": "None",
+          "correctionMode": "NoCorrection",
+          "references": [],
+          "unit": "mg/L"
+        },
+        "additionalComponents": [],
+        "resultContext": {
+          "measuredValue": 5.0,
+          "unit": "mg/L",
+          "decimalPlaces": 2
+        }
+      },
+      "expectedIntermediateResults": [
+        { "stepId": "precision-ranges", "valueKind": "output", "name": "s_R", "expected": 0.4471177245, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt((0.354610^2+0.531915^2+0.437105^2)/3)" },
+        { "stepId": "precision-ranges", "valueKind": "intermediate", "name": "componentStandardDeviations", "expected": 0.3546099291, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung erste Komponente: 0.4/1.128" }
+      ],
+      "expectedFinalResults": [
+        { "name": "reportedValue", "expected": 5.0, "tolerance": 0.001, "unit": "mg/L", "sourceReference": "Handrechnung: NoCorrection -> Messwert 5.0" },
+        { "name": "precisionStandardUncertainty", "expected": 0.4471, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: 0.447118 -> 0.4471" },
+        { "name": "combinedStandardUncertainty", "expected": 0.4471, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt(0.447118^2+0)=0.447118 -> 0.4471" },
+        { "name": "expandedUncertainty", "expected": 0.8942, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: 2*0.447118 -> 0.8942" },
+        { "name": "reportedExpandedUncertainty", "expected": 0.8942, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: NoCorrection -> expandedUncertainty" },
+        { "name": "relativeUncertaintyPercent", "expected": 17.88, "tolerance": 0.01, "unit": "%", "sourceReference": "Handrechnung: 0.894235/5.0*100=17.8847 -> 17.88" }
+      ],
+      "expectedWarningCodes": ["precision.too-few-values", "bias.no-data"]
+    },
+    {
+      "id": "hc-range-d2-002-missing-factor",
+      "name": "Fehlender d2-Faktor (n=6) wird uebersprungen",
+      "description": "Zwei Spannweiten: R1=0.5/n=2 (d2=1.128 -> 0.443262) gueltig; R2=0.7/n=6 hat keinen konfigurierten d2-Faktor (RangeFactors nur fuer n=2..5). Erwartet: Warnung precision.range-factor-missing, die n=6-Beobachtung wird uebersprungen, s_R wird nur aus der gueltigen Beobachtung gebildet = 0.443262. Validiert robustes Verhalten bei luckenhaftem d2-Profil.",
+      "project": {
+        "name": "RC Spannweiten d2 fehlend",
+        "calculationProfileId": "iso-11352-2025",
+        "method": {
+          "methodName": "RC-Szenario Ranges fehlender Faktor",
+          "parameter": "Modellparameter",
+          "matrix": "Modellmatrix",
+          "unit": "mg/L",
+          "uncertaintyMode": "Relative"
+        },
+        "precisionData": {
+          "mode": "Ranges",
+          "ranges": [
+            { "name": "Dublette gueltig", "range": 0.5, "replicateCount": 2 },
+            { "name": "Sechsfach ohne d2", "range": 0.7, "replicateCount": 6 }
+          ],
+          "unit": "mg/L"
+        },
+        "biasData": {
+          "mode": "None",
+          "correctionMode": "NoCorrection",
+          "references": [],
+          "unit": "mg/L"
+        },
+        "additionalComponents": [],
+        "resultContext": {
+          "measuredValue": 5.0,
+          "unit": "mg/L",
+          "decimalPlaces": 2
+        }
+      },
+      "expectedIntermediateResults": [
+        { "stepId": "precision-ranges", "valueKind": "output", "name": "s_R", "expected": 0.4432624113, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: nur gueltige Beobachtung 0.5/1.128" }
+      ],
+      "expectedFinalResults": [
+        { "name": "precisionStandardUncertainty", "expected": 0.4433, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: 0.443262 -> 0.4433" },
+        { "name": "expandedUncertainty", "expected": 0.8865, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: 2*0.443262 -> 0.8865" },
+        { "name": "relativeUncertaintyPercent", "expected": 17.73, "tolerance": 0.01, "unit": "%", "sourceReference": "Handrechnung: 0.886525/5.0*100=17.7305 -> 17.73" }
+      ],
+      "expectedWarningCodes": ["precision.too-few-values", "bias.no-data", "precision.range-factor-missing"]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../schemas/reference-validation.schema.json",
+  "schemaVersion": "1.0",
+  "id": "hc-pooled-standard-deviation",
+  "name": "RC-Validierung - Gepoolte Standardabweichung (handgerechnet)",
+  "source": {
+    "name": "Internes RC-Validierungsszenario",
+    "version": "RC-1.0",
+    "documentReference": "Handgerechnetes Szenario, keine oeffentliche Quelle. Eingaben, Rechenweg, Soll-Zwischen- und Soll-Endwerte siehe docs/rc-validation-scenarios.md Abschnitt 3. Validiert den Praezisionsmodus PooledGroups (freiheitsgradgewichtete gepoolte Standardabweichung) des bestehenden Rechenkerns end-to-end.",
+    "dataStatus": "hand-calculated"
+  },
+  "cases": [
+    {
+      "id": "hc-pooled-standard-deviation-001",
+      "name": "Drei Serien, freiheitsgradgewichtete Poolung",
+      "description": "Drei Praezisionsserien: Serie 1 [5.0;5.2;4.8] (s=0.2, df=2), Serie 2 [6.0;6.4;5.6] (s=0.4, df=2), Serie 3 [7.0;7.1;6.9;7.0] (s=0.0816497, df=3). s_p=sqrt(Sum((n_j-1)*s_j^2)/Sum(n_j-1))=sqrt(0.42/7)=sqrt(0.06)=0.244949. Gesamtmittel ueber alle 10 Werte=6.1. Keine Bias-Daten (Mode=None) -> Bias-Komponente 0; kombiniert=Praezision. Soll-Werte handgerechnet nach Strategie PooledStandardDeviation, gerundet nach Profil iso-11352-2025.",
+      "project": {
+        "name": "RC Gepoolte Standardabweichung",
+        "calculationProfileId": "iso-11352-2025",
+        "method": {
+          "methodName": "RC-Szenario Pooled",
+          "parameter": "Modellparameter",
+          "matrix": "Modellmatrix",
+          "unit": "mg/L",
+          "uncertaintyMode": "Relative"
+        },
+        "precisionData": {
+          "mode": "PooledGroups",
+          "groups": [
+            { "name": "Serie 1", "values": [5.0, 5.2, 4.8] },
+            { "name": "Serie 2", "values": [6.0, 6.4, 5.6] },
+            { "name": "Serie 3", "values": [7.0, 7.1, 6.9, 7.0] }
+          ],
+          "unit": "mg/L"
+        },
+        "biasData": {
+          "mode": "None",
+          "correctionMode": "NoCorrection",
+          "references": [],
+          "unit": "mg/L"
+        },
+        "additionalComponents": [],
+        "resultContext": {
+          "measuredValue": 6.1,
+          "unit": "mg/L",
+          "decimalPlaces": 2
+        }
+      },
+      "expectedIntermediateResults": [
+        { "stepId": "precision-pooled", "valueKind": "output", "name": "s_p", "expected": 0.2449489743, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt(0.42/7)=sqrt(0.06)" },
+        { "stepId": "precision-pooled", "valueKind": "intermediate", "name": "pooledDegreesOfFreedom", "expected": 7, "tolerance": 0.5, "unit": "", "sourceReference": "Handrechnung: (3-1)+(3-1)+(4-1)=7" },
+        { "stepId": "precision-pooled", "valueKind": "intermediate", "name": "mean", "expected": 6.1, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: 61.0/10=6.1" },
+        { "stepId": "precision-pooled", "valueKind": "intermediate", "name": "relativeStandardUncertaintyPercent", "expected": 4.0155570, "tolerance": 0.005, "unit": "%", "sourceReference": "Handrechnung: 0.244949/6.1*100" }
+      ],
+      "expectedFinalResults": [
+        { "name": "reportedValue", "expected": 6.1, "tolerance": 0.001, "unit": "mg/L", "sourceReference": "Handrechnung: NoCorrection -> Messwert 6.1" },
+        { "name": "precisionStandardUncertainty", "expected": 0.2449, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: 0.244949 -> 0.2449" },
+        { "name": "biasStandardUncertainty", "expected": 0.0, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: keine Bias-Daten -> 0" },
+        { "name": "combinedStandardUncertainty", "expected": 0.2449, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt(0.06+0)=0.244949 -> 0.2449" },
+        { "name": "expandedUncertainty", "expected": 0.4899, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: 2*0.244949 -> 0.4899" },
+        { "name": "reportedExpandedUncertainty", "expected": 0.4899, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: NoCorrection -> expandedUncertainty" },
+        { "name": "relativeUncertaintyPercent", "expected": 8.03, "tolerance": 0.01, "unit": "%", "sourceReference": "Handrechnung: 0.489898/6.1*100=8.0311 -> 8.03" }
+      ],
+      "expectedWarningCodes": ["precision.too-few-values", "bias.no-data"]
+    }
+  ]
+}

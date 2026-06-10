@@ -1,0 +1,84 @@
+{
+  "$schema": "../../../schemas/reference-validation.schema.json",
+  "schemaVersion": "1.0",
+  "id": "hc-multiple-reference-bias",
+  "name": "RC-Validierung - Mehrfach-Referenz-Bias (handgerechnet)",
+  "source": {
+    "name": "Internes RC-Validierungsszenario",
+    "version": "RC-1.0",
+    "documentReference": "Handgerechnetes Szenario, keine oeffentliche Quelle. Eingaben, Rechenweg, Soll-Zwischen- und Soll-Endwerte siehe docs/rc-validation-scenarios.md Abschnitt 2. Validiert den Mehrfach-Referenz-Bias-Pfad (RMS-Bias + gepoolte Korrekturunsicherheit) des bestehenden Rechenkerns.",
+    "dataStatus": "hand-calculated"
+  },
+  "cases": [
+    {
+      "id": "hc-multiple-reference-bias-001",
+      "name": "Zwei Referenzen, RMS-Bias und gepoolte Korrekturunsicherheit",
+      "description": "Praezision aus 5 Replikaten (Mittel 10.0, s=0.31623). Zwei CRM: CRM-A (Soll 11.0, u_ref=0.3, beobachtet 12.0/12.2/11.8 -> Bias +1.0, uCorr=0.321455) und CRM-B (Soll 8.0, u_ref=0.2, beobachtet 8.0/8.3/7.7 -> Bias 0.0, uCorr=0.264575). rmsBias=sqrt((1^2+0^2)/2)=0.707107; gepoolte Korrekturunsicherheit=sqrt((0.321455^2+0.264575^2)/2)=0.294392; u_bias=sqrt(rmsBias^2+0.294392^2)=0.765942. NoCorrection. Soll-Werte handgerechnet nach Strategie MultipleReferenceBias, gerundet nach Profil iso-11352-2025.",
+      "project": {
+        "name": "RC Mehrfach-Referenz-Bias",
+        "calculationProfileId": "iso-11352-2025",
+        "method": {
+          "methodName": "RC-Szenario Mehrfach-Referenz",
+          "parameter": "Modellparameter",
+          "matrix": "Modellmatrix",
+          "unit": "mg/L",
+          "uncertaintyMode": "Relative"
+        },
+        "precisionData": {
+          "mode": "Replicates",
+          "replicates": [10.0, 10.2, 9.8, 10.4, 9.6],
+          "unit": "mg/L"
+        },
+        "biasData": {
+          "mode": "MultipleReferences",
+          "correctionMode": "NoCorrection",
+          "references": [
+            {
+              "name": "CRM-A",
+              "observedValues": [12.0, 12.2, 11.8],
+              "referenceValue": 11.0,
+              "referenceStandardUncertainty": 0.3,
+              "unit": "mg/L"
+            },
+            {
+              "name": "CRM-B",
+              "observedValues": [8.0, 8.3, 7.7],
+              "referenceValue": 8.0,
+              "referenceStandardUncertainty": 0.2,
+              "unit": "mg/L"
+            }
+          ],
+          "unit": "mg/L"
+        },
+        "additionalComponents": [],
+        "resultContext": {
+          "measuredValue": 10.0,
+          "unit": "mg/L",
+          "decimalPlaces": 2
+        }
+      },
+      "expectedIntermediateResults": [
+        { "stepId": "precision-replicates", "valueKind": "output", "name": "s", "expected": 0.3162277660, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt(0.1)" },
+        { "stepId": "bias-multiple-references", "valueKind": "intermediate", "name": "CRM-A.bias", "expected": 1.0, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: 12.0-11.0" },
+        { "stepId": "bias-multiple-references", "valueKind": "intermediate", "name": "CRM-B.bias", "expected": 0.0, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: 8.0-8.0" },
+        { "stepId": "bias-multiple-references", "valueKind": "intermediate", "name": "CRM-A.uCorrection", "expected": 0.3214550254, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt((0.2/sqrt3)^2+0.3^2)" },
+        { "stepId": "bias-multiple-references", "valueKind": "intermediate", "name": "CRM-B.uCorrection", "expected": 0.2645751311, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt((0.3/sqrt3)^2+0.2^2)" },
+        { "stepId": "bias-multiple-references", "valueKind": "intermediate", "name": "rmsBias", "expected": 0.7071067812, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt((1^2+0^2)/2)" },
+        { "stepId": "bias-multiple-references", "valueKind": "intermediate", "name": "pooledCorrectionUncertainty", "expected": 0.2943920289, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt((0.321455^2+0.264575^2)/2)" },
+        { "stepId": "bias-multiple-references", "valueKind": "intermediate", "name": "meanBias", "expected": 0.5, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: (1.0+0.0)/2" },
+        { "stepId": "bias-multiple-references", "valueKind": "intermediate", "name": "relativeBiasPercent", "expected": 5.2631579, "tolerance": 0.005, "unit": "%", "sourceReference": "Handrechnung: 0.5/9.5*100" }
+      ],
+      "expectedFinalResults": [
+        { "name": "reportedValue", "expected": 10.0, "tolerance": 0.001, "unit": "mg/L", "sourceReference": "Handrechnung: NoCorrection -> Messwert 10.0" },
+        { "name": "precisionStandardUncertainty", "expected": 0.3162, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung gerundet 4 NK" },
+        { "name": "biasStandardUncertainty", "expected": 0.7659, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: 0.765942 -> 0.7659" },
+        { "name": "biasResidualStandardUncertainty", "expected": 0.2944, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: gepoolte Korrekturunsicherheit 0.294392 -> 0.2944" },
+        { "name": "combinedStandardUncertainty", "expected": 0.8287, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt(0.1+0.586667)=0.828654 -> 0.8287" },
+        { "name": "expandedUncertainty", "expected": 1.6573, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: 2*0.828654 -> 1.6573" },
+        { "name": "reportedExpandedUncertainty", "expected": 1.6573, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: NoCorrection -> expandedUncertainty" },
+        { "name": "relativeUncertaintyPercent", "expected": 16.57, "tolerance": 0.01, "unit": "%", "sourceReference": "Handrechnung: 1.657307/10.0*100=16.5731 -> 16.57" }
+      ],
+      "expectedWarningCodes": ["precision.too-few-values"]
+    }
+  ]
+}

@@ -4,8 +4,9 @@ using Messunsicherheit.Application.Validation;
 namespace Messunsicherheit.Infrastructure.Validation;
 
 /// <summary>
-/// Laedt alle Referenzvalidierungs-Dateien (*.json) eines Ordners, prueft jede gegen
-/// das Referenz-Schema und liefert pro Datei ein <see cref="ReferenceSuiteLoad"/>
+/// Laedt alle Referenzvalidierungs-Dateien (*.json) eines Ordners samt Unterordnern
+/// (z. B. <c>public/</c> fuer oeffentliche Referenzfaelle), prueft jede gegen das
+/// Referenz-Schema und liefert pro Datei ein <see cref="ReferenceSuiteLoad"/>
 /// (mit Schemafehlern bei strukturell ungueltigen Dateien).
 /// </summary>
 public sealed class ReferenceValidationRepository
@@ -25,7 +26,7 @@ public sealed class ReferenceValidationRepository
             ? await File.ReadAllTextAsync(schemaPath, cancellationToken)
             : null;
 
-        foreach (var file in Directory.EnumerateFiles(directory, "*.json").OrderBy(path => path, StringComparer.Ordinal))
+        foreach (var file in Directory.EnumerateFiles(directory, "*.json", SearchOption.AllDirectories).OrderBy(path => path, StringComparer.Ordinal))
         {
             var fileName = Path.GetFileName(file);
             var json = await File.ReadAllTextAsync(file, cancellationToken);

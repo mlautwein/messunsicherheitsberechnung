@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../schemas/reference-validation.schema.json",
+  "schemaVersion": "1.0",
+  "id": "hc-bias-correction-residual",
+  "name": "RC-Validierung - Bias-Korrektur und Restunsicherheit (handgerechnet)",
+  "source": {
+    "name": "Internes RC-Validierungsszenario",
+    "version": "RC-1.0",
+    "documentReference": "Handgerechnetes Szenario, keine oeffentliche Quelle. Eingaben, Rechenweg, Soll-Zwischen- und Soll-Endwerte siehe docs/rc-validation-scenarios.md Abschnitt 1. Validiert den Korrektur-/Restunsicherheitspfad (CorrectionMode=CorrectedResult) des bestehenden Rechenkerns.",
+    "dataStatus": "hand-calculated"
+  },
+  "cases": [
+    {
+      "id": "hc-bias-correction-residual-001",
+      "name": "Einzelreferenz mit Bias-Korrektur (CorrectedResult)",
+      "description": "Praezision aus 5 Replikaten (Mittel 10.0, s=sqrt(0.1)=0.31623). Einzel-CRM (Sollwert 10.0, u_ref=0.2) mit beobachteten 10.5/10.7/10.6 (Mittel 10.6, Bias +0.6). CorrectionMode=CorrectedResult: Ergebnis 10.6 wird um den Bias 0.6 auf 10.0 korrigiert; fuer die Restunsicherheit zaehlt nur die Korrekturunsicherheit (SE und u_ref), nicht der Bias selbst. Alle Soll-Werte handgerechnet nach den Strategien des Rechenkerns, gerundet nach Profil iso-11352-2025 (Standardunsicherheit 4 NK, Prozent 2 NK, AwayFromZero).",
+      "project": {
+        "name": "RC Bias-Korrektur und Restunsicherheit",
+        "calculationProfileId": "iso-11352-2025",
+        "method": {
+          "methodName": "RC-Szenario Bias-Korrektur",
+          "parameter": "Modellparameter",
+          "matrix": "Modellmatrix",
+          "unit": "mg/L",
+          "uncertaintyMode": "Relative"
+        },
+        "precisionData": {
+          "mode": "Replicates",
+          "replicates": [10.0, 10.2, 9.8, 10.4, 9.6],
+          "unit": "mg/L"
+        },
+        "biasData": {
+          "mode": "SingleReference",
+          "correctionMode": "CorrectedResult",
+          "references": [
+            {
+              "name": "CRM intern",
+              "observedValues": [10.5, 10.7, 10.6],
+              "referenceValue": 10.0,
+              "referenceStandardUncertainty": 0.2,
+              "unit": "mg/L"
+            }
+          ],
+          "unit": "mg/L"
+        },
+        "additionalComponents": [],
+        "resultContext": {
+          "measuredValue": 10.6,
+          "unit": "mg/L",
+          "decimalPlaces": 3
+        }
+      },
+      "expectedIntermediateResults": [
+        { "stepId": "precision-replicates", "valueKind": "intermediate", "name": "mean", "expected": 10.0, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: mean(10.0;10.2;9.8;10.4;9.6)=10.0" },
+        { "stepId": "precision-replicates", "valueKind": "output", "name": "s", "expected": 0.3162277660, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt(0.40/4)=sqrt(0.1)" },
+        { "stepId": "bias-single-reference", "valueKind": "intermediate", "name": "meanObserved", "expected": 10.6, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: mean(10.5;10.7;10.6)=10.6" },
+        { "stepId": "bias-single-reference", "valueKind": "intermediate", "name": "bias", "expected": 0.6, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: 10.6-10.0=0.6" },
+        { "stepId": "bias-single-reference", "valueKind": "intermediate", "name": "relativeBiasPercent", "expected": 6.0, "tolerance": 0.005, "unit": "%", "sourceReference": "Handrechnung: 0.6/10.0*100=6.0" },
+        { "stepId": "bias-single-reference", "valueKind": "intermediate", "name": "standardError", "expected": 0.0577350269, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: s_obs(0.1)/sqrt(3)" },
+        { "stepId": "bias-single-reference", "valueKind": "intermediate", "name": "correctionUncertainty", "expected": 0.2081666000, "tolerance": 0.0005, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt(SE^2+u_ref^2)=sqrt(0.0033333+0.04)" }
+      ],
+      "expectedFinalResults": [
+        { "name": "reportedValue", "expected": 10.0, "tolerance": 0.001, "unit": "mg/L", "sourceReference": "Handrechnung: 10.6-Bias(0.6)=10.0" },
+        { "name": "precisionStandardUncertainty", "expected": 0.3162, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung gerundet 4 NK" },
+        { "name": "biasStandardUncertainty", "expected": 0.6351, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt(0.6^2+0.0433333)=0.635085 -> 0.6351" },
+        { "name": "biasResidualStandardUncertainty", "expected": 0.2082, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: 0.2081666 -> 0.2082" },
+        { "name": "combinedStandardUncertainty", "expected": 0.7095, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung (unkorrigiert): sqrt(0.1+0.403333)=0.709460 -> 0.7095" },
+        { "name": "expandedUncertainty", "expected": 1.4189, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: 2*0.709460 -> 1.4189" },
+        { "name": "residualCombinedStandardUncertainty", "expected": 0.3786, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: sqrt(0.1+0.0433333)=0.378594 -> 0.3786" },
+        { "name": "residualExpandedUncertainty", "expected": 0.7572, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: 2*0.378594 -> 0.7572" },
+        { "name": "reportedExpandedUncertainty", "expected": 0.7572, "tolerance": 0.0001, "unit": "mg/L", "sourceReference": "Handrechnung: Korrektur aktiv -> residualExpanded" },
+        { "name": "relativeUncertaintyPercent", "expected": 7.57, "tolerance": 0.01, "unit": "%", "sourceReference": "Handrechnung: 0.757188/10.0*100=7.5719 -> 7.57" }
+      ],
+      "expectedWarningCodes": ["precision.too-few-values", "bias.too-few-values"]
+    }
+  ]
+}

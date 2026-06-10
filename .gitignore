@@ -10,4 +10,6 @@ publish/
 *.tmp
 *.log
 samples/validation/private/
+# Lokale Build-/Lauf-Artefakte der RC-Validierung (nicht fuer Repo).
+docs/rc-artifacts/
 

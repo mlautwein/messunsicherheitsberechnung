@@ -11,20 +11,30 @@ namespace Messunsicherheit.Application.Tests;
 public sealed class ReferenceValidationTests
 {
     [Fact]
-    public async Task ReferenceTemplates_LoadValidatedAndAllPassAgainstRealCalculator()
+    public async Task ReferenceSuites_LoadDummyAndPublicReference_AndAllPassAgainstRealCalculator()
     {
         var loads = await new ReferenceValidationRepository().LoadAllAsync(GetReferenceDirectory(), GetSchemaPath());
 
-        Assert.Equal(5, loads.Count);
-        Assert.All(loads, load => Assert.Empty(load.SchemaErrors)); // alle Templates schema-gueltig
+        Assert.All(loads, load => Assert.Empty(load.SchemaErrors)); // alle Suiten schema-gueltig
+        Assert.All(loads, load => Assert.NotNull(load.Suite));
+
+        // Der Lader erfasst Dummy-Templates, das public/-Unterverzeichnis (oeffentliche Referenzfaelle)
+        // und das hand-calculated/-Unterverzeichnis (interne RC-Validierungsszenarien).
+        var dummyLoads = loads.Where(load => load.Suite!.Source.DataStatus == ReferenceDataStatus.Dummy).ToList();
+        var referenceLoads = loads.Where(load => load.Suite!.Source.DataStatus == ReferenceDataStatus.Reference).ToList();
+        var handCalculatedLoads = loads.Where(load => load.Suite!.Source.DataStatus == ReferenceDataStatus.HandCalculated).ToList();
+        Assert.NotEmpty(dummyLoads);           // Dummy-Suiten werden geladen
+        Assert.NotEmpty(referenceLoads);       // Public-Reference-Suiten werden geladen
+        Assert.NotEmpty(handCalculatedLoads);  // Hand-calculated RC-Suiten werden geladen
 
         var report = await CreateRunner().RunAsync(loads);
 
         Assert.Equal(ValidationStatus.Passed, report.Status);
         Assert.True(report.Passed);
-        Assert.Equal(5, report.SuiteCount);
-        Assert.Equal(5, report.CaseCount);
-        Assert.Equal(5, report.DummySuiteCount); // alle Templates sind als Dummy markiert
+        Assert.Equal(loads.Count, report.SuiteCount);
+        Assert.Equal(loads.Sum(load => load.Suite!.Cases.Count), report.CaseCount);
+        Assert.Equal(dummyLoads.Count, report.DummySuiteCount);                                                  // dataStatus=dummy korrekt gezaehlt
+        Assert.Equal(referenceLoads.Count + handCalculatedLoads.Count, report.SuiteCount - report.DummySuiteCount); // alle Nicht-Dummy-Suiten korrekt gezaehlt
         Assert.All(report.Suites, suite => Assert.Equal(ValidationStatus.Passed, suite.Status));
 
         var comparisons = report.Suites
@@ -34,6 +44,25 @@ public sealed class ReferenceValidationTests
         Assert.NotEmpty(comparisons);
         Assert.All(comparisons, comparison =>
             Assert.True(comparison.Passed, $"{comparison.Name}: Soll {comparison.Expected}, Ist {comparison.ActualText}"));
+    }
+
+    [Fact]
+    public async Task NordtestTr537BodCrm_PublicReferenceCase_IsExecutedAndPasses()
+    {
+        var loads = await new ReferenceValidationRepository().LoadAllAsync(GetReferenceDirectory(), GetSchemaPath());
+        var report = await CreateRunner().RunAsync(loads);
+
+        // Der reale oeffentliche Referenzfall muss tatsaechlich im Batch gerechnet werden.
+        var nordtest = report.Suites.Single(suite => suite.SuiteId == "nordtest-tr537-bod-crm");
+        Assert.Equal(ReferenceDataStatus.Reference, nordtest.Source.DataStatus);
+        Assert.Equal(ValidationStatus.Passed, nordtest.Status);
+
+        var result = Assert.Single(nordtest.Results);
+        Assert.True(result.Passed);
+        Assert.NotEmpty(result.FinalResults);
+        Assert.NotEmpty(result.IntermediateResults);
+        Assert.All(result.FinalResults.Concat(result.IntermediateResults),
+            comparison => Assert.True(comparison.Passed, $"{comparison.Name}: Soll {comparison.Expected}, Ist {comparison.ActualText}"));
     }
 
     [Fact]
@@ -54,7 +83,7 @@ public sealed class ReferenceValidationTests
         Assert.True(File.Exists(jsonPath));
         using var json = JsonDocument.Parse(await File.ReadAllTextAsync(jsonPath));
         Assert.Equal("Passed", json.RootElement.GetProperty("status").GetString());
-        Assert.Equal(5, json.RootElement.GetProperty("suiteCount").GetInt32());
+        Assert.Equal(report.SuiteCount, json.RootElement.GetProperty("suiteCount").GetInt32());
 
         var pdf = await File.ReadAllBytesAsync(pdfPath);
         Assert.True(pdf.Length > 0);
