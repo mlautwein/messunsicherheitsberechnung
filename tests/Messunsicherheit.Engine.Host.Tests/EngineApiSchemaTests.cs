@@ -1,0 +1,63 @@
+using Messunsicherheit.Application.Validation;
+using Xunit;
+
+namespace Messunsicherheit.Engine.Host.Tests;
+
+/// <summary>
+/// Vertragstests auf Dateiebene: jede committete Beispiel-Datei unter
+/// <c>samples/engine-api/</c> muss gegen ihr JSON-Schema unter
+/// <c>schemas/engine-api/</c> validieren. Diese Tests brauchen keinen
+/// laufenden Engine-Host und sichern, dass Schemata und Beispiele nicht
+/// auseinanderlaufen.
+/// </summary>
+public sealed class EngineApiSchemaTests
+{
+    public static IEnumerable<object[]> SampleSchemaPairs() => new[]
+    {
+        new object[] { "calculate.request.json", "calculate.request.schema.json" },
+        new object[] { "calculate.response.json", "calculate.response.schema.json" },
+        new object[] { "explain.request.json", "explain.request.schema.json" },
+        new object[] { "explain.response.json", "explain.response.schema.json" },
+        new object[] { "validate.request.json", "validate.request.schema.json" },
+        new object[] { "validate.response.json", "validate.response.schema.json" },
+        new object[] { "export-report.request.json", "export-report.request.schema.json" },
+        new object[] { "export-report.response.json", "export-report.response.schema.json" },
+        new object[] { "project-load.request.json", "project-load.request.schema.json" },
+        new object[] { "project-load.response.json", "project-load.response.schema.json" },
+        new object[] { "project-save.request.json", "project-save.request.schema.json" },
+        new object[] { "project-save.response.json", "project-save.response.schema.json" },
+    };
+
+    public static IEnumerable<object[]> ErrorSamples() => new[]
+    {
+        new object[] { "invalid-json.response.json" },
+        new object[] { "missing-field.response.json" },
+        new object[] { "unknown-profile.response.json" },
+        new object[] { "invalid-path.response.json" },
+        new object[] { "calculation-error.response.json" },
+    };
+
+    [Theory]
+    [MemberData(nameof(SampleSchemaPairs))]
+    public void SampleValidatesAgainstSchema(string sampleFile, string schemaFile)
+    {
+        var instance = File.ReadAllText(EngineApiPaths.Sample(sampleFile));
+        var bundledSchema = SchemaBundler.Bundle(EngineApiPaths.Schema(schemaFile), EngineApiPaths.CommonSchema);
+
+        var errors = ValidationSchemaValidator.Validate(instance, bundledSchema);
+
+        Assert.True(errors.Count == 0, $"{sampleFile} verletzt {schemaFile}:\n{string.Join("\n", errors)}");
+    }
+
+    [Theory]
+    [MemberData(nameof(ErrorSamples))]
+    public void ErrorSampleValidatesAgainstErrorSchema(string sampleFile)
+    {
+        var instance = File.ReadAllText(Path.Combine(EngineApiPaths.ErrorSampleDir, sampleFile));
+        var bundledSchema = SchemaBundler.Bundle(EngineApiPaths.Schema("error.response.schema.json"), EngineApiPaths.CommonSchema);
+
+        var errors = ValidationSchemaValidator.Validate(instance, bundledSchema);
+
+        Assert.True(errors.Count == 0, $"{sampleFile} verletzt error.response.schema.json:\n{string.Join("\n", errors)}");
+    }
+}

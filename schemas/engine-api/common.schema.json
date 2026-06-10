@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/messunsicherheit/engine-api/common.schema.json",
+  "title": "Messunsicherheit Engine API - Common Definitions",
+  "description": "Geteilte Definitionen fuer alle Engine-Requests und -Responses (Engine.Host, schemaVersion 1.0). Nullable-Felder sind als anyOf[<typ>, null] modelliert, damit sie sowohl mit Standard-2020-12-Werkzeugen als auch mit dem repo-internen, abhaengigkeitsfreien Validator pruefbar sind.",
+  "$defs": {
+    "engineInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" }
+      }
+    },
+    "engineError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "request.invalid_json",
+            "project.invalid",
+            "calculation.failed",
+            "profile.unknown",
+            "validation.failed",
+            "export.unknown_format",
+            "io.error",
+            "engine.internal",
+            "method.unknown",
+            "reference_dir.invalid"
+          ]
+        },
+        "message": { "type": "string" },
+        "details": {}
+      }
+    },
+    "nullableNumber": { "anyOf": [{ "type": "number" }, { "type": "null" }] },
+    "nullableString": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+
+    "uncertaintyMode": { "type": "string", "enum": ["Absolute", "Relative", "Auto"] },
+    "uncertaintyPresentation": { "type": "string", "enum": ["Absolute", "Relative"] },
+    "precisionDataMode": { "type": "string", "enum": ["Replicates", "PooledGroups", "Ranges"] },
+    "biasDataMode": { "type": "string", "enum": ["None", "SingleReference", "MultipleReferences", "Recovery", "ExternalQualityControl"] },
+    "biasCorrectionMode": { "type": "string", "enum": ["NoCorrection", "CorrectedResult", "MethodCorrection"] },
+    "warningSeverity": { "type": "string", "enum": ["Info", "Warning", "Error"] },
+    "validationStatus": { "type": "string", "enum": ["Passed", "Failed", "Invalid"] },
+
+    "numericRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lower", "upper"],
+      "properties": {
+        "lower": { "type": "number" },
+        "upper": { "type": "number" },
+        "unit": { "type": "string" },
+        "width": { "type": "number", "description": "Berechnetes, nur-lesbares Feld (upper - lower); erscheint in serialisierten Projekten." }
+      }
+    },
+    "concentrationRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lower", "upper"],
+      "properties": {
+        "name": { "type": "string" },
+        "lower": { "type": "number" },
+        "upper": { "type": "number" },
+        "unit": { "type": "string" },
+        "uncertaintyPresentation": { "$ref": "#/$defs/uncertaintyPresentation" },
+        "switchConcentration": { "$ref": "#/$defs/nullableNumber" },
+        "notes": { "type": "string" },
+        "width": { "type": "number", "description": "Berechnetes, nur-lesbares Feld (upper - lower); erscheint in serialisierten Projekten." }
+      }
+    },
+    "measurementMethod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["methodName", "parameter", "matrix", "unit"],
+      "properties": {
+        "methodName": { "type": "string" },
+        "parameter": { "type": "string" },
+        "matrix": { "type": "string" },
+        "unit": { "type": "string" },
+        "calibrationRange": { "anyOf": [{ "$ref": "#/$defs/numericRange" }, { "type": "null" }] },
+        "concentrationRanges": { "type": "array", "items": { "$ref": "#/$defs/concentrationRange" } },
+        "uncertaintyMode": { "$ref": "#/$defs/uncertaintyMode" }
+      }
+    },
+    "precisionGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "values"],
+      "properties": {
+        "name": { "type": "string" },
+        "values": { "type": "array", "items": { "type": "number" } }
+      }
+    },
+    "rangeObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["range", "replicateCount"],
+      "properties": {
+        "name": { "type": "string" },
+        "range": { "type": "number" },
+        "replicateCount": { "type": "integer" }
+      }
+    },
+    "precisionDataSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "$ref": "#/$defs/precisionDataMode" },
+        "replicates": { "type": "array", "items": { "type": "number" } },
+        "groups": { "type": "array", "items": { "$ref": "#/$defs/precisionGroup" } },
+        "ranges": { "type": "array", "items": { "$ref": "#/$defs/rangeObservation" } },
+        "coversWholeAnalyticalProcess": { "type": "boolean" },
+        "unit": { "type": "string" }
+      }
+    },
+    "referenceMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observedValues", "referenceValue", "referenceStandardUncertainty"],
+      "properties": {
+        "name": { "type": "string" },
+        "observedValues": { "type": "array", "items": { "type": "number" } },
+        "referenceValue": { "type": "number" },
+        "referenceStandardUncertainty": { "type": "number", "minimum": 0 },
+        "unit": { "type": "string" }
+      }
+    },
+    "biasDataSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "correctionMode"],
+      "properties": {
+        "mode": { "$ref": "#/$defs/biasDataMode" },
+        "correctionMode": { "$ref": "#/$defs/biasCorrectionMode" },
+        "references": { "type": "array", "items": { "$ref": "#/$defs/referenceMeasurement" } },
+        "unit": { "type": "string" }
+      }
+    },
+    "additionalComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "standardUncertainty"],
+      "properties": {
+        "name": { "type": "string" },
+        "standardUncertainty": { "type": "number" },
+        "unit": { "type": "string" },
+        "distribution": { "type": "string" },
+        "source": { "type": "string" }
+      }
+    },
+    "resultContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measuredValue", "decimalPlaces"],
+      "properties": {
+        "measuredValue": { "type": "number" },
+        "correctedValue": { "$ref": "#/$defs/nullableNumber" },
+        "unit": { "type": "string" },
+        "reportingLimit": { "$ref": "#/$defs/nullableNumber" },
+        "decimalPlaces": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "uncertaintyProject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calculationProfileId", "method", "precisionData", "biasData", "resultContext"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "modifiedAt": { "type": "string" },
+        "laboratory": { "type": "string" },
+        "analyst": { "type": "string" },
+        "method": { "$ref": "#/$defs/measurementMethod" },
+        "calculationProfileId": { "type": "string", "minLength": 1 },
+        "precisionData": { "$ref": "#/$defs/precisionDataSet" },
+        "biasData": { "$ref": "#/$defs/biasDataSet" },
+        "additionalComponents": { "type": "array", "items": { "$ref": "#/$defs/additionalComponent" } },
+        "resultContext": { "$ref": "#/$defs/resultContext" }
+      }
+    },
+
+    "domainWarning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "message"],
+      "properties": {
+        "code": { "type": "string" },
+        "severity": { "$ref": "#/$defs/warningSeverity" },
+        "message": { "type": "string" }
+      }
+    },
+    "stringMap": { "type": "object" },
+    "calculationTraceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stepId", "formulaId", "output"],
+      "properties": {
+        "stepId": { "type": "string" },
+        "formulaId": { "type": "string" },
+        "formulaName": { "type": "string" },
+        "sourceReference": { "type": "string" },
+        "inputs": { "$ref": "#/$defs/stringMap" },
+        "intermediateResults": { "$ref": "#/$defs/stringMap" },
+        "output": { "type": "string" },
+        "unit": { "type": "string" },
+        "rounding": { "type": "string" },
+        "conditions": { "type": "array", "items": { "type": "string" } },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } }
+      }
+    },
+    "uncertaintyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calculationProfileId",
+        "precisionStandardUncertainty",
+        "biasStandardUncertainty",
+        "biasResidualStandardUncertainty",
+        "combinedStandardUncertainty",
+        "expandedUncertainty",
+        "reportedStandardUncertainty",
+        "reportedExpandedUncertainty",
+        "absoluteUncertainty",
+        "selectedPresentation",
+        "reportedValue",
+        "coverageFactor",
+        "unit",
+        "rounding",
+        "warnings",
+        "trace"
+      ],
+      "properties": {
+        "calculationProfileId": { "type": "string" },
+        "precisionStandardUncertainty": { "type": "number" },
+        "biasStandardUncertainty": { "type": "number" },
+        "biasResidualStandardUncertainty": { "type": "number" },
+        "combinedStandardUncertainty": { "type": "number" },
+        "expandedUncertainty": { "type": "number" },
+        "residualCombinedStandardUncertainty": { "$ref": "#/$defs/nullableNumber" },
+        "residualExpandedUncertainty": { "$ref": "#/$defs/nullableNumber" },
+        "reportedStandardUncertainty": { "type": "number" },
+        "reportedExpandedUncertainty": { "type": "number" },
+        "absoluteUncertainty": { "type": "number" },
+        "relativeUncertaintyPercent": { "$ref": "#/$defs/nullableNumber" },
+        "selectedPresentation": { "$ref": "#/$defs/uncertaintyPresentation" },
+        "reportedValue": { "type": "number" },
+        "correctedResult": { "$ref": "#/$defs/nullableNumber" },
+        "coverageFactor": { "type": "number" },
+        "unit": { "type": "string" },
+        "rounding": { "type": "string" },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } },
+        "trace": { "type": "array", "items": { "$ref": "#/$defs/calculationTraceEntry" } }
+      }
+    },
+    "profileHeader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "displayName", "basis"],
+      "properties": {
+        "id": { "type": "string" },
+        "displayName": { "type": "string" },
+        "basis": { "type": "string" }
+      }
+    },
+
+    "variableExplanation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "symbol": { "type": "string" },
+        "meaning": { "type": "string" },
+        "unitRole": { "type": "string" },
+        "direction": { "type": "string" }
+      }
+    },
+    "explanationValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "value": { "type": "string" }
+      }
+    },
+    "calculationExplanationItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resultName", "formulaId", "finalResult"],
+      "properties": {
+        "resultName": { "type": "string" },
+        "formulaId": { "type": "string" },
+        "formulaVersion": { "type": "string" },
+        "formulaName": { "type": "string" },
+        "mathematicalNotation": { "type": "string" },
+        "variables": { "type": "array", "items": { "$ref": "#/$defs/variableExplanation" } },
+        "insertedValues": { "type": "array", "items": { "$ref": "#/$defs/explanationValue" } },
+        "intermediateResults": { "type": "array", "items": { "$ref": "#/$defs/explanationValue" } },
+        "finalResult": { "type": "string" },
+        "unit": { "type": "string" },
+        "rounding": { "type": "string" },
+        "sourceReference": { "type": "string" },
+        "plausibilityWarnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } }
+      }
+    },
+    "calculationExplanationDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "calculationProfileId", "items"],
+      "properties": {
+        "title": { "type": "string" },
+        "calculationProfileId": { "type": "string" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/calculationExplanationItem" } }
+      }
+    },
+
+    "metricComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "expected": { "type": "number" },
+        "actual": { "type": "number" },
+        "actualText": { "type": "string" },
+        "tolerance": { "type": "number" },
+        "difference": { "type": "number" },
+        "unit": { "type": "string" },
+        "sourceReference": { "type": "string" },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "validationRunResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseId", "status", "passed"],
+      "properties": {
+        "caseId": { "type": "string" },
+        "caseName": { "type": "string" },
+        "sourceReference": { "type": "string" },
+        "status": { "$ref": "#/$defs/validationStatus" },
+        "passed": { "type": "boolean" },
+        "invalidReason": { "type": "string" },
+        "metrics": { "type": "array", "items": { "$ref": "#/$defs/metricComparison" } },
+        "finalResults": { "type": "array", "items": { "$ref": "#/$defs/metricComparison" } },
+        "intermediateResults": { "type": "array", "items": { "$ref": "#/$defs/metricComparison" } },
+        "missingWarningCodes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "validationReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reportId", "generatedAt", "status", "passed", "results"],
+      "properties": {
+        "reportId": { "type": "string" },
+        "generatedAt": { "type": "string" },
+        "suiteId": { "type": "string" },
+        "suiteName": { "type": "string" },
+        "sourceReference": { "type": "string" },
+        "status": { "$ref": "#/$defs/validationStatus" },
+        "passed": { "type": "boolean" },
+        "schemaErrors": { "type": "array", "items": { "type": "string" } },
+        "results": { "type": "array", "items": { "$ref": "#/$defs/validationRunResult" } }
+      }
+    },
+    "referenceValidationReportLite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "passed", "suiteCount", "caseCount"],
+      "properties": {
+        "status": { "type": "string" },
+        "passed": { "type": "boolean" },
+        "suiteCount": { "type": "integer" },
+        "caseCount": { "type": "integer" }
+      }
+    },
+
+    "calculateResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "profile", "warnings"],
+      "properties": {
+        "result": { "$ref": "#/$defs/uncertaintyResult" },
+        "profile": { "$ref": "#/$defs/profileHeader" },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } }
+      }
+    },
+    "explainResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["explanation", "profile"],
+      "properties": {
+        "explanation": { "$ref": "#/$defs/calculationExplanationDocument" },
+        "profile": { "$ref": "#/$defs/profileHeader" }
+      }
+    },
+    "validateResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["report", "referenceReport"],
+      "properties": {
+        "report": { "anyOf": [{ "$ref": "#/$defs/validationReport" }, { "type": "null" }] },
+        "referenceReport": { "anyOf": [{ "$ref": "#/$defs/referenceValidationReportLite" }, { "type": "null" }] }
+      }
+    },
+    "exportReportResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "format", "bytes"],
+      "properties": {
+        "path": { "type": "string" },
+        "format": { "type": "string" },
+        "bytes": { "type": "integer" }
+      }
+    },
+    "loadResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "path"],
+      "properties": {
+        "project": { "$ref": "#/$defs/uncertaintyProject" },
+        "path": { "type": "string" }
+      }
+    },
+    "saveResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "bytes"],
+      "properties": {
+        "path": { "type": "string" },
+        "bytes": { "type": "integer" }
+      }
+    }
+  }
+}

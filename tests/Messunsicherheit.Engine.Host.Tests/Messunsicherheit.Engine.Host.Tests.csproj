@@ -5,6 +5,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+  <!-- Test-only: erlaubt das In-Process-Hosten des Engine.Host (ASP.NET-Core-
+       Loopback-Pipeline) fuer die HTTP-Contract-/Snapshot-/Error-Tests.
+       Aendert nichts am Rechenkern oder an der Produktion. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />

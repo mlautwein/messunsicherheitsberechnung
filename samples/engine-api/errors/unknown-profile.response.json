@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0",
+  "engine": {
+    "name": "Messunsicherheit",
+    "version": "1.0.0"
+  },
+  "result": null,
+  "error": {
+    "code": "profile.unknown",
+    "message": "Calculation profile 'does-not-exist' was not found.",
+    "details": null
+  }
+}
