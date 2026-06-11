@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "codegen": "tsx codegen/generate.ts",
+    "sidecar:publish": "tsx scripts/publish-engine-sidecar.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { EngineErrorAlert } from "@/components/EngineErrorAlert";
 import { useLoadProject, useSaveProject } from "@/features/project";
 import { useProjectStore } from "@/stores/project-store";
+import { useSettingsStore } from "@/stores/settings-store";
 import { pickProjectToOpen, pickProjectToSave, isTauri } from "@/shared/lib/file-dialog";
 
 /**
@@ -16,6 +17,7 @@ export function ProjectIoPanel() {
   const project = useProjectStore((s) => s.project);
   const storePath = useProjectStore((s) => s.path);
   const isDirty = useProjectStore((s) => s.isDirty);
+  const defaultProjectDir = useSettingsStore((s) => s.defaultProjectDir);
 
   const load = useLoadProject();
   const save = useSaveProject();
@@ -46,7 +48,7 @@ export function ProjectIoPanel() {
               <Button
                 variant="outline"
                 onClick={async () => {
-                  const picked = await pickProjectToOpen();
+                  const picked = await pickProjectToOpen(defaultProjectDir ?? undefined);
                   if (picked) setOpenPath(picked);
                 }}
               >
@@ -95,10 +97,12 @@ export function ProjectIoPanel() {
                 {isTauri() ? (
                   <Button
                     variant="outline"
-                    onClick={async () => {
-                      const picked = await pickProjectToSave(savePath || undefined);
-                      if (picked) setSavePath(picked);
-                    }}
+                onClick={async () => {
+                  const picked = await pickProjectToSave(
+                    savePath || storePath || defaultProjectDir || undefined,
+                  );
+                  if (picked) setSavePath(picked);
+                }}
                   >
                     Ziel waehlen …
                   </Button>

@@ -1,7 +1,6 @@
-/**
- * Erkennt, ob die UI in Tauri laeuft (vs. reiner Browser-Dev-Modus).
- * Steuert Fallbacks fuer Dateidialoge/Settings (docs/15, Abschnitt 7.1).
- */
+import { isTauriRuntime } from "@/shared/lib/tauri";
+
+/** Erkennt, ob die UI in Tauri laeuft (vs. reiner Browser-Dev-Modus). */
 export function useIsTauri(): boolean {
-  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+  return isTauriRuntime();
 }

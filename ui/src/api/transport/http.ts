@@ -3,12 +3,28 @@
  * Transport-agnostische Schicht: kennt weder Fachlogik noch den Umschlag,
  * liefert nur rohes JSON bzw. wirft bei Netzwerk-/HTTP-Problemen.
  */
-import { ENGINE_BASE_URL } from "@/shared/config/env";
+import { getEngineBaseUrl } from "@/shared/config/env";
+import { isTauriRuntime } from "@/shared/lib/tauri";
 import { EngineError } from "@/api/engine-error";
 
 export interface RawResponse {
   httpStatus: number;
   body: unknown;
+}
+
+async function sendViaTauri(
+  httpMethod: "GET" | "POST",
+  path: string,
+  body: unknown,
+): Promise<RawResponse> {
+  const { invoke } = await import("@tauri-apps/api/core");
+  return invoke<RawResponse>("engine_http_request", {
+    request: {
+      httpMethod,
+      path,
+      body: body ?? null,
+    },
+  });
 }
 
 async function parseJsonSafe(response: Response): Promise<unknown> {
@@ -27,9 +43,21 @@ export async function httpSend(
   body: unknown,
   signal: AbortSignal,
 ): Promise<RawResponse> {
+  if (isTauriRuntime()) {
+    try {
+      return await sendViaTauri(httpMethod, path, body);
+    } catch (cause) {
+      throw new EngineError({
+        code: "engine.unreachable",
+        message: "Engine-Sidecar nicht erreichbar.",
+        details: cause,
+      });
+    }
+  }
+
   let response: Response;
   try {
-    response = await fetch(`${ENGINE_BASE_URL}${path}`, {
+    response = await fetch(`${getEngineBaseUrl()}${path}`, {
       method: httpMethod,
       headers: httpMethod === "POST" ? { "Content-Type": "application/json" } : undefined,
       body: httpMethod === "POST" ? JSON.stringify(body ?? {}) : undefined,

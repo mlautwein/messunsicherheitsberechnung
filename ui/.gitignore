@@ -14,6 +14,8 @@ test-results/
 # Tauri (Rust) Build-Artefakte
 src-tauri/target/
 src-tauri/gen/
+src-tauri/binaries/*
+!src-tauri/binaries/.gitkeep
 
 # Lokale Editor-/OS-Dateien
 *.local

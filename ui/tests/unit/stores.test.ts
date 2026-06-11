@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { useProjectStore } from "@/stores/project-store";
 import { useCalculationStore } from "@/stores/calculation-store";
+import { useSettingsStore } from "@/stores/settings-store";
 import { calculateRequestFixture, calculateResponseFixture } from "../fixtures";
 import type { UncertaintyProject, CalculateResponse } from "@/schemas";
 import { createProjectFromTemplate } from "@/features/project";
@@ -11,6 +12,15 @@ const calcResponse = (calculateResponseFixture as { result: CalculateResponse })
 beforeEach(() => {
   useProjectStore.getState().clear();
   useCalculationStore.getState().clear();
+  useSettingsStore.setState({
+    locale: "de-DE",
+    referenceDir: null,
+    enginePort: 5217,
+    formulaProfilePath: null,
+    defaultProjectDir: null,
+    defaultExportDir: null,
+    defaultProfileId: null,
+  });
 });
 
 describe("project-store", () => {
@@ -78,5 +88,22 @@ describe("calculation-store", () => {
     useCalculationStore.getState().setResult(calcResponse);
     useCalculationStore.getState().clear();
     expect(useCalculationStore.getState().result).toBeNull();
+  });
+});
+
+describe("settings-store", () => {
+  it("speichert Desktop-Engine- und Dialogeinstellungen", () => {
+    useSettingsStore.getState().setEnginePort(5333);
+    useSettingsStore.getState().setFormulaProfilePath("/formulas");
+    useSettingsStore.getState().setDefaultProjectDir("/projects");
+    useSettingsStore.getState().setDefaultExportDir("/exports");
+    useSettingsStore.getState().setReferenceDir("/references");
+
+    const s = useSettingsStore.getState();
+    expect(s.enginePort).toBe(5333);
+    expect(s.formulaProfilePath).toBe("/formulas");
+    expect(s.defaultProjectDir).toBe("/projects");
+    expect(s.defaultExportDir).toBe("/exports");
+    expect(s.referenceDir).toBe("/references");
   });
 });

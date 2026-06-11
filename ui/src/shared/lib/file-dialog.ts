@@ -6,17 +6,19 @@
  * keinen FS-Zugriff — dann liefert der Wrapper null und die UI nutzt ein
  * Text-Pfadfeld.
  */
+import { isTauriRuntime } from "@/shared/lib/tauri";
+
 export function isTauri(): boolean {
-  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+  return isTauriRuntime();
 }
 
 const jsonFilter = [{ name: "Projekt (JSON)", extensions: ["json"] }];
 
 /** Datei zum Oeffnen waehlen. null = abgebrochen oder kein Tauri. */
-export async function pickProjectToOpen(): Promise<string | null> {
+export async function pickProjectToOpen(defaultPath?: string): Promise<string | null> {
   if (!isTauri()) return null;
   const { open } = await import("@tauri-apps/plugin-dialog");
-  const selected = await open({ multiple: false, directory: false, filters: jsonFilter });
+  const selected = await open({ multiple: false, directory: false, defaultPath, filters: jsonFilter });
   return typeof selected === "string" ? selected : null;
 }
 

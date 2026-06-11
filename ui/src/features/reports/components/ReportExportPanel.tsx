@@ -33,6 +33,7 @@ export function ReportExportPanel() {
   const explanation = useCalculationStore((s) => s.explanation);
   const setExplanation = useCalculationStore((s) => s.setExplanation);
   const locale = useSettingsStore((s) => s.locale);
+  const defaultExportDir = useSettingsStore((s) => s.defaultExportDir);
 
   // Erklaerung automatisch nachladen (Export-Voraussetzung).
   const explainQuery = useExplainCalculation();
@@ -125,7 +126,7 @@ export function ReportExportPanel() {
                 <Button
                   variant="outline"
                   onClick={async () => {
-                    const picked = await pickReportToSave(format, path || undefined);
+                    const picked = await pickReportToSave(format, path || defaultExportDir || undefined);
                     if (picked) setPath(picked);
                   }}
                 >
