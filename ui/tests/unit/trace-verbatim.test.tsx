@@ -1,29 +1,41 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { CalculationTraceViewer } from "@/components/CalculationTraceViewer";
-import type { CalculationTraceEntry } from "@/schemas";
+import { explainResponseFixture } from "../fixtures";
+import type { CalculationExplanationDocument } from "@/schemas";
+
+const document = (
+  explainResponseFixture as { result: { explanation: CalculationExplanationDocument } }
+).result.explanation;
 
 /**
- * Audit-Treue (docs/15, Abschnitt 6.3 / 8.2): Trace-Werte werden VERBATIM
- * gerendert. Insbesondere wird der Dezimalpunkt NICHT zu einem Komma lokalisiert.
+ * Audit-Treue (docs/15, Abschnitt 6.3 / 8.2): Explain-Werte werden VERBATIM
+ * gerendert. Der Dezimalpunkt wird NICHT zu einem Komma lokalisiert, und die in
+ * `finalResult` enthaltene Einheit wird nicht erneut angehaengt.
  */
 describe("CalculationTraceViewer", () => {
-  const trace: CalculationTraceEntry[] = [
-    {
-      stepId: "bias-single-reference",
-      formulaId: "bias.single-reference",
-      formulaName: "Bias-Komponente aus einer Referenz",
-      output: "0.214087209644 mg/L",
-      unit: "mg/L",
-      inputs: { referenceValue: "10 mg/L" },
-      intermediateResults: { bias: "0.2 mg/L" },
-    },
-  ];
+  it("rendert Schritte und Formelnamen aus der Engine", () => {
+    render(<CalculationTraceViewer explanation={document} />);
+    expect(
+      screen.getByText("Stichprobenstandardabweichung der Praezisionsdaten"),
+    ).toBeInTheDocument();
+  });
 
   it("rendert Engine-Strings unveraendert (kein Re-Format)", () => {
-    render(<CalculationTraceViewer trace={trace} />);
-    expect(screen.getAllByText("0.214087209644 mg/L").length).toBeGreaterThan(0);
+    render(<CalculationTraceViewer explanation={document} />);
+    expect(screen.getAllByText("0.163299316186 mg/L").length).toBeGreaterThan(0);
     // Nicht lokalisiert: kein Dezimalkomma im Audit-String.
-    expect(screen.queryByText("0,214087209644 mg/L")).toBeNull();
+    expect(screen.queryByText("0,163299316186 mg/L")).toBeNull();
+  });
+
+  it("leerer Zustand ohne Dokument", () => {
+    render(<CalculationTraceViewer explanation={null} />);
+    expect(screen.getByText("Kein Rechenweg vorhanden")).toBeInTheDocument();
+  });
+
+  // Snapshot gegen die echte Engine-Sample-Antwort (Explain ist deterministisch).
+  it("entspricht dem Engine-Response-Snapshot", () => {
+    const { container } = render(<CalculationTraceViewer explanation={document} />);
+    expect(container).toMatchSnapshot();
   });
 });

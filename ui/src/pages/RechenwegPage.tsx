@@ -1,11 +1,11 @@
 import { PageHeader } from "@/components/PageHeader";
-import { CalculationTraceViewer } from "@/components/CalculationTraceViewer";
+import { RechenwegPanel } from "@/features/calculation";
 
 export function RechenwegPage() {
   return (
-    <div>
+    <div className="max-w-3xl">
       <PageHeader title="Rechenweg" subtitle="Schritt-fuer-Schritt-Trace, verbatim aus der Engine." />
-      <CalculationTraceViewer />
+      <RechenwegPanel />
     </div>
   );
 }

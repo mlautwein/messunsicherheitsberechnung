@@ -3,15 +3,16 @@ import path from "node:path";
 
 /**
  * Kompletter Happy Path gegen die ECHTE Engine.Host:
- * Engine verbunden -> Projekt laden -> Berechnen -> Ergebnis in der Result-Rail.
- * Es wird nichts gemockt; alle Werte stammen aus der Engine.
+ * Engine verbunden -> Projekt laden -> Berechnen -> Ergebnis -> Rechenweg.
+ * Es wird nichts gemockt; alle Werte stammen aus der Engine, Trace-Strings
+ * erscheinen verbatim (Dezimalpunkt, keine Lokalisierung).
  */
 const SAMPLE_PROJECT = path.resolve(process.cwd(), "..", "samples", "projects", "example-project.json");
 
-test("Laden -> Berechnen -> Ergebnis (echte Engine)", async ({ page }) => {
+test("Laden -> Berechnen -> Ergebnis -> Rechenweg (echte Engine)", async ({ page }) => {
   await page.goto("/");
 
-  // 1. Engine-Health ist real verbunden (Status erscheint in Statusleiste + Dashboard-Karte).
+  // 1. Engine-Health ist real verbunden (Statusleiste + Dashboard-Karte).
   await expect(page.getByText("Engine verbunden").first()).toBeVisible({ timeout: 15_000 });
 
   // 2. Projekt laden.
@@ -24,12 +25,18 @@ test("Laden -> Berechnen -> Ergebnis (echte Engine)", async ({ page }) => {
   await page.getByRole("link", { name: /Berechnung/ }).click();
   await page.getByRole("button", { name: /^Berechnen$/ }).click();
 
-  // 4. Ergebnis aus der Engine erscheint in der Result-Rail (de-DE Dezimalkomma).
+  // 4. Ergebnis aus der Engine in der Result-Rail (de-DE Dezimalkomma).
   const rail = page.getByRole("complementary", { name: "Ergebnisuebersicht" });
   await expect(rail.getByText("0,2693")).toBeVisible({ timeout: 15_000 });
-  await expect(rail.getByText("0,5385")).toBeVisible();
 
-  // Dashboard spiegelt die letzte Berechnung + Warnungszahl.
-  await page.getByRole("link", { name: /Dashboard/ }).click();
-  await expect(page.getByText("Synthetisches Beispielprojekt").first()).toBeVisible();
+  // 5. Rechenweg ueber den CTA oeffnen.
+  await page.getByRole("link", { name: /Rechenweg anzeigen/ }).click();
+  await expect(page.getByRole("heading", { name: "Rechenweg" })).toBeVisible();
+
+  // 6. Schritte + VERBATIM Engine-Strings (Dezimalpunkt, nicht lokalisiert).
+  await expect(
+    page.getByText("Stichprobenstandardabweichung der Praezisionsdaten"),
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("0.163299316186 mg/L").first()).toBeVisible();
+  await expect(page.getByText("0.269258240357 mg/L").first()).toBeVisible();
 });

@@ -1,4 +1,4 @@
-import { Calculator, CheckCircle2, FolderOpen } from "lucide-react";
+import { Calculator, CheckCircle2, FolderOpen, GitBranch } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -54,6 +54,14 @@ export function CalculationPanel() {
             <p className="flex items-center gap-1.5 text-sm text-success">
               <CheckCircle2 className="size-4" /> Ergebnis erhalten (Profil: {result.profile.displayName}).
             </p>
+          ) : null}
+          {result ? (
+            <Button asChild variant="outline">
+              <Link to={routes.rechenweg}>
+                <GitBranch className="size-4" />
+                Rechenweg anzeigen
+              </Link>
+            </Button>
           ) : null}
           <EngineErrorAlert error={calc.error} />
         </CardContent>
