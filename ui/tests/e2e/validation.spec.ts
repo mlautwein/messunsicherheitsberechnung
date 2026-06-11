@@ -4,7 +4,7 @@ import path from "node:path";
 /**
  * Validierung gegen die ECHTE Engine.Host: laedt das Beispielprojekt, fuehrt die
  * Inline- + Referenzvalidierung ueber das echte Referenzverzeichnis aus und
- * prueft das von der Engine gelieferte Aggregat (Status + Suiten/Faelle). Es
+ * prueft die von der Engine gelieferten Referenzdetails. Es
  * wird nichts gemockt und nichts nachgerechnet.
  */
 const SAMPLE_PROJECT = path.resolve(process.cwd(), "..", "samples", "projects", "example-project.json");
@@ -29,9 +29,21 @@ test("Validierung mit echtem Referenzverzeichnis", async ({ page }) => {
   await expect(page.getByText("Inline-Projekt")).toBeVisible({ timeout: 20_000 });
 
   // Referenz-Aggregat der echten Engine: 10 Suiten, 11 Faelle (umfasst Nordtest,
-  // hand-berechnete und Dummy-Suiten), Gesamtstatus sichtbar.
+  // hand-berechnete und Dummy-Suiten), Gesamtstatus und Details sichtbar.
   await expect(page.getByText(/11 Faelle/)).toBeVisible();
   await expect(page.getByText(/10 Suiten/)).toBeVisible();
   await expect(page.getByText("Gesamtstatus:")).toBeVisible();
-  await expect(page.getByText(/Nordtest/)).toBeVisible();
+  await expect(page.getByText("Nordtest TR 537 Edition 4 - BOD CRM")).toBeVisible();
+  await expect(page.getByText("nordtest-tr537-bod-crm-001")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Soll-Ist-Vergleiche" }).first()).toBeVisible();
+  await expect(page.getByText("relativeUncertaintyPercent").first()).toBeVisible();
+  await expect(page.getByText("precision.too-few-values").first()).toBeVisible();
+
+  await page.getByText("Nordtest TR 537 Edition 4 - BOD CRM").scrollIntoViewIfNeeded();
+  const screenshotPath = test.info().outputPath("reference-validation-detail.png");
+  await page.screenshot({ path: screenshotPath });
+  await test.info().attach("reference-validation-detail", {
+    path: screenshotPath,
+    contentType: "image/png",
+  });
 });

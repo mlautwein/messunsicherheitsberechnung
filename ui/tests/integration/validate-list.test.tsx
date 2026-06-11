@@ -6,17 +6,19 @@ import type { UncertaintyProject } from "@/schemas";
 
 const project = (calculateRequestFixture as { project: UncertaintyProject }).project;
 
-// validate liefert Inline-Report (echtes Sample) + Referenz-Aggregat (wie die
-// echte Engine mit referenceDir: Status + Suiten/Faelle). Nichts nachgerechnet.
+// validate liefert Inline-Report (echtes Sample) + Referenzdetails wie die
+// echte Engine mit referenceDir. Nichts nachgerechnet.
 vi.mock("@/api", async (orig) => {
   const actual = await orig<typeof import("@/api")>();
   const fx = await import("../fixtures");
+  const details = await import("../fixtures/reference-validation-details");
   const inline = (fx.validateResponseFixture as { result: { report: unknown } }).result.report;
   return {
     ...actual,
     validate: vi.fn().mockResolvedValue({
       report: inline,
       referenceReport: { status: "Passed", passed: true, suiteCount: 10, caseCount: 11 },
+      referenceSuites: details.referenceSuitesFixture,
     }),
   };
 });
@@ -31,7 +33,7 @@ beforeEach(() => {
 });
 
 describe("End-to-End (UI): Validate -> Ergebnisliste", () => {
-  it("zeigt Inline-Faelle und Referenz-Aggregat aus der Engine", async () => {
+  it("zeigt Inline-Faelle und Referenzdetails aus der Engine", async () => {
     render(
       <AppProviders>
         <MemoryRouter>
@@ -43,9 +45,12 @@ describe("End-to-End (UI): Validate -> Ergebnisliste", () => {
     fireEvent.click(screen.getByRole("button", { name: /Validierung ausfuehren/ }));
 
     await waitFor(() => expect(screen.getByText("Inline-Projekt")).toBeInTheDocument());
-    // Referenz-Aggregat (11 Faelle) und Gesamtstatus
+    // Referenz-Aggregat, Details und Gesamtstatus
     expect(screen.getByText("11")).toBeInTheDocument();
     expect(screen.getByText("Gesamtstatus:")).toBeInTheDocument();
-    expect(screen.getByText(/Nordtest/)).toBeInTheDocument();
+    expect(screen.getByText("Nordtest TR 537 Edition 4 - BOD CRM")).toBeInTheDocument();
+    expect(screen.getByText("nordtest-tr537-bod-crm-001")).toBeInTheDocument();
+    expect(screen.getByText("relativeUncertaintyPercent")).toBeInTheDocument();
+    expect(screen.getAllByText("precision.too-few-values").length).toBeGreaterThanOrEqual(2);
   });
 });

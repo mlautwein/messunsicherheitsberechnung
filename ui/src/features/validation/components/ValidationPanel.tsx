@@ -122,7 +122,11 @@ export function ValidationPanel() {
               <CardTitle className="text-sm">Referenzvalidierung</CardTitle>
             </CardHeader>
             <CardContent>
-              <ReferenceReportSummary report={data.referenceReport} referenceDir={referenceDir} />
+              <ReferenceReportSummary
+                report={data.referenceReport}
+                suites={data.referenceSuites ?? []}
+                referenceDir={referenceDir}
+              />
             </CardContent>
           </Card>
         </>

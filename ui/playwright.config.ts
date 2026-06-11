@@ -5,12 +5,13 @@ import { defineConfig, devices } from "@playwright/test";
  * webServer startet (1) die Engine als Loopback-HTTP-Server und (2) die Vite-UI.
  * Die Seite laeuft auf http://localhost:5173 (passt zur CORS-Origin der Engine).
  *
- * Engine-Start ist ueber ENGINE_CMD ueberschreibbar; Default nutzt das
- * vorgebaute net8.0-Binary und die lokale .NET-Runtime.
+ * Engine-Start ist ueber ENGINE_CMD ueberschreibbar; Default startet die
+ * aktuelle Projektquelle, damit der E2E-Vertrag nicht von einem veralteten
+ * vorgebauten Binary abhaengt.
  */
 const ENGINE_CMD =
   process.env.ENGINE_CMD ??
-  'DOTNET_ROOT="$HOME/.dotnet" ../src/Messunsicherheit.Engine.Host/bin/Release/net8.0/engine --formula-dir ../data/formulas --http-port 5217';
+  'DOTNET_ROOT="$HOME/.dotnet" "$HOME/.dotnet/dotnet" run --project "$PWD/../src/Messunsicherheit.Engine.Host/Messunsicherheit.Engine.Host.csproj" -- --formula-dir "$PWD/../data/formulas" --http-port 5217';
 
 export default defineConfig({
   testDir: "./tests/e2e",

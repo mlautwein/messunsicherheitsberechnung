@@ -31,6 +31,9 @@ export type {
   ValidationReport,
   ValidationRunResult,
   ReferenceValidationReportLite,
+  ReferenceValidationSuiteDetails,
+  ReferenceValidationCaseDetails,
+  ReferenceMetricComparisonDetails,
   MetricComparison,
 } from "./generated/engine.types";
 

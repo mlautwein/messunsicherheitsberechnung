@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { ValidationRunView } from "@/components/ValidationRunView";
 import { ReferenceReportSummary } from "@/components/ReferenceReportSummary";
 import { validateResponseFixture } from "../fixtures";
+import { referenceSuitesFixture } from "../fixtures/reference-validation-details";
 import type {
   ValidateResponse,
   ValidationReport,
@@ -52,17 +53,27 @@ describe("ValidationRunView", () => {
 });
 
 describe("ReferenceReportSummary", () => {
-  it("zeigt Aggregat (Status, Suiten, Faelle) + Zusammensetzung", () => {
+  it("zeigt Aggregat (Status, Suiten, Faelle) und Referenzdetails", () => {
     const ref: ReferenceValidationReportLite = {
       status: "Passed",
       passed: true,
       suiteCount: 10,
       caseCount: 11,
     };
-    render(<ReferenceReportSummary report={ref} referenceDir="/x/ref" />);
-    expect(screen.getByText("10")).toBeInTheDocument();
-    expect(screen.getByText("11")).toBeInTheDocument();
-    expect(screen.getByText(/Nordtest/)).toBeInTheDocument();
+    render(
+      <ReferenceReportSummary
+        report={ref}
+        suites={referenceSuitesFixture}
+        referenceDir="/x/ref"
+      />,
+    );
+    expect(
+      screen.getByText((_, node) =>
+        (node?.textContent ?? "").replace(/\s+/g, " ").trim() === "10 Suiten · 11 Faelle",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Nordtest TR 537 Edition 4 - BOD CRM")).toBeInTheDocument();
+    expect(screen.getByText("hc-bias-correction-residual")).toBeInTheDocument();
   });
 
   it("zeigt Hinweis, wenn keine Referenzvalidierung lief", () => {

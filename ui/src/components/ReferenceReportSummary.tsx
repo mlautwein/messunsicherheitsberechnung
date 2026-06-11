@@ -1,15 +1,15 @@
 import { Info } from "lucide-react";
-import type { ReferenceValidationReportLite } from "@/schemas";
+import type { ReferenceValidationReportLite, ReferenceValidationSuiteDetails } from "@/schemas";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { ReferenceValidationSuitesView } from "@/components/ReferenceValidationSuitesView";
 
 /**
- * Aggregat der Referenzvalidierung (LITE). Der validate-Endpunkt liefert hierzu
- * NUR Status + Suiten-/Fallzahlen — KEINE Einzelfall-Details. Es werden daher
- * keine per-Fall-Zeilen erfunden; gezeigt wird ausschliesslich das Engine-Aggregat
- * plus eine sachliche Beschreibung der Zusammensetzung des Referenzsatzes.
+ * Zeigt Aggregat und Detaildaten der Referenzvalidierung aus der Engine-Antwort.
+ * Alle Suiten, Faelle, Soll/Ist-Werte und Warncodes werden unveraendert gerendert.
  */
 interface ReferenceReportSummaryProps {
   report?: ReferenceValidationReportLite | null;
+  suites?: ReferenceValidationSuiteDetails[] | null;
   referenceDir?: string | null;
 }
 
@@ -19,7 +19,7 @@ const STATUS_VARIANT: Record<string, NonNullable<BadgeProps["variant"]>> = {
   Invalid: "warning",
 };
 
-export function ReferenceReportSummary({ report, referenceDir }: ReferenceReportSummaryProps) {
+export function ReferenceReportSummary({ report, suites, referenceDir }: ReferenceReportSummaryProps) {
   if (!report) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -27,6 +27,8 @@ export function ReferenceReportSummary({ report, referenceDir }: ReferenceReport
       </p>
     );
   }
+
+  const suiteDetails = suites ?? [];
 
   return (
     <div className="space-y-3">
@@ -52,12 +54,10 @@ export function ReferenceReportSummary({ report, referenceDir }: ReferenceReport
             Der Referenzsatz umfasst <strong>oeffentliche Referenzfaelle</strong> (Nordtest
             TR 537), <strong>hand-berechnete</strong> Faelle und <strong>Dummy</strong>-Suiten.
           </p>
-          <p className="text-muted-foreground">
-            Der validate-Endpunkt meldet hierzu nur Status, Suiten- und Fallzahl (Aggregat) —
-            Einzelfall-Details werden von der API nicht ausgegeben.
-          </p>
         </div>
       </div>
+
+      <ReferenceValidationSuitesView suites={suiteDetails} />
     </div>
   );
 }
