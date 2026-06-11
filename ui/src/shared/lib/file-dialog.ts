@@ -27,3 +27,21 @@ export async function pickProjectToSave(defaultPath?: string): Promise<string | 
   const selected = await save({ defaultPath, filters: jsonFilter });
   return typeof selected === "string" ? selected : null;
 }
+
+/**
+ * Zielpfad fuer einen Bericht waehlen (PDF/JSON/CSV). null = abgebrochen oder
+ * kein Tauri (dann nutzt die UI das Text-Pfadfeld). Der Bericht wird NICHT hier
+ * erzeugt — nur der Zielpfad gewaehlt; die Engine schreibt die Datei.
+ */
+export async function pickReportToSave(
+  format: "pdf" | "json" | "csv",
+  defaultPath?: string,
+): Promise<string | null> {
+  if (!isTauri()) return null;
+  const { save } = await import("@tauri-apps/plugin-dialog");
+  const selected = await save({
+    defaultPath,
+    filters: [{ name: `Bericht (${format.toUpperCase()})`, extensions: [format] }],
+  });
+  return typeof selected === "string" ? selected : null;
+}
