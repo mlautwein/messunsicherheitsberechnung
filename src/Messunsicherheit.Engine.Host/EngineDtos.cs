@@ -51,7 +51,10 @@ public sealed record ExplainResponse(CalculationExplanationDocument Explanation,
 
 public sealed record ValidateRequest(UncertaintyProject Project, string? ReferenceDir = null);
 
-public sealed record ValidateResponse(ValidationReport? Report, ReferenceValidationReportLite? ReferenceReport);
+public sealed record ValidateResponse(
+    ValidationReport? Report,
+    ReferenceValidationReportLite? ReferenceReport,
+    IReadOnlyList<ReferenceValidationSuiteDetails> ReferenceSuites);
 
 public sealed record ExportReportRequest(UncertaintyProject Project, string Format, string Path);
 
@@ -60,6 +63,31 @@ public sealed record ExportReportResponse(string Path, string Format, long Bytes
 public sealed record ProfileHeader(string Id, string DisplayName, string Basis);
 
 public sealed record ReferenceValidationReportLite(string Status, bool Passed, int SuiteCount, int CaseCount);
+
+public sealed record ReferenceValidationSuiteDetails(
+    string SuiteId,
+    string SuiteName,
+    string DataStatus,
+    string Status,
+    IReadOnlyList<ReferenceValidationCaseDetails> Cases,
+    IReadOnlyList<string> SchemaErrors);
+
+public sealed record ReferenceValidationCaseDetails(
+    string CaseId,
+    string CaseName,
+    string Status,
+    IReadOnlyList<ReferenceMetricComparisonDetails> MetricComparisons,
+    IReadOnlyList<string> ExpectedWarningCodes,
+    IReadOnlyList<string> ActualWarningCodes,
+    string InvalidReason);
+
+public sealed record ReferenceMetricComparisonDetails(
+    string MetricName,
+    double Expected,
+    double Actual,
+    double Tolerance,
+    double Difference,
+    bool Passed);
 
 // --- Engine-Service-Ergebnisse (DTOs, die ueber die Schnittstelle gehen) ---
 

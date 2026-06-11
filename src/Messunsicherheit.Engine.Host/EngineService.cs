@@ -71,7 +71,10 @@ public sealed class EngineService
         return (explanation, profile);
     }
 
-    public async Task<(ValidationReport? Report, ReferenceValidationReportLite? ReferenceReport)> ValidateAsync(
+    public async Task<(
+        ValidationReport? Report,
+        ReferenceValidationReportLite? ReferenceReport,
+        IReadOnlyList<ReferenceValidationSuiteDetails> ReferenceSuites)> ValidateAsync(
         UncertaintyProject project,
         string? referenceDir,
         CancellationToken cancellationToken)
@@ -97,6 +100,7 @@ public sealed class EngineService
         var report = await _validationRunner.Value.RunSuiteAsync(suite, cancellationToken);
 
         ReferenceValidationReportLite? referenceReport = null;
+        IReadOnlyList<ReferenceValidationSuiteDetails> referenceSuites = [];
         if (!string.IsNullOrWhiteSpace(referenceDir))
         {
             if (!Directory.Exists(referenceDir))
@@ -110,9 +114,10 @@ public sealed class EngineService
                 reference.Passed,
                 reference.SuiteCount,
                 reference.CaseCount);
+            referenceSuites = reference.Suites.Select(ToReferenceSuiteDetails).ToList();
         }
 
-        return (report, referenceReport);
+        return (report, referenceReport, referenceSuites);
     }
 
     public async Task<ExportReportResponse> ExportReportAsync(
@@ -182,4 +187,45 @@ public sealed class EngineService
         }
         return candidates[^1];
     }
+
+    private static ReferenceValidationSuiteDetails ToReferenceSuiteDetails(ReferenceSuiteResult suite) =>
+        new(
+            suite.SuiteId,
+            suite.SuiteName,
+            ToDataStatusToken(suite.Source.DataStatus),
+            suite.Status.ToString(),
+            suite.Results.Select(ToReferenceCaseDetails).ToList(),
+            suite.SchemaErrors);
+
+    private static ReferenceValidationCaseDetails ToReferenceCaseDetails(ValidationRunResult result) =>
+        new(
+            result.CaseId,
+            result.CaseName,
+            result.Status.ToString(),
+            result.FinalResults
+                .Concat(result.Metrics)
+                .Concat(result.IntermediateResults)
+                .Select(ToReferenceMetricComparisonDetails)
+                .ToList(),
+            result.ExpectedWarningCodes,
+            result.ActualWarningCodes,
+            result.InvalidReason);
+
+    private static ReferenceMetricComparisonDetails ToReferenceMetricComparisonDetails(MetricComparison comparison) =>
+        new(
+            comparison.Name,
+            comparison.Expected,
+            comparison.Actual,
+            comparison.Tolerance,
+            comparison.Difference,
+            comparison.Passed);
+
+    private static string ToDataStatusToken(ReferenceDataStatus status) =>
+        status switch
+        {
+            ReferenceDataStatus.Dummy => "dummy",
+            ReferenceDataStatus.Reference => "reference",
+            ReferenceDataStatus.HandCalculated => "hand-calculated",
+            _ => status.ToString()
+        };
 }

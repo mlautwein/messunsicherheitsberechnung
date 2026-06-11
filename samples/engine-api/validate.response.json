@@ -29,7 +29,8 @@
         }
       ]
     },
-    "referenceReport": null
+    "referenceReport": null,
+    "referenceSuites": []
   },
   "error": null
 }

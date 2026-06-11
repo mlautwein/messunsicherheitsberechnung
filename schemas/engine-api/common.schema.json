@@ -380,6 +380,63 @@
         "caseCount": { "type": "integer" }
       }
     },
+    "referenceMetricComparisonDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metricName", "expected", "actual", "tolerance", "difference", "passed"],
+      "properties": {
+        "metricName": { "type": "string" },
+        "expected": { "type": "number" },
+        "actual": { "type": "number" },
+        "tolerance": { "type": "number" },
+        "difference": { "type": "number" },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "referenceValidationCaseDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "caseName",
+        "status",
+        "metricComparisons",
+        "expectedWarningCodes",
+        "actualWarningCodes",
+        "invalidReason"
+      ],
+      "properties": {
+        "caseId": { "type": "string" },
+        "caseName": { "type": "string" },
+        "status": { "$ref": "#/$defs/validationStatus" },
+        "metricComparisons": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/referenceMetricComparisonDetails" }
+        },
+        "expectedWarningCodes": { "type": "array", "items": { "type": "string" } },
+        "actualWarningCodes": { "type": "array", "items": { "type": "string" } },
+        "invalidReason": { "type": "string" }
+      }
+    },
+    "referenceValidationSuiteDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suiteId", "suiteName", "dataStatus", "status", "cases", "schemaErrors"],
+      "properties": {
+        "suiteId": { "type": "string" },
+        "suiteName": { "type": "string" },
+        "dataStatus": {
+          "type": "string",
+          "enum": ["dummy", "reference", "hand-calculated"]
+        },
+        "status": { "$ref": "#/$defs/validationStatus" },
+        "cases": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/referenceValidationCaseDetails" }
+        },
+        "schemaErrors": { "type": "array", "items": { "type": "string" } }
+      }
+    },
 
     "calculateResponse": {
       "type": "object",
@@ -403,10 +460,14 @@
     "validateResponse": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["report", "referenceReport"],
+      "required": ["report", "referenceReport", "referenceSuites"],
       "properties": {
         "report": { "anyOf": [{ "$ref": "#/$defs/validationReport" }, { "type": "null" }] },
-        "referenceReport": { "anyOf": [{ "$ref": "#/$defs/referenceValidationReportLite" }, { "type": "null" }] }
+        "referenceReport": { "anyOf": [{ "$ref": "#/$defs/referenceValidationReportLite" }, { "type": "null" }] },
+        "referenceSuites": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/referenceValidationSuiteDetails" }
+        }
       }
     },
     "exportReportResponse": {

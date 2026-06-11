@@ -103,8 +103,8 @@ public static class HttpHost
             {
                 var request = await ReadJsonAsync<ValidateRequest>(ctx, ctx.RequestAborted)
                     ?? throw new ArgumentException("Body ist erforderlich (ValidateRequest).");
-                var (report, reference) = await engine.ValidateAsync(request.Project, request.ReferenceDir, ctx.RequestAborted);
-                return EngineResponse<ValidateResponse>.Ok(new ValidateResponse(report, reference));
+                var (report, reference, referenceSuites) = await engine.ValidateAsync(request.Project, request.ReferenceDir, ctx.RequestAborted);
+                return EngineResponse<ValidateResponse>.Ok(new ValidateResponse(report, reference, referenceSuites));
             });
         });
 

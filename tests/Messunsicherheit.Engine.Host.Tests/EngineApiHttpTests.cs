@@ -104,6 +104,61 @@ public sealed class EngineApiHttpTests : IClassFixture<EngineHttpFixture>
         AssertOk(status, body);
         AssertSchema(raw, "validate.response.schema.json");
         Assert.Equal("Passed", body!["result"]!["report"]!["status"]!.GetValue<string>());
+        Assert.Empty(body["result"]!["referenceSuites"]!.AsArray());
+    }
+
+    [Fact]
+    public async Task Validate_WithReferenceDir_ContainsReferenceDetails()
+    {
+        var (status, body, raw) = await PostAsync("/v1/validate", BuildValidateRequestWithReferenceDir(EngineApiPaths.ReferenceDir));
+        AssertOk(status, body);
+        AssertSchema(raw, "validate.response.schema.json");
+
+        var result = body!["result"]!;
+        var referenceReport = result["referenceReport"]!;
+        Assert.Equal("Passed", referenceReport["status"]!.GetValue<string>());
+        Assert.True(referenceReport["passed"]!.GetValue<bool>());
+        Assert.Equal(10, referenceReport["suiteCount"]!.GetValue<int>());
+        Assert.Equal(11, referenceReport["caseCount"]!.GetValue<int>());
+
+        var suites = result["referenceSuites"]!.AsArray();
+        Assert.Equal(10, suites.Count);
+        Assert.All(suites, suite =>
+        {
+            Assert.Equal("Passed", suite!["status"]!.GetValue<string>());
+            Assert.Empty(suite["schemaErrors"]!.AsArray());
+        });
+
+        var nordtest = suites
+            .Select(suite => suite!.AsObject())
+            .Single(suite => suite["suiteId"]!.GetValue<string>() == "nordtest-tr537-bod-crm");
+        Assert.Equal("reference", nordtest["dataStatus"]!.GetValue<string>());
+
+        var nordtestCases = nordtest["cases"]!.AsArray();
+        var nordtestCase = Assert.Single(nordtestCases)!.AsObject();
+        Assert.Equal("nordtest-tr537-bod-crm-001", nordtestCase["caseId"]!.GetValue<string>());
+        Assert.Equal("Passed", nordtestCase["status"]!.GetValue<string>());
+        var nordtestMetricNames = nordtestCase["metricComparisons"]!.AsArray()
+            .Select(metric => metric!["metricName"]!.GetValue<string>())
+            .ToList();
+        Assert.Contains("reportedValue", nordtestMetricNames);
+        Assert.Contains("precisionStandardUncertainty", nordtestMetricNames);
+        Assert.Contains("relativeUncertaintyPercent", nordtestMetricNames);
+        Assert.Contains("precision-replicates.intermediate.mean", nordtestMetricNames);
+        Assert.Contains("bias-single-reference.intermediate.bias", nordtestMetricNames);
+        Assert.Contains(
+            "precision.too-few-values",
+            nordtestCase["expectedWarningCodes"]!.AsArray().Select(code => code!.GetValue<string>()));
+        Assert.Contains(
+            "precision.too-few-values",
+            nordtestCase["actualWarningCodes"]!.AsArray().Select(code => code!.GetValue<string>()));
+
+        var handCalculatedSuites = suites
+            .Select(suite => suite!.AsObject())
+            .Where(suite => suite["suiteId"]!.GetValue<string>().StartsWith("hc-", StringComparison.Ordinal))
+            .ToList();
+        Assert.Equal(4, handCalculatedSuites.Count);
+        Assert.All(handCalculatedSuites, suite => Assert.Equal("hand-calculated", suite["dataStatus"]!.GetValue<string>()));
     }
 
     [Fact]
@@ -306,6 +361,13 @@ public sealed class EngineApiHttpTests : IClassFixture<EngineHttpFixture>
             ["project"] = JsonNode.Parse(File.ReadAllText(EngineApiPaths.ExampleProjectPath)),
             ["path"] = path
         };
+        return obj.ToJsonString();
+    }
+
+    private static string BuildValidateRequestWithReferenceDir(string referenceDir)
+    {
+        var obj = JsonNode.Parse(ReadSample("validate.request.json"))!.AsObject();
+        obj["referenceDir"] = referenceDir;
         return obj.ToJsonString();
     }
 

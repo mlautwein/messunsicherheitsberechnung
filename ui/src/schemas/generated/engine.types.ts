@@ -388,6 +388,43 @@ export interface ReferenceValidationReportLite {
 }
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "referenceMetricComparisonDetails".
+ */
+export interface ReferenceMetricComparisonDetails {
+  metricName: string;
+  expected: number;
+  actual: number;
+  tolerance: number;
+  difference: number;
+  passed: boolean;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "referenceValidationCaseDetails".
+ */
+export interface ReferenceValidationCaseDetails {
+  caseId: string;
+  caseName: string;
+  status: ValidationStatus;
+  metricComparisons: ReferenceMetricComparisonDetails[];
+  expectedWarningCodes: string[];
+  actualWarningCodes: string[];
+  invalidReason: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "referenceValidationSuiteDetails".
+ */
+export interface ReferenceValidationSuiteDetails {
+  suiteId: string;
+  suiteName: string;
+  dataStatus: "dummy" | "reference" | "hand-calculated";
+  status: ValidationStatus;
+  cases: ReferenceValidationCaseDetails[];
+  schemaErrors: string[];
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
  * via the `definition` "calculateResponse".
  */
 export interface CalculateResponse {
@@ -410,6 +447,7 @@ export interface ExplainResponse {
 export interface ValidateResponse {
   report: ValidationReport | null;
   referenceReport: ReferenceValidationReportLite | null;
+  referenceSuites: ReferenceValidationSuiteDetails[];
 }
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema

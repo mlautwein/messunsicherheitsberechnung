@@ -19,6 +19,7 @@ internal static class EngineApiPaths
     public static string ErrorSampleDir => Path.Combine(SampleDir, "errors");
     public static string FormulaDir => Path.Combine(RepoRoot, "data", "formulas");
     public static string ExampleProjectPath => Path.Combine(RepoRoot, "samples", "projects", "example-project.json");
+    public static string ReferenceDir => Path.Combine(RepoRoot, "samples", "reference-validation");
 
     public static string CommonSchema => Path.Combine(SchemaDir, "common.schema.json");
 
