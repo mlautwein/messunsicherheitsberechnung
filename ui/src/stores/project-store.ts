@@ -10,14 +10,29 @@ import { create } from "zustand";
 import type { UncertaintyProject } from "@/schemas";
 import { useCalculationStore } from "@/stores/calculation-store";
 
+export interface ProjectUiMetadata {
+  description: string;
+  remarks: string;
+}
+
+const emptyUiMetadata: ProjectUiMetadata = {
+  description: "",
+  remarks: "",
+};
+
 interface ProjectState {
   project: UncertaintyProject | null;
+  uiMetadata: ProjectUiMetadata;
   path: string | null;
   isDirty: boolean;
+  /** Neuen lokalen Projektentwurf beginnen. Markiert als geaendert. */
+  createProject: (project: UncertaintyProject, uiMetadata?: Partial<ProjectUiMetadata>) => void;
   /** Komplett ersetzen (z. B. nach projects:load). Markiert als sauber. */
   setProject: (project: UncertaintyProject, path?: string | null) => void;
   /** Teil-Update des Entwurfs; markiert als geaendert. */
   patchProject: (patch: Partial<UncertaintyProject>) => void;
+  /** UI-only Stammdaten, die aktuell nicht im Engine-Vertrag existieren. */
+  patchUiMetadata: (patch: Partial<ProjectUiMetadata>) => void;
   setPath: (path: string | null) => void;
   markSaved: (path?: string | null) => void;
   clear: () => void;
@@ -25,14 +40,29 @@ interface ProjectState {
 
 export const useProjectStore = create<ProjectState>((set) => ({
   project: null,
+  uiMetadata: emptyUiMetadata,
   path: null,
   isDirty: false,
-  setProject: (project, path = null) => set({ project, path, isDirty: false }),
+  createProject: (project, uiMetadata = {}) => {
+    set({
+      project,
+      uiMetadata: { ...emptyUiMetadata, ...uiMetadata },
+      path: null,
+      isDirty: true,
+    });
+    useCalculationStore.getState().clear();
+  },
+  setProject: (project, path = null) =>
+    set({ project, uiMetadata: emptyUiMetadata, path, isDirty: false }),
   patchProject: (patch) => {
     set((s) => (s.project ? { project: { ...s.project, ...patch }, isDirty: true } : s));
     useCalculationStore.getState().clear();
   },
+  patchUiMetadata: (patch) => {
+    set((s) => ({ uiMetadata: { ...s.uiMetadata, ...patch }, isDirty: true }));
+    useCalculationStore.getState().clear();
+  },
   setPath: (path) => set({ path }),
   markSaved: (path) => set((s) => ({ isDirty: false, path: path ?? s.path })),
-  clear: () => set({ project: null, path: null, isDirty: false }),
+  clear: () => set({ project: null, uiMetadata: emptyUiMetadata, path: null, isDirty: false }),
 }));

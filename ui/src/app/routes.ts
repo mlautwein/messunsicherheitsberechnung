@@ -2,6 +2,7 @@
 export const routes = {
   dashboard: "/",
   projekt: "/projekt",
+  projektWizard: "/projekt/neu",
   praezision: "/praezision",
   bias: "/bias",
   berechnung: "/berechnung",

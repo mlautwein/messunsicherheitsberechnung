@@ -3,6 +3,7 @@ import { useProjectStore } from "@/stores/project-store";
 import { useCalculationStore } from "@/stores/calculation-store";
 import { calculateRequestFixture, calculateResponseFixture } from "../fixtures";
 import type { UncertaintyProject, CalculateResponse } from "@/schemas";
+import { createProjectFromTemplate } from "@/features/project";
 
 const project = (calculateRequestFixture as { project: UncertaintyProject }).project;
 const calcResponse = (calculateResponseFixture as { result: CalculateResponse }).result;
@@ -32,6 +33,25 @@ describe("project-store", () => {
     useProjectStore.getState().setProject(project, "/x.json");
     useCalculationStore.getState().setResult(calcResponse);
     useProjectStore.getState().patchProject({ name: "Geaendert" });
+    expect(useCalculationStore.getState().result).toBeNull();
+  });
+
+  it("createProject startet einen lokalen Entwurf aus Vorlage", () => {
+    const draft = createProjectFromTemplate("nordtest-single-reference");
+    useProjectStore.getState().createProject(draft.project, draft.uiMetadata);
+    const s = useProjectStore.getState();
+    expect(s.project?.biasData.mode).toBe("SingleReference");
+    expect(s.uiMetadata.description).toContain("einzelne Referenz");
+    expect(s.path).toBeNull();
+    expect(s.isDirty).toBe(true);
+  });
+
+  it("patchUiMetadata markiert dirty und invalidiert Ergebnisse", () => {
+    useProjectStore.getState().setProject(project, "/x.json");
+    useCalculationStore.getState().setResult(calcResponse);
+    useProjectStore.getState().patchUiMetadata({ description: "Beschreibung" });
+    expect(useProjectStore.getState().uiMetadata.description).toBe("Beschreibung");
+    expect(useProjectStore.getState().isDirty).toBe(true);
     expect(useCalculationStore.getState().result).toBeNull();
   });
 

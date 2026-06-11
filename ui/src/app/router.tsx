@@ -4,6 +4,7 @@ import { routes } from "./routes";
 import {
   DashboardPage,
   ProjektPage,
+  ProjektWizardPage,
   PraezisionPage,
   BiasPage,
   BerechnungPage,
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardPage /> },
       { path: routes.projekt, element: <ProjektPage /> },
+      { path: routes.projektWizard, element: <ProjektWizardPage /> },
       { path: routes.praezision, element: <PraezisionPage /> },
       { path: routes.bias, element: <BiasPage /> },
       { path: routes.berechnung, element: <BerechnungPage /> },
