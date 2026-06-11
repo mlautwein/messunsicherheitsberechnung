@@ -82,6 +82,17 @@ jobs:
         working-directory: ui
         run: npm run e2e
 
+      # --- Engine-Sidecar ------------------------------------------------------
+      # Muss VOR "cargo check" laufen: tauri.conf.json deklariert externalBin
+      # "binaries/engine-host". Bereits build.rs (tauri_build::build()) loest die
+      # externalBin auf und erwartet die Datei mit Target-Triple-Suffix
+      # (engine-host-x86_64-pc-windows-msvc.exe). Da das Sidecar auf dem
+      # windows-latest-Runner (x64) als Host-RID win-x64 publiziert wird, sind
+      # keine zusaetzlichen TAURI_ENGINE_*-Variablen noetig.
+      - name: Publish Engine sidecar (win-x64, self-contained)
+        working-directory: ui
+        run: npm run sidecar:publish
+
       # --- Rust / Tauri --------------------------------------------------------
       - name: Setup Rust (stable, msvc target)
         uses: dtolnay/rust-toolchain@stable
@@ -97,11 +108,7 @@ jobs:
         working-directory: ui/src-tauri
         run: cargo check --locked
 
-      # --- Engine-Sidecar + Tauri-Bundle --------------------------------------
-      - name: Publish Engine sidecar (win-x64, self-contained)
-        working-directory: ui
-        run: npm run sidecar:publish
-
+      # --- Tauri-Bundle --------------------------------------------------------
       - name: Tauri build (Windows bundle)
         working-directory: ui
         run: npm run tauri -- build
