@@ -1,11 +1,14 @@
 import { PageHeader } from "@/components/PageHeader";
-import { ValidationRunView } from "@/components/ValidationRunView";
+import { ValidationPanel } from "@/features/validation";
 
 export function ValidierungPage() {
   return (
-    <div>
-      <PageHeader title="Validierung" subtitle="Inline-Suite und optionale Referenzpruefung." />
-      <ValidationRunView />
+    <div className="max-w-3xl">
+      <PageHeader
+        title="Validierung"
+        subtitle="Inline- und Referenzvalidierung ueber die Engine ausfuehren."
+      />
+      <ValidationPanel />
     </div>
   );
 }

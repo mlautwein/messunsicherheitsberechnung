@@ -30,6 +30,8 @@ export type {
   CalculationExplanationItem,
   ValidationReport,
   ValidationRunResult,
+  ReferenceValidationReportLite,
+  MetricComparison,
 } from "./generated/engine.types";
 
 export type {

@@ -45,3 +45,11 @@ export async function pickReportToSave(
   });
   return typeof selected === "string" ? selected : null;
 }
+
+/** Verzeichnis waehlen (z. B. Referenzverzeichnis). null = abgebrochen/kein Tauri. */
+export async function pickDirectory(defaultPath?: string): Promise<string | null> {
+  if (!isTauri()) return null;
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const selected = await open({ directory: true, multiple: false, defaultPath });
+  return typeof selected === "string" ? selected : null;
+}
