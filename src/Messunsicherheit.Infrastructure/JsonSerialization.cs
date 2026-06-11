@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Messunsicherheit.Infrastructure;
 
-internal static class JsonSerialization
+public static class JsonSerialization
 {
     public static JsonSerializerOptions Options { get; } = CreateOptions();
 

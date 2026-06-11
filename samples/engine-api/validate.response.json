@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "engine": {
+    "name": "Messunsicherheit",
+    "version": "1.0.0"
+  },
+  "result": {
+    "report": {
+      "reportId": "4c9039a815724d5a926a890ddb4a46d1",
+      "generatedAt": "2026-06-10T18:41:06.196215+00:00",
+      "suiteId": "engine-inline",
+      "suiteName": "Engine inline validation",
+      "sourceReference": "iso-11352-2025",
+      "status": "Passed",
+      "passed": true,
+      "schemaErrors": [],
+      "results": [
+        {
+          "caseId": "engine-inline-001",
+          "caseName": "Inline-Projekt",
+          "sourceReference": "Engine",
+          "status": "Passed",
+          "passed": true,
+          "invalidReason": "",
+          "metrics": [],
+          "finalResults": [],
+          "intermediateResults": [],
+          "missingWarningCodes": []
+        }
+      ]
+    },
+    "referenceReport": null,
+    "referenceSuites": []
+  },
+  "error": null
+}

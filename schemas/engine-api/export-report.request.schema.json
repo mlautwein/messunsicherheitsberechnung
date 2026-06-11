@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/messunsicherheit/engine-api/export-report.request.schema.json",
+  "title": "Engine API - reports:export request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "project",
+    "format",
+    "path"
+  ],
+  "properties": {
+    "project": {
+      "$ref": "common.schema.json#/$defs/uncertaintyProject"
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "json",
+        "pdf",
+        "csv",
+        "JSON",
+        "PDF",
+        "CSV"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

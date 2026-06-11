@@ -85,8 +85,15 @@ public sealed class ValidationRunner
             var metrics = validationCase.ExpectedMetrics.Select(metric => Compare(metric, result)).ToList();
             var finalResults = validationCase.ExpectedFinalResults.Select(expected => Compare(expected, result)).ToList();
             var intermediateResults = validationCase.ExpectedIntermediateResults.Select(expected => Compare(expected, result.Trace)).ToList();
-            var warningCodes = result.Warnings.Select(warning => warning.Code).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var missingWarnings = validationCase.ExpectedWarningCodes.Where(code => !warningCodes.Contains(code)).ToList();
+            var actualWarningCodes = result.Warnings
+                .Select(warning => warning.Code)
+                .Where(code => !string.IsNullOrWhiteSpace(code))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            var actualWarningCodeSet = actualWarningCodes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var missingWarnings = validationCase.ExpectedWarningCodes
+                .Where(code => !actualWarningCodeSet.Contains(code))
+                .ToList();
 
             var passed = metrics.All(metric => metric.Passed)
                 && finalResults.All(metric => metric.Passed)
@@ -103,7 +110,9 @@ public sealed class ValidationRunner
                 Metrics = metrics,
                 FinalResults = finalResults,
                 IntermediateResults = intermediateResults,
-                MissingWarningCodes = missingWarnings
+                MissingWarningCodes = missingWarnings,
+                ExpectedWarningCodes = validationCase.ExpectedWarningCodes,
+                ActualWarningCodes = actualWarningCodes
             };
         }
         catch (FileNotFoundException ex)
@@ -127,7 +136,9 @@ public sealed class ValidationRunner
             SourceReference = sourceReference,
             Status = ValidationStatus.Invalid,
             Passed = false,
-            InvalidReason = reason
+            InvalidReason = reason,
+            ExpectedWarningCodes = validationCase.ExpectedWarningCodes,
+            ActualWarningCodes = []
         };
     }
 

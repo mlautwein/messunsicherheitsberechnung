@@ -1,0 +1,476 @@
+/* eslint-disable */
+/**
+ * GENERIERTE DATEI - NICHT VON HAND EDITIEREN.
+ * Quelle: schemas/engine-api/common.schema.json (Engine.Host-Vertrag, schemaVersion 1.0)
+ * Neu erzeugen mit: npm run codegen
+ */
+
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "nullableNumber".
+ */
+export type NullableNumber = number | null;
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "nullableString".
+ */
+export type NullableString = string | null;
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "uncertaintyMode".
+ */
+export type UncertaintyMode = "Absolute" | "Relative" | "Auto";
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "uncertaintyPresentation".
+ */
+export type UncertaintyPresentation = "Absolute" | "Relative";
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "precisionDataMode".
+ */
+export type PrecisionDataMode = "Replicates" | "PooledGroups" | "Ranges";
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "biasDataMode".
+ */
+export type BiasDataMode = "None" | "SingleReference" | "MultipleReferences" | "Recovery" | "ExternalQualityControl";
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "biasCorrectionMode".
+ */
+export type BiasCorrectionMode = "NoCorrection" | "CorrectedResult" | "MethodCorrection";
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "warningSeverity".
+ */
+export type WarningSeverity = "Info" | "Warning" | "Error";
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "validationStatus".
+ */
+export type ValidationStatus = "Passed" | "Failed" | "Invalid";
+
+/**
+ * Geteilte Definitionen fuer alle Engine-Requests und -Responses (Engine.Host, schemaVersion 1.0). Nullable-Felder sind als anyOf[<typ>, null] modelliert, damit sie sowohl mit Standard-2020-12-Werkzeugen als auch mit dem repo-internen, abhaengigkeitsfreien Validator pruefbar sind.
+ */
+export interface MessunsicherheitEngineAPICommonDefinitions {
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "engineInfo".
+ */
+export interface EngineInfo {
+  name: string;
+  version: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "engineError".
+ */
+export interface EngineError {
+  code:
+    | "request.invalid_json"
+    | "project.invalid"
+    | "calculation.failed"
+    | "profile.unknown"
+    | "validation.failed"
+    | "export.unknown_format"
+    | "io.error"
+    | "engine.internal"
+    | "method.unknown"
+    | "reference_dir.invalid";
+  message: string;
+  details?: unknown;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "numericRange".
+ */
+export interface NumericRange {
+  lower: number;
+  upper: number;
+  unit?: string;
+  /**
+   * Berechnetes, nur-lesbares Feld (upper - lower); erscheint in serialisierten Projekten.
+   */
+  width?: number;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "concentrationRange".
+ */
+export interface ConcentrationRange {
+  name?: string;
+  lower: number;
+  upper: number;
+  unit?: string;
+  uncertaintyPresentation?: UncertaintyPresentation;
+  switchConcentration?: NullableNumber;
+  notes?: string;
+  /**
+   * Berechnetes, nur-lesbares Feld (upper - lower); erscheint in serialisierten Projekten.
+   */
+  width?: number;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "measurementMethod".
+ */
+export interface MeasurementMethod {
+  methodName: string;
+  parameter: string;
+  matrix: string;
+  unit: string;
+  calibrationRange?: NumericRange | null;
+  concentrationRanges?: ConcentrationRange[];
+  uncertaintyMode?: UncertaintyMode;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "precisionGroup".
+ */
+export interface PrecisionGroup {
+  name: string;
+  values: number[];
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "rangeObservation".
+ */
+export interface RangeObservation {
+  name?: string;
+  range: number;
+  replicateCount: number;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "precisionDataSet".
+ */
+export interface PrecisionDataSet {
+  mode: PrecisionDataMode;
+  replicates?: number[];
+  groups?: PrecisionGroup[];
+  ranges?: RangeObservation[];
+  coversWholeAnalyticalProcess?: boolean;
+  unit?: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "referenceMeasurement".
+ */
+export interface ReferenceMeasurement {
+  name?: string;
+  observedValues: number[];
+  referenceValue: number;
+  referenceStandardUncertainty: number;
+  unit?: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "biasDataSet".
+ */
+export interface BiasDataSet {
+  mode: BiasDataMode;
+  correctionMode: BiasCorrectionMode;
+  references?: ReferenceMeasurement[];
+  unit?: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "additionalComponent".
+ */
+export interface AdditionalComponent {
+  name: string;
+  standardUncertainty: number;
+  unit?: string;
+  distribution?: string;
+  source?: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "resultContext".
+ */
+export interface ResultContext {
+  measuredValue: number;
+  correctedValue?: NullableNumber;
+  unit?: string;
+  reportingLimit?: NullableNumber;
+  decimalPlaces: number;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "uncertaintyProject".
+ */
+export interface UncertaintyProject {
+  id?: string;
+  name?: string;
+  createdAt?: string;
+  modifiedAt?: string;
+  laboratory?: string;
+  analyst?: string;
+  method: MeasurementMethod;
+  calculationProfileId: string;
+  precisionData: PrecisionDataSet;
+  biasData: BiasDataSet;
+  additionalComponents?: AdditionalComponent[];
+  resultContext: ResultContext;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "domainWarning".
+ */
+export interface DomainWarning {
+  code: string;
+  severity: WarningSeverity;
+  message: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "stringMap".
+ */
+export interface StringMap {}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "calculationTraceEntry".
+ */
+export interface CalculationTraceEntry {
+  stepId: string;
+  formulaId: string;
+  formulaName?: string;
+  sourceReference?: string;
+  inputs?: StringMap;
+  intermediateResults?: StringMap;
+  output: string;
+  unit?: string;
+  rounding?: string;
+  conditions?: string[];
+  warnings?: DomainWarning[];
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "uncertaintyResult".
+ */
+export interface UncertaintyResult {
+  calculationProfileId: string;
+  precisionStandardUncertainty: number;
+  biasStandardUncertainty: number;
+  biasResidualStandardUncertainty: number;
+  combinedStandardUncertainty: number;
+  expandedUncertainty: number;
+  residualCombinedStandardUncertainty?: NullableNumber;
+  residualExpandedUncertainty?: NullableNumber;
+  reportedStandardUncertainty: number;
+  reportedExpandedUncertainty: number;
+  absoluteUncertainty: number;
+  relativeUncertaintyPercent?: NullableNumber;
+  selectedPresentation: UncertaintyPresentation;
+  reportedValue: number;
+  correctedResult?: NullableNumber;
+  coverageFactor: number;
+  unit: string;
+  rounding: string;
+  warnings: DomainWarning[];
+  trace: CalculationTraceEntry[];
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "profileHeader".
+ */
+export interface ProfileHeader {
+  id: string;
+  displayName: string;
+  basis: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "variableExplanation".
+ */
+export interface VariableExplanation {
+  name?: string;
+  symbol?: string;
+  meaning?: string;
+  unitRole?: string;
+  direction?: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "explanationValue".
+ */
+export interface ExplanationValue {
+  name?: string;
+  value?: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "calculationExplanationItem".
+ */
+export interface CalculationExplanationItem {
+  resultName: string;
+  formulaId: string;
+  formulaVersion?: string;
+  formulaName?: string;
+  mathematicalNotation?: string;
+  variables?: VariableExplanation[];
+  insertedValues?: ExplanationValue[];
+  intermediateResults?: ExplanationValue[];
+  finalResult: string;
+  unit?: string;
+  rounding?: string;
+  sourceReference?: string;
+  plausibilityWarnings?: DomainWarning[];
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "calculationExplanationDocument".
+ */
+export interface CalculationExplanationDocument {
+  title: string;
+  calculationProfileId: string;
+  items: CalculationExplanationItem[];
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "metricComparison".
+ */
+export interface MetricComparison {
+  name?: string;
+  expected?: number;
+  actual?: number;
+  actualText?: string;
+  tolerance?: number;
+  difference?: number;
+  unit?: string;
+  sourceReference?: string;
+  passed?: boolean;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "validationRunResult".
+ */
+export interface ValidationRunResult {
+  caseId: string;
+  caseName?: string;
+  sourceReference?: string;
+  status: ValidationStatus;
+  passed: boolean;
+  invalidReason?: string;
+  metrics?: MetricComparison[];
+  finalResults?: MetricComparison[];
+  intermediateResults?: MetricComparison[];
+  missingWarningCodes?: string[];
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "validationReport".
+ */
+export interface ValidationReport {
+  reportId: string;
+  generatedAt: string;
+  suiteId?: string;
+  suiteName?: string;
+  sourceReference?: string;
+  status: ValidationStatus;
+  passed: boolean;
+  schemaErrors?: string[];
+  results: ValidationRunResult[];
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "referenceValidationReportLite".
+ */
+export interface ReferenceValidationReportLite {
+  status: string;
+  passed: boolean;
+  suiteCount: number;
+  caseCount: number;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "referenceMetricComparisonDetails".
+ */
+export interface ReferenceMetricComparisonDetails {
+  metricName: string;
+  expected: number;
+  actual: number;
+  tolerance: number;
+  difference: number;
+  passed: boolean;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "referenceValidationCaseDetails".
+ */
+export interface ReferenceValidationCaseDetails {
+  caseId: string;
+  caseName: string;
+  status: ValidationStatus;
+  metricComparisons: ReferenceMetricComparisonDetails[];
+  expectedWarningCodes: string[];
+  actualWarningCodes: string[];
+  invalidReason: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "referenceValidationSuiteDetails".
+ */
+export interface ReferenceValidationSuiteDetails {
+  suiteId: string;
+  suiteName: string;
+  dataStatus: "dummy" | "reference" | "hand-calculated";
+  status: ValidationStatus;
+  cases: ReferenceValidationCaseDetails[];
+  schemaErrors: string[];
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "calculateResponse".
+ */
+export interface CalculateResponse {
+  result: UncertaintyResult;
+  profile: ProfileHeader;
+  warnings: DomainWarning[];
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "explainResponse".
+ */
+export interface ExplainResponse {
+  explanation: CalculationExplanationDocument;
+  profile: ProfileHeader;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "validateResponse".
+ */
+export interface ValidateResponse {
+  report: ValidationReport | null;
+  referenceReport: ReferenceValidationReportLite | null;
+  referenceSuites: ReferenceValidationSuiteDetails[];
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "exportReportResponse".
+ */
+export interface ExportReportResponse {
+  path: string;
+  format: string;
+  bytes: number;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "loadResponse".
+ */
+export interface LoadResponse {
+  project: UncertaintyProject;
+  path: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "saveResponse".
+ */
+export interface SaveResponse {
+  path: string;
+  bytes: number;
+}

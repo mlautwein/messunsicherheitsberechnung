@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0",
+  "engine": {
+    "name": "Messunsicherheit",
+    "version": "1.0.0"
+  },
+  "result": null,
+  "error": {
+    "code": "calculation.failed",
+    "message": "Calculation profile 'broken-null' is empty or invalid.",
+    "details": null
+  }
+}

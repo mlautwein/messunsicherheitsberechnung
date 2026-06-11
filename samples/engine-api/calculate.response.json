@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "1.0",
+  "engine": {
+    "name": "Messunsicherheit",
+    "version": "1.0.0"
+  },
+  "result": {
+    "result": {
+      "calculationProfileId": "iso-11352-2025",
+      "precisionStandardUncertainty": 0.1633,
+      "biasStandardUncertainty": 0.2141,
+      "biasResidualStandardUncertainty": 0.0764,
+      "combinedStandardUncertainty": 0.2693,
+      "expandedUncertainty": 0.5385,
+      "residualCombinedStandardUncertainty": null,
+      "residualExpandedUncertainty": null,
+      "reportedStandardUncertainty": 0.2693,
+      "reportedExpandedUncertainty": 0.5385,
+      "absoluteUncertainty": 0.5385,
+      "relativeUncertaintyPercent": 5.31,
+      "selectedPresentation": "Relative",
+      "reportedValue": 10.15,
+      "correctedResult": null,
+      "coverageFactor": 2,
+      "unit": "mg/L",
+      "rounding": "standardUncertaintyDigits=4; relativePercentDigits=2; resultDecimalPlaces=4; midpoint=AwayFromZero",
+      "warnings": [
+        {
+          "code": "precision.too-few-values",
+          "severity": "Warning",
+          "message": "Praezisionsdaten enthalten 4 Werte; Profil fordert mindestens 20."
+        },
+        {
+          "code": "bias.too-few-values",
+          "severity": "Warning",
+          "message": "Biasdaten enthalten 3 Werte; Profil fordert mindestens 6."
+        }
+      ],
+      "trace": [
+        {
+          "stepId": "precision-replicates",
+          "formulaId": "precision.sample-standard-deviation",
+          "formulaName": "Stichprobenstandardabweichung der Praezisionsdaten",
+          "sourceReference": "ISO 11352:2025, Praezisionsanteil; exakter DIN-Abschnitt lokal eintragen.",
+          "inputs": {
+            "values": "10; 10.2; 9.8; 10"
+          },
+          "intermediateResults": {
+            "mean": "10 mg/L",
+            "relativeStandardUncertaintyPercent": "1.63299316186 %"
+          },
+          "output": "0.163299316186 mg/L",
+          "unit": "mg/L",
+          "rounding": "Profil: standardUncertaintyDigits",
+          "conditions": [
+            "Mindestens zwei Messwerte fuer eine numerische Schaetzung.",
+            "Profilwarnung, wenn die konfigurierte Mindestanzahl unterschritten wird."
+          ],
+          "warnings": []
+        },
+        {
+          "stepId": "bias-single-reference",
+          "formulaId": "bias.single-reference",
+          "formulaName": "Bias-Komponente aus einer Referenz",
+          "sourceReference": "ISO 11352:2025 / Nordtest TR 537 Bias-Anteil; exakter DIN-Abschnitt lokal eintragen.",
+          "inputs": {
+            "observedValues": "10.2; 10.1; 10.3",
+            "referenceValue": "10 mg/L",
+            "u_reference": "0.05 mg/L"
+          },
+          "intermediateResults": {
+            "meanObserved": "10.2 mg/L",
+            "bias": "0.2 mg/L",
+            "relativeBiasPercent": "2 %",
+            "standardError": "0.057735026919 mg/L",
+            "correctionUncertainty": "0.0763762615826 mg/L"
+          },
+          "output": "0.214087209644 mg/L",
+          "unit": "mg/L",
+          "rounding": "Profil: standardUncertaintyDigits",
+          "conditions": [
+            "Referenzwert und Standardunsicherheit des Referenzwerts muessen bekannt sein.",
+            "Bei Bias-Korrektur wird fuer die Restunsicherheit nur die Unsicherheit der Korrekturschaetzung (u_korr) verwendet."
+          ],
+          "warnings": []
+        },
+        {
+          "stepId": "combined-standard-uncertainty",
+          "formulaId": "combination.combined-standard-uncertainty",
+          "formulaName": "Kombinierte Standardunsicherheit",
+          "sourceReference": "GUM-kompatible Kombination; ISO 11352:2025 Top-down-Auswertung.",
+          "inputs": {
+            "u_precision": "0.163299316186 mg/L",
+            "u_bias": "0.214087209644 mg/L",
+            "u_additional": ""
+          },
+          "intermediateResults": {},
+          "output": "0.269258240357 mg/L",
+          "unit": "mg/L",
+          "rounding": "Profil: standardUncertaintyDigits",
+          "conditions": [
+            "Alle Komponenten muessen Standardunsicherheiten sein."
+          ],
+          "warnings": []
+        },
+        {
+          "stepId": "expanded-uncertainty",
+          "formulaId": "combination.expanded-uncertainty",
+          "formulaName": "Erweiterte Unsicherheit",
+          "sourceReference": "GUM-kompatible Berichtsform; k im Profil konfiguriert.",
+          "inputs": {
+            "k": "2",
+            "u_c": "0.269258240357 mg/L"
+          },
+          "intermediateResults": {},
+          "output": "0.538516480713 mg/L",
+          "unit": "mg/L",
+          "rounding": "Profil: standardUncertaintyDigits",
+          "conditions": [
+            "Erweiterungsfaktor muss im Profil dokumentiert sein."
+          ],
+          "warnings": []
+        },
+        {
+          "stepId": "relative-uncertainty",
+          "formulaId": "presentation.relative-uncertainty",
+          "formulaName": "Relative Unsicherheit",
+          "sourceReference": "Allgemeine relative Darstellung; Bereichswahl im Profil und Methodenbereich.",
+          "inputs": {
+            "U": "0.538516480713 mg/L",
+            "result": "10.15 mg/L"
+          },
+          "intermediateResults": {
+            "selectedPresentation": "Relative"
+          },
+          "output": "5.31 %",
+          "unit": "%",
+          "rounding": "Profil: relativePercentDigits",
+          "conditions": [
+            "Nicht definiert fuer Ergebniswert 0."
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "profile": {
+      "id": "iso-11352-2025",
+      "displayName": "ISO 11352:2025-09 / DIN-konfigurierbares Profil",
+      "basis": "Neueste veroeffentlichte ISO-Fassung laut DIN Media und ISO-Katalog; DIN-Abschnittsverweise lokal konfigurierbar."
+    },
+    "warnings": [
+      {
+        "code": "precision.too-few-values",
+        "severity": "Warning",
+        "message": "Praezisionsdaten enthalten 4 Werte; Profil fordert mindestens 20."
+      },
+      {
+        "code": "bias.too-few-values",
+        "severity": "Warning",
+        "message": "Biasdaten enthalten 3 Werte; Profil fordert mindestens 6."
+      }
+    ]
+  },
+  "error": null
+}

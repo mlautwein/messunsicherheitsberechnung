@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/messunsicherheit/engine-api/explain.response.schema.json",
+  "title": "Engine API - calculate:explain response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "engine",
+    "result",
+    "error"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "engine": {
+      "$ref": "common.schema.json#/$defs/engineInfo"
+    },
+    "result": {
+      "$ref": "common.schema.json#/$defs/explainResponse"
+    },
+    "error": {
+      "type": "null"
+    }
+  }
+}

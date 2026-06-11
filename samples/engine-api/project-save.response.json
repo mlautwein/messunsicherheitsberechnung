@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "engine": {
+    "name": "Messunsicherheit",
+    "version": "1.0.0"
+  },
+  "result": {
+    "path": "/path/to/output/project.json",
+    "bytes": 1648
+  },
+  "error": null
+}

@@ -1,0 +1,80 @@
+/**
+ * Typisierte Endpunkt-Funktionen ueber dem Low-Level-Client.
+ * Eine Funktion je Engine-Methode, Rueckgabetypen aus dem Vertrag.
+ * KEINE Fachlogik — nur Request-Aufbau und Typisierung.
+ */
+import type {
+  CalculateResponse,
+  ExplainResponse,
+  ValidateResponse,
+  ExportReportResponse,
+  LoadResponse,
+  SaveResponse,
+  UncertaintyProject,
+  EngineInfo,
+} from "@/schemas";
+import { request, type RequestOptions } from "./engine-client";
+
+/** GET /health — nicht im Umschlag. */
+export interface HealthInfo {
+  status: string;
+  uptimeMs: number;
+}
+
+/** GET /version — nicht im Umschlag. */
+export interface VersionInfo {
+  schemaVersion: string;
+  engine: EngineInfo;
+  api?: string;
+}
+
+export type ReportFormat = "json" | "pdf" | "csv";
+
+export function getHealth(opts?: RequestOptions): Promise<HealthInfo> {
+  return request<HealthInfo>("health", undefined, opts);
+}
+
+export function getVersion(opts?: RequestOptions): Promise<VersionInfo> {
+  return request<VersionInfo>("version", undefined, opts);
+}
+
+export function calculate(project: UncertaintyProject, opts?: RequestOptions): Promise<CalculateResponse> {
+  return request<CalculateResponse>("calculate", { project }, opts);
+}
+
+export function explain(
+  project: UncertaintyProject,
+  formulaIds?: string[] | null,
+  opts?: RequestOptions,
+): Promise<ExplainResponse> {
+  return request<ExplainResponse>("explain", { project, formulaIds: formulaIds ?? null }, opts);
+}
+
+export function validate(
+  project: UncertaintyProject,
+  referenceDir?: string | null,
+  opts?: RequestOptions,
+): Promise<ValidateResponse> {
+  return request<ValidateResponse>("validate", { project, referenceDir: referenceDir ?? null }, opts);
+}
+
+export function exportReport(
+  project: UncertaintyProject,
+  format: ReportFormat,
+  path: string,
+  opts?: RequestOptions,
+): Promise<ExportReportResponse> {
+  return request<ExportReportResponse>("export-report", { project, format, path }, opts);
+}
+
+export function loadProject(path: string, opts?: RequestOptions): Promise<LoadResponse> {
+  return request<LoadResponse>("load", { path }, opts);
+}
+
+export function saveProject(
+  project: UncertaintyProject,
+  path: string,
+  opts?: RequestOptions,
+): Promise<SaveResponse> {
+  return request<SaveResponse>("save", { project, path }, opts);
+}

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Messunsicherheit.Domain.Models;
 
 namespace Messunsicherheit.Application.Validation;
@@ -73,6 +74,10 @@ public sealed record ValidationRunResult
     public IReadOnlyList<MetricComparison> FinalResults { get; init; } = [];
     public IReadOnlyList<MetricComparison> IntermediateResults { get; init; } = [];
     public IReadOnlyList<string> MissingWarningCodes { get; init; } = [];
+    [JsonIgnore]
+    public IReadOnlyList<string> ExpectedWarningCodes { get; init; } = [];
+    [JsonIgnore]
+    public IReadOnlyList<string> ActualWarningCodes { get; init; } = [];
 }
 
 public sealed record MetricComparison

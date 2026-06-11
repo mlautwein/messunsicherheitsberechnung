@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "1.0",
+  "engine": {
+    "name": "Messunsicherheit",
+    "version": "1.0.0"
+  },
+  "result": {
+    "explanation": {
+      "title": "Explain Calculation",
+      "calculationProfileId": "iso-11352-2025",
+      "items": [
+        {
+          "resultName": "precisionStandardUncertainty",
+          "formulaId": "precision.sample-standard-deviation",
+          "formulaVersion": "2025.1",
+          "formulaName": "Stichprobenstandardabweichung der Praezisionsdaten",
+          "mathematicalNotation": "s = sqrt(sum((x_i - mean(x))^2) / (n - 1))",
+          "variables": [
+            {
+              "name": "values",
+              "symbol": "x_i",
+              "meaning": "Wiederholte Einzelmesswerte der Praezisionsreihe.",
+              "unitRole": "Ergebniseinheit",
+              "direction": "input"
+            },
+            {
+              "name": "mean",
+              "symbol": "mean(x)",
+              "meaning": "Arithmetischer Mittelwert der Messwerte.",
+              "unitRole": "Ergebniseinheit",
+              "direction": "intermediate"
+            },
+            {
+              "name": "relativeStandardUncertaintyPercent",
+              "symbol": "s_rel",
+              "meaning": "Relative Standardabweichung in Prozent, falls der Mittelwert ungleich 0 ist.",
+              "unitRole": "Prozent",
+              "direction": "intermediate"
+            },
+            {
+              "name": "precisionStandardUncertainty",
+              "symbol": "s",
+              "meaning": "Stichprobenstandardabweichung als Praezisionsstandardunsicherheit.",
+              "unitRole": "Ergebniseinheit",
+              "direction": "output"
+            }
+          ],
+          "insertedValues": [
+            {
+              "name": "values",
+              "value": "10; 10.2; 9.8; 10"
+            }
+          ],
+          "intermediateResults": [
+            {
+              "name": "mean",
+              "value": "10 mg/L"
+            },
+            {
+              "name": "relativeStandardUncertaintyPercent",
+              "value": "1.63299316186 %"
+            }
+          ],
+          "finalResult": "0.163299316186 mg/L",
+          "unit": "mg/L",
+          "rounding": "Profil: standardUncertaintyDigits",
+          "sourceReference": "ISO 11352:2025, Praezisionsanteil; exakter DIN-Abschnitt lokal eintragen.",
+          "plausibilityWarnings": [
+            {
+              "code": "precision.too-few-values",
+              "severity": "Warning",
+              "message": "Praezisionsdaten enthalten 4 Werte; Profil fordert mindestens 20."
+            }
+          ]
+        },
+        {
+          "resultName": "combinedStandardUncertainty",
+          "formulaId": "combination.combined-standard-uncertainty",
+          "formulaVersion": "2025.1",
+          "formulaName": "Kombinierte Standardunsicherheit",
+          "mathematicalNotation": "u_c = sqrt(u_precision^2 \u002B u_bias^2 \u002B sum(u_additional^2))",
+          "variables": [
+            {
+              "name": "u_precision",
+              "symbol": "u_precision",
+              "meaning": "Standardunsicherheit aus der Praezisionskomponente.",
+              "unitRole": "Ergebniseinheit",
+              "direction": "input"
+            },
+            {
+              "name": "u_bias",
+              "symbol": "u_bias",
+              "meaning": "Standardunsicherheit aus Bias- bzw. Richtigkeitsdaten.",
+              "unitRole": "Ergebniseinheit",
+              "direction": "input"
+            },
+            {
+              "name": "u_additional",
+              "symbol": "u_additional",
+              "meaning": "Weitere optionale Standardunsicherheitsanteile.",
+              "unitRole": "Ergebniseinheit",
+              "direction": "input"
+            },
+            {
+              "name": "combinedStandardUncertainty",
+              "symbol": "u_c",
+              "meaning": "Kombinierte Standardunsicherheit.",
+              "unitRole": "Ergebniseinheit",
+              "direction": "output"
+            }
+          ],
+          "insertedValues": [
+            {
+              "name": "u_precision",
+              "value": "0.163299316186 mg/L"
+            },
+            {
+              "name": "u_bias",
+              "value": "0.214087209644 mg/L"
+            },
+            {
+              "name": "u_additional",
+              "value": ""
+            }
+          ],
+          "intermediateResults": [],
+          "finalResult": "0.269258240357 mg/L",
+          "unit": "mg/L",
+          "rounding": "Profil: standardUncertaintyDigits",
+          "sourceReference": "GUM-kompatible Kombination; ISO 11352:2025 Top-down-Auswertung.",
+          "plausibilityWarnings": []
+        }
+      ]
+    },
+    "profile": {
+      "id": "iso-11352-2025",
+      "displayName": "ISO 11352:2025-09 / DIN-konfigurierbares Profil",
+      "basis": "Neueste veroeffentlichte ISO-Fassung laut DIN Media und ISO-Katalog; DIN-Abschnittsverweise lokal konfigurierbar."
+    }
+  },
+  "error": null
+}

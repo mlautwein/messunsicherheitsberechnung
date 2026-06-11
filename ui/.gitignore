@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build-Ausgaben
+dist/
+dist-ssr/
+
+# Test-/Tooling-Ausgaben
+coverage/
+playwright-report/
+test-results/
+.vitest/
+
+# Tauri (Rust) Build-Artefakte
+src-tauri/target/
+src-tauri/gen/
+src-tauri/binaries/*
+!src-tauri/binaries/.gitkeep
+
+# Lokale Editor-/OS-Dateien
+*.local
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Shell-Screenshots (Phase 2.1 Beleg)
+/shell-*.png
