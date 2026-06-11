@@ -43,6 +43,8 @@ test("Neues Projekt erstellen -> Wizard durchlaufen -> Berechnungsseite", async 
   await page.getByRole("button", { name: /Zur Berechnungsseite wechseln/ }).click();
 
   await expect(page.getByRole("heading", { name: "Berechnung" })).toBeVisible();
-  await expect(page.getByText("E2E Wizard Projekt")).toBeVisible();
+  // Projektname steht auch im Header; auf den Main-Bereich eingrenzen, sonst
+  // strict-mode violation (zwei Treffer), sobald der Header gerendert ist.
+  await expect(page.getByRole("main").getByText("E2E Wizard Projekt")).toBeVisible();
   await expect(page.getByText("Noch nicht berechnet").first()).toBeVisible();
 });
