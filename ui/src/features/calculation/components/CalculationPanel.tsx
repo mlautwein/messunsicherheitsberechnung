@@ -17,6 +17,7 @@ import { routes } from "@/app/routes";
  */
 export function CalculationPanel() {
   const project = useProjectStore((s) => s.project);
+  const isDirty = useProjectStore((s) => s.isDirty);
   const result = useCalculationStore((s) => s.result);
   const calc = useCalculate();
 
@@ -46,9 +47,18 @@ export function CalculationPanel() {
             Projekt <span className="font-medium text-foreground">{project.name ?? "—"}</span>{" "}
             · Profil <span className="font-mono">{project.calculationProfileId}</span>
           </p>
+          {!result ? (
+            <div className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
+              <p className="font-medium">Noch nicht berechnet</p>
+              <p className="text-xs text-muted-foreground">
+                Die Eingabedaten liegen lokal im Projektentwurf. Ergebnisse entstehen erst nach
+                einer Engine-Berechnung.
+              </p>
+            </div>
+          ) : null}
           <Button onClick={() => calc.mutate(project)} disabled={calc.isPending}>
             <Calculator className="size-4" />
-            {calc.isPending ? "Berechnet …" : "Berechnen"}
+            {calc.isPending ? "Berechnet …" : result || isDirty ? "Berechnung aktualisieren" : "Berechnen"}
           </Button>
           {calc.isSuccess && result ? (
             <p className="flex items-center gap-1.5 text-sm text-success">

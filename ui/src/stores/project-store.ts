@@ -8,6 +8,7 @@
  */
 import { create } from "zustand";
 import type { UncertaintyProject } from "@/schemas";
+import { useCalculationStore } from "@/stores/calculation-store";
 
 interface ProjectState {
   project: UncertaintyProject | null;
@@ -27,8 +28,10 @@ export const useProjectStore = create<ProjectState>((set) => ({
   path: null,
   isDirty: false,
   setProject: (project, path = null) => set({ project, path, isDirty: false }),
-  patchProject: (patch) =>
-    set((s) => (s.project ? { project: { ...s.project, ...patch }, isDirty: true } : s)),
+  patchProject: (patch) => {
+    set((s) => (s.project ? { project: { ...s.project, ...patch }, isDirty: true } : s));
+    useCalculationStore.getState().clear();
+  },
   setPath: (path) => set({ path }),
   markSaved: (path) => set((s) => ({ isDirty: false, path: path ?? s.path })),
   clear: () => set({ project: null, path: null, isDirty: false }),

@@ -28,6 +28,13 @@ describe("project-store", () => {
     expect(useProjectStore.getState().project?.name).toBe("Geaendert");
   });
 
+  it("patchProject invalidiert bestehende Engine-Ergebnisse", () => {
+    useProjectStore.getState().setProject(project, "/x.json");
+    useCalculationStore.getState().setResult(calcResponse);
+    useProjectStore.getState().patchProject({ name: "Geaendert" });
+    expect(useCalculationStore.getState().result).toBeNull();
+  });
+
   it("markSaved setzt dirty zurueck und merkt den Pfad", () => {
     useProjectStore.getState().setProject(project, "/x.json");
     useProjectStore.getState().patchProject({ name: "X" });
