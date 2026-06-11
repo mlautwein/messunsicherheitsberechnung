@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "description": "TypeScript/React/Tauri UI fuer Messunsicherheit (Phase 2.1 Grundgeruest). Reine Anzeige-/Eingabeschicht ueber der Engine.Host-API v1.0.",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
