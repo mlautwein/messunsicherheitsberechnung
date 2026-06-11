@@ -16,7 +16,9 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    host: "127.0.0.1",
+    // 'localhost', damit die Seiten-Origin der von der Engine erlaubten
+    // CORS-Origin (http://localhost:5173) entspricht.
+    host: "localhost",
   },
   // Verhindert, dass Vite Tauri-spezifische env-Variablen verschluckt.
   envPrefix: ["VITE_", "TAURI_ENV_"],
@@ -31,7 +33,11 @@ export default defineConfig({
     environment: "happy-dom",
     setupFiles: ["./tests/setup.ts"],
     css: false,
-    include: ["src/**/*.{test,spec}.{ts,tsx}", "tests/unit/**/*.{test,spec}.{ts,tsx}"],
+    include: [
+      "src/**/*.{test,spec}.{ts,tsx}",
+      "tests/unit/**/*.{test,spec}.{ts,tsx}",
+      "tests/integration/**/*.{test,spec}.{ts,tsx}",
+    ],
     // Playwright-E2E liegt unter tests/e2e und wird NICHT von Vitest ausgefuehrt.
     exclude: ["node_modules", "dist", "tests/e2e/**", "src-tauri/**"],
   },

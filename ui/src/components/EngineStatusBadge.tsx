@@ -1,27 +1,24 @@
-import { useEngineHealth } from "@/shared/hooks/use-engine-health";
+import { useEngineConnection, type ConnectionState } from "@/shared/hooks/use-engine-connection";
 import { strings } from "@/shared/i18n/strings";
 import { cn } from "@/shared/lib/utils";
 
 /**
- * Liveness-Indikator der Engine. Zeigt nur den Verbindungszustand an —
- * keine Fachdaten, keine Berechnung.
+ * Liveness-Indikator der Engine: connected / connecting / disconnected.
+ * Zeigt nur den Verbindungszustand — keine Fachdaten, keine Berechnung.
  */
+const META: Record<ConnectionState, { label: string; dot: string }> = {
+  connected: { label: strings.shell.engineConnected, dot: "bg-success" },
+  connecting: { label: strings.shell.engineConnecting, dot: "bg-warning" },
+  disconnected: { label: strings.shell.engineDisconnected, dot: "bg-danger" },
+};
+
 export function EngineStatusBadge() {
-  const { data, isLoading, isError } = useEngineHealth();
-  const online = !isError && data?.status === "ok";
-
-  const label = isLoading
-    ? strings.shell.engineChecking
-    : online
-      ? strings.shell.engineOnline
-      : strings.shell.engineOffline;
-
-  const dot = isLoading ? "bg-muted-foreground" : online ? "bg-success" : "bg-danger";
-
+  const state = useEngineConnection();
+  const meta = META[state];
   return (
     <span className="inline-flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
-      <span className={cn("size-2 rounded-full", dot)} aria-hidden />
-      {label}
+      <span className={cn("size-2 rounded-full", meta.dot)} aria-hidden />
+      {meta.label}
     </span>
   );
 }

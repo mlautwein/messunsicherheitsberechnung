@@ -27,8 +27,8 @@ export const strings = {
     resultRailEmpty: "Noch kein Ergebnis",
     resultRailHint: "Ergebnis erscheint nach der Berechnung.",
     warningsEmpty: "Keine Warnungen",
-    engineOnline: "Engine verbunden",
-    engineOffline: "Engine nicht erreichbar",
-    engineChecking: "Engine wird geprueft …",
+    engineConnected: "Engine verbunden",
+    engineConnecting: "Verbindung wird hergestellt …",
+    engineDisconnected: "Engine getrennt",
   },
 } as const;

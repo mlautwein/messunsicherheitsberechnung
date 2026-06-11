@@ -21,18 +21,18 @@ describe("EngineStatusBadge", () => {
   it("zeigt 'verbunden' bei health ok", () => {
     mockState({ data: { status: "ok", uptimeMs: 1 }, isLoading: false, isError: false });
     render(<EngineStatusBadge />);
-    expect(screen.getByText(strings.shell.engineOnline)).toBeInTheDocument();
+    expect(screen.getByText(strings.shell.engineConnected)).toBeInTheDocument();
   });
 
-  it("zeigt 'nicht erreichbar' bei Fehler", () => {
+  it("zeigt 'getrennt' bei Fehler", () => {
     mockState({ data: undefined, isLoading: false, isError: true });
     render(<EngineStatusBadge />);
-    expect(screen.getByText(strings.shell.engineOffline)).toBeInTheDocument();
+    expect(screen.getByText(strings.shell.engineDisconnected)).toBeInTheDocument();
   });
 
-  it("zeigt 'wird geprueft' im Ladezustand", () => {
-    mockState({ data: undefined, isLoading: true, isError: false });
+  it("zeigt 'verbindet' im Ladezustand", () => {
+    mockState({ data: undefined, isLoading: true, isError: false, fetchStatus: "fetching" });
     render(<EngineStatusBadge />);
-    expect(screen.getByText(strings.shell.engineChecking)).toBeInTheDocument();
+    expect(screen.getByText(strings.shell.engineConnecting)).toBeInTheDocument();
   });
 });

@@ -44,7 +44,9 @@ export function MetricCard({
       </CardHeader>
       <CardContent>
         <div className="flex items-baseline gap-1.5">
-          <span className="font-mono text-2xl font-semibold tabular-nums">{value}</span>
+          <span className="min-w-0 break-words font-mono text-2xl font-semibold tabular-nums">
+            {value}
+          </span>
           {unit ? <span className="text-sm text-muted-foreground">{unit}</span> : null}
         </div>
         {secondary ? <p className="mt-1 font-mono text-sm text-muted-foreground">{secondary}</p> : null}

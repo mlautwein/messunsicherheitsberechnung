@@ -4,9 +4,12 @@
  * Verantwortung (docs/15, Abschnitt 3.2):
  *  - Pfad/HTTP-Methode je Engine-Methode bestimmen
  *  - Timeout via AbortController durchsetzen
- *  - Umschlag auspacken, schemaVersion pruefen
+ *  - Umschlag (EngineResponse<T>) auspacken, schemaVersion pruefen
  *  - bei error-Feld eine EngineError werfen (Transportfehler)
  *  - bei Erfolg `result` zurueckgeben (Domain-Warnungen NICHT werfen)
+ *
+ * Hinweis: Die echte Engine.Host kapselt JEDE Antwort im Umschlag — auch
+ * /health und /version. Es gibt keinen "rohen" Pfad.
  *
  * Enthaelt KEINE Fachlogik und KEINE Berechnungen.
  */
@@ -29,19 +32,17 @@ export type EngineMethod =
 interface MethodSpec {
   httpMethod: "GET" | "POST";
   path: string;
-  /** true: Antwort ist ein EngineResponse<T>-Umschlag; false: rohes JSON. */
-  enveloped: boolean;
 }
 
 const METHODS: Record<EngineMethod, MethodSpec> = {
-  health: { httpMethod: "GET", path: "/health", enveloped: false },
-  version: { httpMethod: "GET", path: "/version", enveloped: false },
-  calculate: { httpMethod: "POST", path: "/v1/calculate", enveloped: true },
-  explain: { httpMethod: "POST", path: "/v1/calculate:explain", enveloped: true },
-  validate: { httpMethod: "POST", path: "/v1/validate", enveloped: true },
-  load: { httpMethod: "POST", path: "/v1/projects:load", enveloped: true },
-  save: { httpMethod: "POST", path: "/v1/projects:save", enveloped: true },
-  "export-report": { httpMethod: "POST", path: "/v1/reports:export", enveloped: true },
+  health: { httpMethod: "GET", path: "/health" },
+  version: { httpMethod: "GET", path: "/version" },
+  calculate: { httpMethod: "POST", path: "/v1/calculate" },
+  explain: { httpMethod: "POST", path: "/v1/calculate:explain" },
+  validate: { httpMethod: "POST", path: "/v1/validate" },
+  load: { httpMethod: "POST", path: "/v1/projects:load" },
+  save: { httpMethod: "POST", path: "/v1/projects:save" },
+  "export-report": { httpMethod: "POST", path: "/v1/reports:export" },
 };
 
 export interface RequestOptions {
@@ -78,22 +79,10 @@ export async function request<T>(
   try {
     const { httpStatus, body: raw } = await httpSend(spec.httpMethod, spec.path, body, signal);
 
-    if (!spec.enveloped) {
-      if (httpStatus >= 400) {
-        throw new EngineError({
-          code: "engine.internal",
-          message: `Unerwarteter Status ${httpStatus} bei ${method}.`,
-          endpoint: method,
-          httpStatus,
-        });
-      }
-      return raw as T;
-    }
-
     if (!isEnvelope(raw)) {
       throw new EngineError({
         code: "engine.internal",
-        message: `Antwort von ${method} ist kein gueltiger Umschlag.`,
+        message: `Antwort von ${method} ist kein gueltiger Umschlag (HTTP ${httpStatus}).`,
         endpoint: method,
         httpStatus,
         details: raw,

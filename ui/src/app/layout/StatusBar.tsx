@@ -1,8 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
 import { TriangleAlert } from "lucide-react";
-import { getVersion, queryKeys } from "@/api";
 import { EngineStatusBadge } from "@/components/EngineStatusBadge";
+import { useEngineVersion } from "@/shared/hooks/use-engine-version";
 import { useUiStore } from "@/stores/ui-store";
+import { useCalculationStore } from "@/stores/calculation-store";
 import { cn } from "@/shared/lib/utils";
 
 /**
@@ -12,13 +12,9 @@ import { cn } from "@/shared/lib/utils";
 export function StatusBar() {
   const warningHubOpen = useUiStore((s) => s.warningHubOpen);
   const setWarningHubOpen = useUiStore((s) => s.setWarningHubOpen);
+  const warningCount = useCalculationStore((s) => s.result?.warnings.length ?? 0);
 
-  const version = useQuery({
-    queryKey: queryKeys.version,
-    queryFn: ({ signal }) => getVersion({ signal }),
-    staleTime: Infinity,
-    retry: 1,
-  });
+  const version = useEngineVersion();
 
   return (
     <div className="flex h-8 items-center justify-between gap-4 border-t border-border bg-card px-4 text-xs text-muted-foreground">
@@ -42,6 +38,11 @@ export function StatusBar() {
       >
         <TriangleAlert className="size-3.5" aria-hidden />
         Warnungen
+        {warningCount > 0 ? (
+          <span className="ml-1 rounded bg-warning px-1.5 font-medium text-warning-foreground">
+            {warningCount}
+          </span>
+        ) : null}
       </button>
     </div>
   );

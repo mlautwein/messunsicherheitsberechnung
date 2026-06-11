@@ -7,16 +7,40 @@ import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { server } from "../mocks/server";
 import { calculateRequestFixture } from "../fixtures";
-import { getHealth, calculate, EngineError } from "@/api";
+import { getHealth, getVersion, calculate, loadProject, saveProject, EngineError } from "@/api";
 import { ENGINE_BASE_URL } from "@/shared/config/env";
 import type { UncertaintyProject } from "@/schemas";
 
 const project = (calculateRequestFixture as { project: UncertaintyProject }).project;
+const engine = { name: "Messunsicherheit", version: "1.0.0" };
+const enveloped = (result: unknown) => ({ schemaVersion: "1.0", engine, result, error: null });
 
 describe("engine-client (Transport)", () => {
-  it("getHealth liefert Status ok", async () => {
+  it("getHealth packt den Umschlag aus (health ist enveloped)", async () => {
     const health = await getHealth();
     expect(health.status).toBe("ok");
+  });
+
+  it("getVersion liefert die Vertragsversion 1.0", async () => {
+    const version = await getVersion();
+    expect(version.schemaVersion).toBe("1.0");
+  });
+
+  it("loadProject/saveProject reichen den Pfad korrekt durch", async () => {
+    // RegExp-Matcher: MSW interpretiert ":load"/":save" in einem Pfad-String
+    // sonst als Pfadparameter und vermischt die Endpunkte.
+    server.use(
+      http.post(/\/v1\/projects:load$/, () =>
+        HttpResponse.json(enveloped({ project, path: "/x.json" })),
+      ),
+      http.post(/\/v1\/projects:save$/, () =>
+        HttpResponse.json(enveloped({ path: "/x.json", bytes: 99 })),
+      ),
+    );
+    const loaded = await loadProject("/x.json");
+    expect(loaded.project.calculationProfileId).toBe(project.calculationProfileId);
+    const saved = await saveProject(project, "/x.json");
+    expect(saved.bytes).toBe(99);
   });
 
   it("calculate packt den Umschlag aus und liefert das Vertragsergebnis", async () => {
