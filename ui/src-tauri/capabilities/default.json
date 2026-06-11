@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Minimale, explizite Allowlist (docs/15, Abschnitt 7.4). Keine breiten fs-/shell-Rechte.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "store:default",
+    "opener:allow-open-path",
+    "shell:allow-execute"
+  ]
+}
