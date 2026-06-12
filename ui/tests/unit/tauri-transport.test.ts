@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.unmock("@/shared/lib/tauri");
+vi.unmock("@tauri-apps/api/core");
+
 describe("Tauri engine transport", () => {
   beforeEach(() => {
     vi.resetModules();
-    vi.unmock("@/shared/lib/tauri");
-    vi.unmock("@tauri-apps/api/core");
   });
 
   it("bricht haengende invoke-Aufrufe per Engine-Timeout ab", async () => {

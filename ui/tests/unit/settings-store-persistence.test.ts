@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.unmock("@/shared/lib/tauri");
+vi.unmock("@tauri-apps/plugin-store");
+
 const SETTINGS_STORAGE_KEY = "messunsicherheit.settings";
 
 interface MockStoreOptions {
@@ -45,8 +48,6 @@ describe("settings-store persistence", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.restoreAllMocks();
-    vi.unmock("@/shared/lib/tauri");
-    vi.unmock("@tauri-apps/plugin-store");
     window.localStorage.clear();
   });
 
