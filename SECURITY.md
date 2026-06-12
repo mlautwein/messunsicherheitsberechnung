@@ -59,7 +59,27 @@ Messunsicherheit ist eine sicherheitskritische Laboranwendung. Diese Richtlinien
 
 ---
 
-## Reporting von Sicherheitslücken
+## Bekannte offene Alerts
+
+### `glib < 0.20.0` (GHSA-wrw7-89jp-8q8g, medium) — Tauri/Linux-Toolkit
+
+Dependabot meldet eine `Iterator`/`DoubleEndedIterator`-Unsoundness in `glib::VariantStrIter`.
+**Aktueller Status**: offen, akzeptiert.
+
+**Begründung**:
+- Der Fix ist erst in `glib 0.20.0` verfügbar.
+- `glib 0.20` ist im aktuellen Tauri-2.x-Ökosystem nicht erreichbar — `tauri 2.11.x`
+  linkt weiterhin gegen `gtk 0.18`, das `glib ^0.18` fordert. Ein Fix würde
+  einen Tauri-2 → Tauri-3 Major-Bump inklusive `wry`/`tao`-API-Breaking-Changes
+  erfordern.
+- **Linux ist aktuell kein Build-Target** der Anwendung (Targets: macOS, Windows).
+  Damit ist die Exposition theoretisch, nicht praktisch.
+- Sobald Linux als offizielles Ziel dazukommt, wird der Tauri-3-Sprung mit
+  dem glib-Fix im selben Release nachgeholt.
+
+**Dependabot-Handling**: `.github/dependabot.yml` ignoriert den glib-Alert, damit
+keine monatlichen No-Op-PRs entstehen. Der Alert bleibt im Dependabot-Dashboard
+sichtbar und wird beim Tauri-3-Migration re-evaluiert.
 
 ### Private Disclosure Policy
 
