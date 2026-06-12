@@ -1,0 +1,57 @@
+name: ✨ Feature Request
+description: Schlag eine neue Feature oder Verbesserung vor
+title: "[FEATURE] "
+labels: ["enhancement"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du eine Idee mit uns teilst! Bitte beschreibe deine Feature-Anfrage möglichst detailliert.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Bedarf
+      description: "Beschreibe das Problem, das diese Feature lösen würde"
+      placeholder: |
+        Im Moment ist es mühsam, mehrere Projekte gleichzeitig zu vergleichen...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Gewünschte Lösung
+      description: Wie soll die Feature funktionieren?
+      placeholder: |
+        Eine neue Seite "Projekt-Vergleich", wo man:
+        1. Zwei Projekte auswählt
+        2. Die Unterschiede in den Berechnungen sieht
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternative Lösungsansätze
+      description: Gibt es andere Wege, das Problem zu lösen?
+      placeholder: "Z.B. CSV-Export und manueller Vergleich in Excel, aber das ist mühsam..."
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Zusätzliche Kontexte
+      description: "Kontext aus deinem Laborumfeld, Use Case, etc."
+      placeholder: "Wir wollen schnell sehen, ob zwei Messmethoden gleiche Unsicherheiten haben..."
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Vor der Anfrage:
+      options:
+        - label: "Ich habe die README und Dokumentation durchgelesen"
+          required: false
+        - label: "Ähnliche Features wurden schon vorgeschlagen (habe ich durchsucht)"
+          required: false
