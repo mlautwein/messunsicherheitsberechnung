@@ -1,0 +1,94 @@
+name: 🐛 Bug Report
+description: Berichte einen Fehler oder unerwartetes Verhalten
+title: "[BUG] "
+labels: ["bug"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du einen Bug meldest! Bitte fülle die folgenden Informationen aus, damit wir das Problem schnell reproduzieren und beheben können.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Beschreibung
+      description: Kurze Beschreibung des Fehlers
+      placeholder: "Was funktioniert nicht richtig?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Schritte zur Reproduzierung
+      description: Wie kann man den Fehler reproduzieren?
+      placeholder: |
+        1. Starte die App
+        2. Gehe zu "Eingabedaten"
+        3. Gebe diese Werte ein: ...
+        4. Klicke "Berechnung"
+        5. Fehler tritt auf
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Verhalten
+      description: Was sollte stattdessen passieren?
+      placeholder: "Die Berechnung sollte einen Wert >= 0 zurückgeben"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Betriebssystem
+      options:
+        - Windows 10
+        - Windows 11
+        - Andere
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App-Version
+      placeholder: "1.0.0-MVP"
+    validations:
+      required: true
+
+  - type: input
+    id: dotnet-version
+    attributes:
+      label: .NET-Version
+      placeholder: "8.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error-Logs (falls vorhanden)
+      description: Exception Stack Trace oder Fehlerausgabe
+      render: shell
+      placeholder: "[Hier Error-Logs einfügen]"
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Zusätzliche Kontexte
+      description: Weitere Informationen die helfen könnten
+      placeholder: "z.B. Besonderheiten des Projekts, verwendete Messwerte, etc."
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Vor der Meldung:
+      options:
+        - label: "Ich habe die existierenden Issues durchsucht – das Problem wurde noch nicht gemeldet"
+          required: true
+        - label: "Ich bin mit der Umgebung und App-Version sicher"
+          required: true
