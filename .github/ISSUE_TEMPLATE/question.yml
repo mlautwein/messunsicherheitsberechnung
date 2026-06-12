@@ -1,0 +1,50 @@
+name: ❓ Frage / Support
+description: "Du hast eine Frage zur Verwendung oder Entwicklung?"
+title: "[FRAGE] "
+labels: ["question"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Hallo! Bitte stelle deine Frage hier. Achtung: Für allgemeine Diskussionen nutze bitte **Discussions** statt Issues.
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Kategorie
+      options:
+        - Verwendung der App
+        - Datenimport / -export
+        - Berechnung / Formeln
+        - Entwicklung / Beitrag
+        - Sonstiges
+    validations:
+      required: true
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Meine Frage
+      placeholder: "Was möchte ich wissen?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Kontext
+      description: Weitere Informationen, die helfen könnten
+      placeholder: "Was habe ich bereits versucht? Welche Dokumentation habe ich gelesen?"
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Vor der Frage:
+      options:
+        - label: "Ich habe die README durchgelesen"
+          required: false
+        - label: "Ich habe die Spezifikation durchgelesen"
+          required: false
+        - label: "Ähnliche Fragen gibt es nicht"
+          required: false
