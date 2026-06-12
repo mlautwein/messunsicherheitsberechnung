@@ -15,6 +15,9 @@
     "path": {
       "type": "string",
       "minLength": 1
+    },
+    "uiMetadata": {
+      "$ref": "common.schema.json#/$defs/uiMetadata"
     }
   }
 }

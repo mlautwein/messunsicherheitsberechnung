@@ -108,6 +108,61 @@ export const invalidReferenceSuite: ReferenceValidationSuiteDetails = {
   ],
 };
 
+export const failedReferenceSuite: ReferenceValidationSuiteDetails = {
+  suiteId: "failed-suite",
+  suiteName: "Failed Suite",
+  dataStatus: "reference",
+  status: "Failed",
+  schemaErrors: [],
+  cases: [
+    {
+      caseId: "failed-case",
+      caseName: "Failed Case",
+      status: "Failed",
+      invalidReason: "",
+      expectedWarningCodes: ["expected.warning", "missing.warning"],
+      actualWarningCodes: ["expected.warning", "extra.warning"],
+      metricComparisons: [
+        {
+          metricName: "relativeUncertaintyPercent",
+          expected: 10,
+          actual: 12,
+          tolerance: 0.1,
+          difference: 2,
+          passed: false,
+        },
+      ],
+    },
+    {
+      caseId: "passed-case-in-failed-suite",
+      caseName: "Passed Case In Failed Suite",
+      status: "Passed",
+      invalidReason: "",
+      expectedWarningCodes: [],
+      actualWarningCodes: [],
+      metricComparisons: [
+        {
+          metricName: "reportedValue",
+          expected: 1,
+          actual: 1,
+          tolerance: 0,
+          difference: 0,
+          passed: true,
+        },
+      ],
+    },
+  ],
+};
+
+export const suiteWithoutCases: ReferenceValidationSuiteDetails = {
+  suiteId: "empty-suite",
+  suiteName: "Empty Suite",
+  dataStatus: "reference",
+  status: "Passed",
+  schemaErrors: [],
+  cases: [],
+};
+
 export const referenceSuitesFixture: ReferenceValidationSuiteDetails[] = [
   nordtestReferenceSuite,
   handCalculatedReferenceSuite,

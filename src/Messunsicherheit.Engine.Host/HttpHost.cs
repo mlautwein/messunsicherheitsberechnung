@@ -119,8 +119,8 @@ public static class HttpHost
                     throw new ArgumentException("Pfad ist erforderlich.");
                 }
                 var engine = ctx.RequestServices.GetRequiredService<EngineService>();
-                var project = await engine.LoadProjectAsync(body.Path, ctx.RequestAborted);
-                return EngineResponse<LoadResponse>.Ok(new LoadResponse(project, body.Path));
+                var (project, uiMetadata) = await engine.LoadProjectWithMetadataAsync(body.Path, ctx.RequestAborted);
+                return EngineResponse<LoadResponse>.Ok(new LoadResponse(project, body.Path, uiMetadata));
             });
         });
 
@@ -135,7 +135,7 @@ public static class HttpHost
                     throw new ArgumentException("Pfad und Projekt sind erforderlich.");
                 }
                 var engine = ctx.RequestServices.GetRequiredService<EngineService>();
-                await engine.SaveProjectAsync(body.Project, body.Path, ctx.RequestAborted);
+                await engine.SaveProjectAsync(body.Project, body.Path, ctx.RequestAborted, body.UiMetadata);
                 return EngineResponse<SaveResponse>.Ok(new SaveResponse(body.Path, new FileInfo(body.Path).Length));
             });
         });
@@ -207,6 +207,8 @@ public static class HttpHost
                     EngineErrorCodes.ExportUnknownFormat => (int)HttpStatusCode.BadRequest,
                     EngineErrorCodes.MethodUnknown => (int)HttpStatusCode.NotFound,
                     EngineErrorCodes.ReferenceDirInvalid => (int)HttpStatusCode.BadRequest,
+                    EngineErrorCodes.ProjectNotFound => (int)HttpStatusCode.NotFound,
+                    EngineErrorCodes.ExportDirInvalid => (int)HttpStatusCode.BadRequest,
                     _ => (int)HttpStatusCode.InternalServerError
                 };
             ctx.Response.StatusCode = status;
@@ -216,6 +218,16 @@ public static class HttpHost
         catch (JsonException ex)
         {
             await WriteErrorAsync(ctx, HttpStatusCode.BadRequest, EngineErrorCodes.RequestInvalidJson, ex.Message);
+        }
+        catch (ProjectNotFoundException ex)
+        {
+            // Fehlende Projektdatei klar von unbekanntem Profil trennen.
+            await WriteErrorAsync(ctx, HttpStatusCode.NotFound, EngineErrorCodes.ProjectNotFound, ex.Message);
+        }
+        catch (ExportDirectoryNotFoundException ex)
+        {
+            // Ungueltiges Export-Zielverzeichnis (nicht das Referenzverzeichnis).
+            await WriteErrorAsync(ctx, HttpStatusCode.BadRequest, EngineErrorCodes.ExportDirInvalid, ex.Message);
         }
         catch (DirectoryNotFoundException ex)
         {
@@ -255,7 +267,13 @@ public static class HttpHost
     }
 
     private sealed record LoadRequest(string Path);
-    private sealed record LoadResponse(Messunsicherheit.Domain.Models.UncertaintyProject Project, string Path);
-    private sealed record SaveRequest(Messunsicherheit.Domain.Models.UncertaintyProject Project, string Path);
+    private sealed record LoadResponse(
+        Messunsicherheit.Domain.Models.UncertaintyProject Project,
+        string Path,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] UiMetadata? UiMetadata = null);
+    private sealed record SaveRequest(
+        Messunsicherheit.Domain.Models.UncertaintyProject Project,
+        string Path,
+        UiMetadata? UiMetadata = null);
     private sealed record SaveResponse(string Path, long Bytes);
 }

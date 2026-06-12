@@ -30,14 +30,23 @@ test("Validierung mit echtem Referenzverzeichnis", async ({ page }) => {
 
   // Referenz-Aggregat der echten Engine: 10 Suiten, 11 Faelle (umfasst Nordtest,
   // hand-berechnete und Dummy-Suiten), Gesamtstatus und Details sichtbar.
-  await expect(page.getByText(/11 Faelle/)).toBeVisible();
-  await expect(page.getByText(/10 Suiten/)).toBeVisible();
+  await expect(page.getByText("10 Suiten · 11 Faelle")).toBeVisible();
   await expect(page.getByText("Gesamtstatus:")).toBeVisible();
+  await expect(page.getByText("Suites gesamt")).toBeVisible();
+  await expect(page.getByText("Cases gesamt")).toBeVisible();
   await expect(page.getByText("Nordtest TR 537 Edition 4 - BOD CRM")).toBeVisible();
   await expect(page.getByText("nordtest-tr537-bod-crm-001")).toBeVisible();
-  await expect(page.getByRole("table", { name: "Soll-Ist-Vergleiche" }).first()).toBeVisible();
-  await expect(page.getByText("relativeUncertaintyPercent").first()).toBeVisible();
-  await expect(page.getByText("precision.too-few-values").first()).toBeVisible();
+  const nordtestCase = page
+    .locator("details")
+    .filter({ hasText: "nordtest-tr537-bod-crm-001" })
+    .first();
+  if (!(await nordtestCase.evaluate((node) => (node as HTMLDetailsElement).open))) {
+    await nordtestCase.locator("summary").click();
+  }
+  const comparisonTable = nordtestCase.getByRole("table", { name: "Soll-Ist-Vergleiche" });
+  await expect(comparisonTable).toBeVisible();
+  await expect(comparisonTable.getByRole("row", { name: /relativeUncertaintyPercent/ })).toBeVisible();
+  await expect(nordtestCase.getByText("precision.too-few-values").first()).toBeVisible();
 
   await page.getByText("Nordtest TR 537 Edition 4 - BOD CRM").scrollIntoViewIfNeeded();
   const screenshotPath = test.info().outputPath("reference-validation-detail.png");

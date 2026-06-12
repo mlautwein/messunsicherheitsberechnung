@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TriangleAlert, X } from "lucide-react";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useUiStore } from "@/stores/ui-store";
 import { isTauri, pickDirectory } from "@/shared/lib/file-dialog";
@@ -23,6 +24,8 @@ export function EinstellungenPage() {
   const setDefaultProjectDir = useSettingsStore((s) => s.setDefaultProjectDir);
   const defaultExportDir = useSettingsStore((s) => s.defaultExportDir);
   const setDefaultExportDir = useSettingsStore((s) => s.setDefaultExportDir);
+  const persistenceError = useSettingsStore((s) => s.persistenceError);
+  const clearPersistenceError = useSettingsStore((s) => s.clearPersistenceError);
   const theme = useUiStore((s) => s.theme);
   const setTheme = useUiStore((s) => s.setTheme);
 
@@ -31,6 +34,27 @@ export function EinstellungenPage() {
       <PageHeader title="Einstellungen" subtitle="Anzeige und Engine-Verbindung." />
 
       <div className="space-y-4">
+        {persistenceError ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-foreground"
+          >
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
+            <span className="min-w-0 flex-1">{persistenceError}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="-mr-2 -mt-1 size-7"
+              aria-label="Persistenzfehler ausblenden"
+              title="Persistenzfehler ausblenden"
+              onClick={clearPersistenceError}
+            >
+              <X aria-hidden />
+            </Button>
+          </div>
+        ) : null}
+
         <Card>
           <CardHeader>
             <CardTitle className="text-sm">Darstellung</CardTitle>
@@ -75,7 +99,7 @@ export function EinstellungenPage() {
               <Input
                 aria-label="Engine-Port"
                 type="number"
-                min={1024}
+                min={0}
                 max={65535}
                 value={enginePort}
                 onChange={(e) => {
@@ -83,6 +107,9 @@ export function EinstellungenPage() {
                   if (Number.isFinite(parsed)) setEnginePort(parsed);
                 }}
               />
+              <span className="text-xs text-muted-foreground">
+                0 waehlt automatisch einen freien Port; 5217 bleibt fuer Dev/Tests moeglich.
+              </span>
             </label>
 
             <DirectoryField

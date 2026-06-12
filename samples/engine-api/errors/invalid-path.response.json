@@ -6,7 +6,7 @@
   },
   "result": null,
   "error": {
-    "code": "profile.unknown",
+    "code": "project.not_found",
     "message": "Project file '/no/such/dir/missing-project.json' was not found.",
     "details": null
   }

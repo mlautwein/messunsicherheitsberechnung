@@ -28,7 +28,11 @@ interface ProjectState {
   /** Neuen lokalen Projektentwurf beginnen. Markiert als geaendert. */
   createProject: (project: UncertaintyProject, uiMetadata?: Partial<ProjectUiMetadata>) => void;
   /** Komplett ersetzen (z. B. nach projects:load). Markiert als sauber. */
-  setProject: (project: UncertaintyProject, path?: string | null) => void;
+  setProject: (
+    project: UncertaintyProject,
+    path?: string | null,
+    uiMetadata?: ProjectUiMetadata | null,
+  ) => void;
   /** Teil-Update des Entwurfs; markiert als geaendert. */
   patchProject: (patch: Partial<UncertaintyProject>) => void;
   /** UI-only Stammdaten, die aktuell nicht im Engine-Vertrag existieren. */
@@ -52,8 +56,8 @@ export const useProjectStore = create<ProjectState>((set) => ({
     });
     useCalculationStore.getState().clear();
   },
-  setProject: (project, path = null) =>
-    set({ project, uiMetadata: emptyUiMetadata, path, isDirty: false }),
+  setProject: (project, path = null, uiMetadata = null) =>
+    set({ project, uiMetadata: uiMetadata ?? emptyUiMetadata, path, isDirty: false }),
   patchProject: (patch) => {
     set((s) => (s.project ? { project: { ...s.project, ...patch }, isDirty: true } : s));
     useCalculationStore.getState().clear();

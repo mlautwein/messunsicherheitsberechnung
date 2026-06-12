@@ -48,8 +48,11 @@ describe("End-to-End (UI): Validate -> Ergebnisliste", () => {
     // Referenz-Aggregat, Details und Gesamtstatus
     expect(screen.getByText("11")).toBeInTheDocument();
     expect(screen.getByText("Gesamtstatus:")).toBeInTheDocument();
+    expect(screen.getByText("Suites gesamt")).toBeInTheDocument();
+    expect(screen.getByText("Cases gesamt")).toBeInTheDocument();
     expect(screen.getByText("Nordtest TR 537 Edition 4 - BOD CRM")).toBeInTheDocument();
     expect(screen.getByText("nordtest-tr537-bod-crm-001")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("BOD in wastewater, internal quality control plus one CRM"));
     expect(screen.getByText("relativeUncertaintyPercent")).toBeInTheDocument();
     expect(screen.getAllByText("precision.too-few-values").length).toBeGreaterThanOrEqual(2);
   });

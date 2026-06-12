@@ -27,6 +27,28 @@ async function sendViaTauri(
   });
 }
 
+function timeoutError(): EngineError {
+  return new EngineError({
+    code: "engine.timeout",
+    message: "Anfrage abgebrochen / Zeitueberschreitung.",
+  });
+}
+
+function rejectOnAbort(signal: AbortSignal): { promise: Promise<never>; cleanup: () => void } {
+  if (signal.aborted) {
+    return { promise: Promise.reject(timeoutError()), cleanup: () => {} };
+  }
+
+  let cleanup = () => {};
+  const promise = new Promise<never>((_, reject) => {
+    const onAbort = () => reject(timeoutError());
+    signal.addEventListener("abort", onAbort, { once: true });
+    cleanup = () => signal.removeEventListener("abort", onAbort);
+  });
+
+  return { promise, cleanup };
+}
+
 async function parseJsonSafe(response: Response): Promise<unknown> {
   const text = await response.text();
   if (text === "") return null;
@@ -44,14 +66,19 @@ export async function httpSend(
   signal: AbortSignal,
 ): Promise<RawResponse> {
   if (isTauriRuntime()) {
+    const abort = rejectOnAbort(signal);
     try {
-      return await sendViaTauri(httpMethod, path, body);
+      return await Promise.race([sendViaTauri(httpMethod, path, body), abort.promise]);
     } catch (cause) {
+      if (cause instanceof EngineError) throw cause;
+      if (signal.aborted) throw timeoutError();
       throw new EngineError({
         code: "engine.unreachable",
         message: "Engine-Sidecar nicht erreichbar.",
         details: cause,
       });
+    } finally {
+      abort.cleanup();
     }
   }
 
@@ -65,7 +92,7 @@ export async function httpSend(
     });
   } catch (cause) {
     if (signal.aborted) {
-      throw new EngineError({ code: "engine.timeout", message: "Anfrage abgebrochen / Zeitueberschreitung." });
+      throw timeoutError();
     }
     throw new EngineError({
       code: "engine.unreachable",

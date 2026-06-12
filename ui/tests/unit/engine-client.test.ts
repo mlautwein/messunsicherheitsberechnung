@@ -43,6 +43,27 @@ describe("engine-client (Transport)", () => {
     expect(saved.bytes).toBe(99);
   });
 
+  it("saveProject sendet uiMetadata mit; loadProject liefert es zurueck", async () => {
+    let savedBody: { uiMetadata?: { description?: string; remarks?: string } } | undefined;
+    server.use(
+      http.post(/\/v1\/projects:save$/, async ({ request }) => {
+        savedBody = (await request.json()) as typeof savedBody;
+        return HttpResponse.json(enveloped({ path: "/x.json", bytes: 1 }));
+      }),
+      http.post(/\/v1\/projects:load$/, () =>
+        HttpResponse.json(
+          enveloped({ project, path: "/x.json", uiMetadata: { description: "D", remarks: "R" } }),
+        ),
+      ),
+    );
+
+    await saveProject(project, "/x.json", { description: "D", remarks: "R" });
+    expect(savedBody?.uiMetadata).toEqual({ description: "D", remarks: "R" });
+
+    const loaded = await loadProject("/x.json");
+    expect(loaded.uiMetadata).toEqual({ description: "D", remarks: "R" });
+  });
+
   it("calculate packt den Umschlag aus und liefert das Vertragsergebnis", async () => {
     const res = await calculate(project);
     // Wert stammt aus der echten Beispielantwort, nicht aus dem Frontend.

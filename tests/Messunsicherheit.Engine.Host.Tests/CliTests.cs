@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Messunsicherheit.Application.Validation;
@@ -120,7 +122,103 @@ public sealed class CliTests
         Assert.Equal(EngineErrorCodes.RequestInvalidJson, response.Error!.Code);
     }
 
+    [Fact]
+    public async Task OneShot_DoesNotBindHttpPort_AndKeepsStdoutJsonOnly()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var occupiedPort = ((IPEndPoint)listener.LocalEndpoint).Port;
+
+        var projectJson = await File.ReadAllTextAsync(ExampleProjectPath);
+        var request = new CalculateRequest(JsonSerializer.Deserialize<UncertaintyProject>(projectJson, JsonSerialization.Options)!);
+        var requestJson = JsonSerializer.Serialize(request, EngineSerialization.Options);
+
+        var run = await RunOneShotDetailedAsync(
+            "calculate",
+            requestJson,
+            "--http-port",
+            occupiedPort.ToString());
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.StartsWith("{", run.Stdout.TrimStart());
+        Assert.DoesNotContain("Hosting failed", run.Stdout);
+        Assert.DoesNotContain("listening on", run.Stdout);
+
+        var response = JsonSerializer.Deserialize<EngineResponse<CalculateResponse>>(run.Stdout, EngineSerialization.Options);
+        Assert.NotNull(response);
+        Assert.Null(response!.Error);
+        Assert.NotNull(response.Result);
+    }
+
+    [Fact]
+    public async Task ServerMode_PortConflict_ExitsWithCleanError()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var occupiedPort = ((IPEndPoint)listener.LocalEndpoint).Port;
+
+        var run = await RunServerAsync(occupiedPort);
+
+        Assert.NotEqual(0, run.ExitCode);
+        Assert.Contains("Start fehlgeschlagen", run.Stderr);
+        Assert.DoesNotContain("\"schemaVersion\"", run.Stdout);
+    }
+
     private static async Task<string> RunOneShotAsync(string method, string requestJson)
+    {
+        var run = await RunOneShotDetailedAsync(method, requestJson);
+        Assert.Equal(0, run.ExitCode);
+        Assert.StartsWith("{", run.Stdout.TrimStart());
+        Assert.DoesNotContain("Hosting failed", run.Stdout);
+        return run.Stdout;
+    }
+
+    private static async Task<CliRun> RunOneShotDetailedAsync(
+        string method,
+        string requestJson,
+        params string[] extraArgs)
+    {
+        var psi = CreateEngineStartInfo();
+        psi.ArgumentList.Add("--cli");
+        psi.ArgumentList.Add(method);
+        psi.ArgumentList.Add("--formula-dir");
+        psi.ArgumentList.Add(FormulaDir);
+        foreach (var arg in extraArgs)
+        {
+            psi.ArgumentList.Add(arg);
+        }
+
+        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Engine konnte nicht gestartet werden.");
+        await proc.StandardInput.WriteAsync(requestJson);
+        proc.StandardInput.Close();
+
+        var stdout = await proc.StandardOutput.ReadToEndAsync();
+        var stderr = await proc.StandardError.ReadToEndAsync();
+        await proc.WaitForExitAsync();
+
+        return new CliRun(proc.ExitCode, stdout, stderr);
+    }
+
+    private static async Task<CliRun> RunServerAsync(int port)
+    {
+        var psi = CreateEngineStartInfo();
+        psi.ArgumentList.Add("--http-port");
+        psi.ArgumentList.Add(port.ToString());
+        psi.ArgumentList.Add("--formula-dir");
+        psi.ArgumentList.Add(FormulaDir);
+
+        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Engine konnte nicht gestartet werden.");
+        proc.StandardInput.Close();
+
+        var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+        var stderrTask = proc.StandardError.ReadToEndAsync();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await proc.WaitForExitAsync(timeout.Token);
+
+        return new CliRun(proc.ExitCode, await stdoutTask, await stderrTask);
+    }
+
+    private static ProcessStartInfo CreateEngineStartInfo()
     {
         var psi = new ProcessStartInfo
         {
@@ -153,21 +251,7 @@ public sealed class CliTests
         {
             psi.Environment["DOTNET_ROOT"] = dotnetRoot;
         }
-        psi.ArgumentList.Add("--cli");
-        psi.ArgumentList.Add(method);
-        psi.ArgumentList.Add("--formula-dir");
-        psi.ArgumentList.Add(FormulaDir);
-
-        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Engine konnte nicht gestartet werden.");
-        await proc.StandardInput.WriteAsync(requestJson);
-        proc.StandardInput.Close();
-
-        var stdout = await proc.StandardOutput.ReadToEndAsync();
-        var stderr = await proc.StandardError.ReadToEndAsync();
-        await proc.WaitForExitAsync();
-
-        Assert.True(proc.ExitCode == 0, $"Engine-Exitcode {proc.ExitCode}. stderr: {stderr}. stdout[head]: {stdout[..Math.Min(stdout.Length, 400)]}");
-        return stdout;
+        return psi;
     }
 
     private static string ResolveEngineExe()
@@ -188,4 +272,6 @@ public sealed class CliTests
         }
         throw new FileNotFoundException("engine.exe / engine nicht gefunden. Getestet: " + string.Join(", ", candidates));
     }
+
+    private sealed record CliRun(int ExitCode, string Stdout, string Stderr);
 }

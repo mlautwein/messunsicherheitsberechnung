@@ -3,7 +3,7 @@ use serde_json::Value;
 use std::{
     env, fs,
     io::{Read, Write},
-    net::{SocketAddr, TcpStream},
+    net::{SocketAddr, TcpListener, TcpStream},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::Mutex,
@@ -12,6 +12,10 @@ use std::{
 use tauri::{Manager, WindowEvent};
 
 const SIDECAR_BASE_NAME: &str = "engine-host";
+const EXPECTED_ENGINE_NAME: &str = "Messunsicherheit";
+const EXPECTED_SCHEMA_VERSION: &str = "1.0";
+const DYNAMIC_PORT_START: u16 = 5218;
+const DYNAMIC_PORT_END: u16 = 5317;
 
 #[derive(Default)]
 struct EngineSidecar {
@@ -20,6 +24,7 @@ struct EngineSidecar {
 
 struct EngineProcess {
     child: Child,
+    requested_port: u16,
     port: u16,
     formula_dir: PathBuf,
     executable: PathBuf,
@@ -36,11 +41,23 @@ struct EngineLaunchConfig {
 #[serde(rename_all = "camelCase")]
 struct EngineSidecarStatus {
     base_url: String,
+    requested_port: u16,
     port: u16,
     formula_directory: String,
     sidecar_path: String,
     healthy: bool,
     restarted: bool,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct EngineSidecarError {
+    kind: String,
+    message: String,
+    requested_port: Option<u16>,
+    port: Option<u16>,
+    formula_directory: Option<String>,
+    sidecar_path: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -83,31 +100,61 @@ fn ensure_engine_sidecar(
     app: tauri::AppHandle,
     state: tauri::State<'_, EngineSidecar>,
     config: EngineLaunchConfig,
-) -> Result<EngineSidecarStatus, String> {
-    let port = validate_port(config.engine_port)?;
-    let formula_dir = resolve_formula_dir(&app, config.formula_profile_path.as_deref())?;
-    let executable = resolve_sidecar_path(&app)?;
+) -> Result<EngineSidecarStatus, EngineSidecarError> {
+    let requested_port = validate_requested_port(config.engine_port).map_err(|message| {
+        sidecar_error(
+            "invalid_port",
+            message,
+            Some(config.engine_port),
+            None,
+            None,
+            None,
+        )
+    })?;
+    let formula_dir =
+        resolve_formula_dir(&app, config.formula_profile_path.as_deref()).map_err(|message| {
+            sidecar_error(
+                "formula_dir",
+                message,
+                Some(requested_port),
+                None,
+                None,
+                None,
+            )
+        })?;
+    let executable = resolve_sidecar_path(&app).map_err(|message| {
+        sidecar_error(
+            "sidecar_path",
+            message,
+            Some(requested_port),
+            None,
+            Some(&formula_dir),
+            None,
+        )
+    })?;
 
-    let mut guard = state
-        .process
-        .lock()
-        .map_err(|_| "Engine-Sidecar-State ist gesperrt.".to_string())?;
+    let mut guard = state.process.lock().map_err(|_| {
+        sidecar_error(
+            "state_locked",
+            "Engine-Sidecar-State ist gesperrt.",
+            Some(requested_port),
+            None,
+            Some(&formula_dir),
+            Some(&executable),
+        )
+    })?;
 
     let mut restarted = false;
     let mut needs_start = true;
 
     if let Some(process) = guard.as_mut() {
-        let still_running = process
-            .child
-            .try_wait()
-            .map_err(|err| format!("Engine-Sidecar-Status konnte nicht gelesen werden: {err}"))?
-            .is_none();
+        let still_running = child_is_running(process, requested_port, &formula_dir, &executable)?;
         let same_config = still_running
-            && process.port == port
+            && process.requested_port == requested_port
             && process.formula_dir == formula_dir
             && process.executable == executable;
 
-        if same_config {
+        if same_config && verify_engine_identity(process.port).is_ok() {
             needs_start = false;
         } else {
             stop_child(&mut process.child);
@@ -117,7 +164,18 @@ fn ensure_engine_sidecar(
     }
 
     if needs_start {
-        let child = Command::new(&executable)
+        let port = select_sidecar_port(requested_port).map_err(|message| {
+            sidecar_error(
+                "port_unavailable",
+                message,
+                Some(requested_port),
+                None,
+                Some(&formula_dir),
+                Some(&executable),
+            )
+        })?;
+
+        let mut child = Command::new(&executable)
             .arg("--http-port")
             .arg(port.to_string())
             .arg("--formula-dir")
@@ -126,10 +184,32 @@ fn ensure_engine_sidecar(
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn()
-            .map_err(|err| format!("Engine-Sidecar konnte nicht gestartet werden: {err}"))?;
+            .map_err(|err| {
+                sidecar_error(
+                    "spawn_failed",
+                    format!("Engine-Sidecar konnte nicht gestartet werden: {err}"),
+                    Some(requested_port),
+                    Some(port),
+                    Some(&formula_dir),
+                    Some(&executable),
+                )
+            })?;
+
+        if let Err(message) = wait_for_engine_identity(&mut child, port, Duration::from_secs(15)) {
+            stop_child(&mut child);
+            return Err(sidecar_error(
+                "health_failed",
+                message,
+                Some(requested_port),
+                Some(port),
+                Some(&formula_dir),
+                Some(&executable),
+            ));
+        }
 
         *guard = Some(EngineProcess {
             child,
+            requested_port,
             port,
             formula_dir: formula_dir.clone(),
             executable: executable.clone(),
@@ -137,15 +217,25 @@ fn ensure_engine_sidecar(
         restarted = true;
     }
 
+    let port = guard.as_ref().map(|process| process.port).ok_or_else(|| {
+        sidecar_error(
+            "state_empty",
+            "Engine-Sidecar ist nach dem Start nicht registriert.",
+            Some(requested_port),
+            None,
+            Some(&formula_dir),
+            Some(&executable),
+        )
+    })?;
     drop(guard);
-    let healthy = wait_for_health(port, Duration::from_secs(15))?;
 
     Ok(EngineSidecarStatus {
         base_url: base_url(port),
+        requested_port,
         port,
         formula_directory: formula_dir.to_string_lossy().into_owned(),
         sidecar_path: executable.to_string_lossy().into_owned(),
-        healthy,
+        healthy: true,
         restarted,
     })
 }
@@ -184,7 +274,11 @@ pub fn run() {
             engine_http_request
         ])
         .on_window_event(|window, event| {
-            if matches!(event, WindowEvent::CloseRequested { .. }) {
+            // Engine-Sidecar erst stoppen, wenn das Fenster tatsaechlich zerstoert
+            // wird. CloseRequested kann vom UI-Datenverlust-Schutz (ungespeicherte
+            // Aenderungen) abgebrochen werden; in dem Fall muss die Engine
+            // weiterlaufen.
+            if matches!(event, WindowEvent::Destroyed) {
                 window.state::<EngineSidecar>().stop();
             }
         })
@@ -192,22 +286,33 @@ pub fn run() {
         .expect("error while running tauri application");
 }
 
-fn validate_port(port: u16) -> Result<u16, String> {
-    if port < 1024 {
-        return Err("Engine-Port muss zwischen 1024 und 65535 liegen.".to_string());
+fn validate_requested_port(port: u16) -> Result<u16, String> {
+    if port != 0 && port < 1024 {
+        return Err(
+            "Engine-Port muss 0 (automatisch) oder zwischen 1024 und 65535 liegen.".to_string(),
+        );
     }
     Ok(port)
 }
 
 fn current_port(state: &tauri::State<'_, EngineSidecar>) -> Result<u16, String> {
-    let guard = state
+    let mut guard = state
         .process
         .lock()
         .map_err(|_| "Engine-Sidecar-State ist gesperrt.".to_string())?;
-    guard
-        .as_ref()
-        .map(|process| process.port)
-        .ok_or_else(|| "Engine-Sidecar ist noch nicht gestartet.".to_string())
+    let process = guard
+        .as_mut()
+        .ok_or_else(|| "Engine-Sidecar ist noch nicht gestartet.".to_string())?;
+    match process.child.try_wait() {
+        Ok(None) => Ok(process.port),
+        Ok(Some(status)) => {
+            *guard = None;
+            Err(format!("Engine-Sidecar wurde beendet ({status})."))
+        }
+        Err(err) => Err(format!(
+            "Engine-Sidecar-Status konnte nicht gelesen werden: {err}"
+        )),
+    }
 }
 
 fn resolve_formula_dir(
@@ -314,32 +419,212 @@ fn validate_engine_path(path: &str) -> Result<(), String> {
     }
 }
 
-fn wait_for_health(port: u16, timeout: Duration) -> Result<bool, String> {
+fn child_is_running(
+    process: &mut EngineProcess,
+    requested_port: u16,
+    formula_dir: &Path,
+    executable: &Path,
+) -> Result<bool, EngineSidecarError> {
+    process
+        .child
+        .try_wait()
+        .map(|status| status.is_none())
+        .map_err(|err| {
+            sidecar_error(
+                "process_status",
+                format!("Engine-Sidecar-Status konnte nicht gelesen werden: {err}"),
+                Some(requested_port),
+                Some(process.port),
+                Some(formula_dir),
+                Some(executable),
+            )
+        })
+}
+
+fn select_sidecar_port(requested_port: u16) -> Result<u16, String> {
+    if requested_port != 0 && port_is_available(requested_port) {
+        return Ok(requested_port);
+    }
+
+    for port in DYNAMIC_PORT_START..=DYNAMIC_PORT_END {
+        if port != requested_port && port_is_available(port) {
+            return Ok(port);
+        }
+    }
+
+    let listener = TcpListener::bind(("127.0.0.1", 0))
+        .map_err(|err| format!("Kein freier Engine-Port verfuegbar: {err}"))?;
+    listener
+        .local_addr()
+        .map(|addr| addr.port())
+        .map_err(|err| format!("Freier Engine-Port konnte nicht gelesen werden: {err}"))
+}
+
+fn port_is_available(port: u16) -> bool {
+    TcpListener::bind(("127.0.0.1", port)).is_ok()
+}
+
+fn wait_for_engine_identity(child: &mut Child, port: u16, timeout: Duration) -> Result<(), String> {
     let started = Instant::now();
     let mut last_error = None;
 
     while started.elapsed() <= timeout {
-        match send_engine_request(port, "GET", "/health", None) {
-            Ok(response)
-                if response.http_status == 200
-                    && response.body["result"]["status"].as_str() == Some("ok") =>
-            {
-                return Ok(true);
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                return Err(format!(
+                    "Engine-Sidecar wurde vor der Bereitschaft beendet ({status})."
+                ));
             }
-            Ok(response) => {
-                last_error = Some(format!("Health HTTP {}", response.http_status));
-            }
+            Ok(None) => {}
             Err(err) => {
-                last_error = Some(err);
+                return Err(format!(
+                    "Engine-Sidecar-Status konnte nicht gelesen werden: {err}"
+                ));
             }
+        }
+
+        match verify_engine_identity(port) {
+            Ok(()) => return Ok(()),
+            Err(err) => last_error = Some(err),
         }
         std::thread::sleep(Duration::from_millis(120));
     }
 
     Err(format!(
         "Engine-Sidecar wurde nicht rechtzeitig bereit: {}",
-        last_error.unwrap_or_else(|| "kein Health-Ergebnis".to_string())
+        last_error.unwrap_or_else(|| "kein Health-/Version-Ergebnis".to_string())
     ))
+}
+
+fn verify_engine_identity(port: u16) -> Result<(), String> {
+    let health = send_engine_request(port, "GET", "/health", None)?;
+    if health.http_status != 200 {
+        return Err(format!("Health HTTP {}", health.http_status));
+    }
+    validate_engine_envelope(&health.body)?;
+    if health.body["result"]["status"].as_str() != Some("ok") {
+        return Err("Health-Status der Engine ist nicht ok.".to_string());
+    }
+
+    let version = send_engine_request(port, "GET", "/version", None)?;
+    if version.http_status != 200 {
+        return Err(format!("Version HTTP {}", version.http_status));
+    }
+    validate_engine_envelope(&version.body)?;
+
+    let result_schema = version.body["result"]["schemaVersion"].as_str();
+    if result_schema != Some(EXPECTED_SCHEMA_VERSION) {
+        return Err(format!(
+            "Engine-Version meldet schemaVersion {}, erwartet {}.",
+            result_schema.unwrap_or("<fehlt>"),
+            EXPECTED_SCHEMA_VERSION
+        ));
+    }
+
+    let result_name = version.body["result"]["engine"]["name"].as_str();
+    if result_name != Some(EXPECTED_ENGINE_NAME) {
+        return Err(format!(
+            "Engine-Version meldet Name {}, erwartet {}.",
+            result_name.unwrap_or("<fehlt>"),
+            EXPECTED_ENGINE_NAME
+        ));
+    }
+
+    if version.body["result"]["engine"]["version"]
+        .as_str()
+        .filter(|version| !version.trim().is_empty())
+        .is_none()
+    {
+        return Err("Engine-Version enthaelt keine Versionsnummer.".to_string());
+    }
+
+    Ok(())
+}
+
+fn validate_engine_envelope(body: &Value) -> Result<(), String> {
+    let schema = body["schemaVersion"].as_str();
+    if schema != Some(EXPECTED_SCHEMA_VERSION) {
+        return Err(format!(
+            "Engine-Antwort meldet schemaVersion {}, erwartet {}.",
+            schema.unwrap_or("<fehlt>"),
+            EXPECTED_SCHEMA_VERSION
+        ));
+    }
+
+    let name = body["engine"]["name"].as_str();
+    if name != Some(EXPECTED_ENGINE_NAME) {
+        return Err(format!(
+            "Engine-Antwort meldet Name {}, erwartet {}.",
+            name.unwrap_or("<fehlt>"),
+            EXPECTED_ENGINE_NAME
+        ));
+    }
+
+    if body["engine"]["version"]
+        .as_str()
+        .filter(|version| !version.trim().is_empty())
+        .is_none()
+    {
+        return Err("Engine-Antwort enthaelt keine Versionsnummer.".to_string());
+    }
+
+    Ok(())
+}
+
+fn sidecar_error(
+    kind: &str,
+    message: impl Into<String>,
+    requested_port: Option<u16>,
+    port: Option<u16>,
+    formula_dir: Option<&Path>,
+    sidecar_path: Option<&Path>,
+) -> EngineSidecarError {
+    EngineSidecarError {
+        kind: kind.to_string(),
+        message: message.into(),
+        requested_port,
+        port,
+        formula_directory: formula_dir.map(|path| path.to_string_lossy().into_owned()),
+        sidecar_path: sidecar_path.map(|path| path.to_string_lossy().into_owned()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validate_requested_port_allows_automatic_port() {
+        assert_eq!(validate_requested_port(0), Ok(0));
+    }
+
+    #[test]
+    fn validate_requested_port_rejects_privileged_ports() {
+        assert!(validate_requested_port(80).is_err());
+    }
+
+    #[test]
+    fn select_sidecar_port_avoids_occupied_requested_port() {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind test port");
+        let occupied = listener.local_addr().expect("local addr").port();
+
+        let selected = select_sidecar_port(occupied).expect("select free port");
+
+        assert_ne!(selected, occupied);
+        assert!(selected >= 1024);
+    }
+
+    #[test]
+    fn validate_engine_envelope_rejects_foreign_engine() {
+        let body = serde_json::json!({
+            "schemaVersion": EXPECTED_SCHEMA_VERSION,
+            "engine": { "name": "AndereEngine", "version": "1.0.0" },
+            "result": { "status": "ok" },
+            "error": null
+        });
+
+        assert!(validate_engine_envelope(&body).is_err());
+    }
 }
 
 fn send_engine_request(

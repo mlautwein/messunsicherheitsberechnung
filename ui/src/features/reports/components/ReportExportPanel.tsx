@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { FileDown, CheckCircle2, FolderOpen } from "lucide-react";
+import { FileDown, CheckCircle2, FolderOpen, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
-import type { ReportFormat } from "@/api";
+import { EngineError, type ReportFormat } from "@/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/EmptyState";
 import { EngineErrorAlert } from "@/components/EngineErrorAlert";
 import { useExportReport } from "@/features/reports";
@@ -21,6 +22,8 @@ const FORMATS: { id: ReportFormat; label: string }[] = [
   { id: "json", label: "JSON" },
   { id: "csv", label: "CSV" },
 ];
+
+type ExplainExportStatus = "loading" | "ready" | "failed";
 
 /**
  * Berichtsexport. Voraussetzung: Projekt geladen, Berechnung vorhanden und der
@@ -62,8 +65,14 @@ export function ReportExportPanel() {
 
   const r = result.result;
   const show = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 20 });
-  const explanationReady = explanation !== null;
-  const canExport = explanationReady && path.trim() !== "" && !exportMut.isPending;
+  const explanationReady = explanation !== null || explainQuery.data !== undefined;
+  const explainStatus = getExplainStatus(explanationReady, explainQuery);
+  const exportBlockReason = getExportBlockReason({
+    explainStatus,
+    path,
+    exportPending: exportMut.isPending,
+  });
+  const canExport = exportBlockReason === null;
 
   return (
     <div className="space-y-4">
@@ -136,13 +145,25 @@ export function ReportExportPanel() {
             </div>
           </div>
 
-          {!explanationReady ? (
-            <p className="text-xs text-muted-foreground">
-              Rechenweg wird geladen … (Voraussetzung fuer den Export)
+          <ExplainExportStatusNotice
+            status={explainStatus}
+            error={explainQuery.error}
+            isFetching={explainQuery.isFetching}
+            onRetry={() => void explainQuery.refetch()}
+          />
+
+          {exportBlockReason ? (
+            <p id="export-block-reason" className="text-xs text-muted-foreground">
+              Export nicht moeglich: {exportBlockReason}
             </p>
           ) : null}
 
-          <Button onClick={() => exportMut.mutate({ format, path })} disabled={!canExport}>
+          <Button
+            onClick={() => exportMut.mutate({ format, path })}
+            disabled={!canExport}
+            aria-describedby={exportBlockReason ? "export-block-reason" : undefined}
+            title={exportBlockReason ?? undefined}
+          >
             <FileDown className="size-4" />
             {exportMut.isPending ? "Exportiert …" : "Bericht exportieren"}
           </Button>
@@ -181,6 +202,89 @@ export function ReportExportPanel() {
       </Card>
     </div>
   );
+}
+
+function getExplainStatus(
+  explanationReady: boolean,
+  explainQuery: ReturnType<typeof useExplainCalculation>,
+): ExplainExportStatus {
+  if (explanationReady) return "ready";
+  if (explainQuery.isFetching || explainQuery.isPending) return "loading";
+  if (explainQuery.isError) return "failed";
+  return "loading";
+}
+
+function getExportBlockReason({
+  explainStatus,
+  path,
+  exportPending,
+}: {
+  explainStatus: ExplainExportStatus;
+  path: string;
+  exportPending: boolean;
+}): string | null {
+  if (explainStatus === "loading") return "Rechenweg wird noch geladen.";
+  if (explainStatus === "failed") {
+    return "Rechenweg konnte nicht geladen werden. Bitte erneut laden.";
+  }
+  if (path.trim() === "") return "Zielpfad fehlt.";
+  if (exportPending) return "Export laeuft bereits.";
+  return null;
+}
+
+function ExplainExportStatusNotice({
+  status,
+  error,
+  isFetching,
+  onRetry,
+}: {
+  status: ExplainExportStatus;
+  error: unknown;
+  isFetching: boolean;
+  onRetry: () => void;
+}) {
+  if (status === "ready") {
+    return (
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Badge variant="success">Rechenweg verfuegbar</Badge>
+        Export kann den Engine-Bericht erzeugen.
+      </div>
+    );
+  }
+
+  if (status === "loading") {
+    return (
+      <div className="flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+        <Badge variant="warning">Rechenweg wird geladen</Badge>
+        Voraussetzung fuer den Export.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2 rounded-md border border-danger/40 bg-danger/5 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Badge variant="danger">{explainFailureLabel(error)}</Badge>
+          Rechenweg fehlgeschlagen. Export bleibt deaktiviert.
+        </div>
+        <Button type="button" size="sm" variant="outline" onClick={onRetry} disabled={isFetching}>
+          <RefreshCw className="size-3.5" aria-hidden />
+          {isFetching ? "Laedt …" : "Rechenweg erneut laden"}
+        </Button>
+      </div>
+      <EngineErrorAlert error={error} />
+    </div>
+  );
+}
+
+function explainFailureLabel(error: unknown): string {
+  if (error instanceof EngineError) {
+    if (error.code === "engine.timeout") return "Timeout";
+    if (error.code === "engine.unreachable") return "Engine getrennt";
+    return "API-Fehler";
+  }
+  return "Fehler";
 }
 
 function Row({ label, value }: { label: string; value: string }) {

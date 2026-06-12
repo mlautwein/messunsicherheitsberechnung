@@ -1,7 +1,4 @@
-using System.Diagnostics;
-using System.Text;
 using System.Text.Json;
-using Microsoft.AspNetCore.Builder;
 using Messunsicherheit.Domain.Models;
 
 namespace Messunsicherheit.Engine.Host;
@@ -14,94 +11,147 @@ public static class Program
         var oneShot = HasFlag(args, "--cli") || HasFlag(args, "--one-shot");
         var oneShotMethod = ResolveOneShotMethod(args);
 
-        var app = HttpHost.Build(args, formulaDirectory, out var url);
-
         if (oneShot && oneShotMethod is null)
         {
             await Console.Error.WriteLineAsync($"--cli erfordert ein Methoden-Argument (z. B. --cli calculate).");
             return 1;
         }
 
-        // Listener starten (blockiert).
-        var runTask = app.RunAsync();
-
-        if (!oneShot)
+        if (oneShot)
         {
-            await Console.Error.WriteLineAsync($"[engine] listening on {url}");
-            await runTask;
+            var requestJson = await Console.In.ReadToEndAsync();
+            if (string.IsNullOrWhiteSpace(requestJson))
+            {
+                await Console.Error.WriteLineAsync($"[engine] keine Eingabe auf stdin.");
+                return 1;
+            }
+
+            var response = await RunOneShotAsync(formulaDirectory, oneShotMethod!, requestJson);
+            Console.Out.Write(response);
+            await Console.Out.FlushAsync();
             return 0;
         }
 
-        // One-Shot: auf Bereitschaft warten, dann POST an eigenen Listener.
-        await WaitForReadyAsync(url);
-
-        var requestJson = await Console.In.ReadToEndAsync();
-        if (string.IsNullOrWhiteSpace(requestJson))
-        {
-            await Console.Error.WriteLineAsync($"[engine] keine Eingabe auf stdin.");
-            Environment.Exit(1);
-        }
-
-        var response = await PostToSelfAsync(url, oneShotMethod!, requestJson);
-        Console.Out.Write(response);
-        await Console.Out.FlushAsync();
-
-        // Engine nach One-Shot beenden.
-        appLifetimeStop(app);
-        try { await runTask; } catch { /* beim Beenden ok */ }
-        return 0;
-    }
-
-    private static void appLifetimeStop(WebApplication app)
-    {
+        var app = HttpHost.Build(args, formulaDirectory, out var url);
         try
         {
-            var lifetime = app.Services.GetService(typeof(IHostApplicationLifetime)) as IHostApplicationLifetime;
-            lifetime?.StopApplication();
-        }
-        catch
-        {
-            // Fallback: TaskCancel.
-        }
-    }
-
-    private static async Task<string> PostToSelfAsync(string baseUrl, string method, string body)
-    {
-        using var http = new HttpClient { BaseAddress = new Uri(baseUrl) };
-        HttpResponseMessage response;
-        try
-        {
-            var content = new StringContent(body, Encoding.UTF8, "application/json");
-            response = await http.PostAsync($"/v1/{method}", content);
+            await Console.Error.WriteLineAsync($"[engine] listening on {url}");
+            await app.RunAsync();
+            return 0;
         }
         catch (Exception ex)
         {
-            var err = EngineResponse<object>.Fail(new EngineError(EngineErrorCodes.EngineInternal, ex.Message));
-            return JsonSerializer.Serialize(err, EngineSerialization.Options);
+            await Console.Error.WriteLineAsync($"[engine] Start fehlgeschlagen: {ex.Message}");
+            return 1;
         }
-
-        await using var stream = await response.Content.ReadAsStreamAsync();
-        using var doc = await JsonDocument.ParseAsync(stream);
-        return doc.RootElement.GetRawText();
     }
 
-    private static async Task WaitForReadyAsync(string baseUrl)
+    private static async Task<string> RunOneShotAsync(string formulaDirectory, string method, string requestJson)
     {
-        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
-        var sw = Stopwatch.StartNew();
-        while (sw.Elapsed < TimeSpan.FromSeconds(5))
+        var engine = new EngineService(formulaDirectory);
+        return method switch
         {
-            try
-            {
-                var resp = await http.GetAsync($"{baseUrl}/health");
-                if (resp.IsSuccessStatusCode) return;
-            }
-            catch
-            {
-                await Task.Delay(50);
-            }
+            "calculate" => await ExecuteOneShotAsync<CalculateRequest, CalculateResponse>(
+                requestJson,
+                request => CalculateAsync(engine, request)),
+            "calculate:explain" => await ExecuteOneShotAsync<ExplainRequest, ExplainResponse>(
+                requestJson,
+                request => ExplainAsync(engine, request)),
+            "validate" => await ExecuteOneShotAsync<ValidateRequest, ValidateResponse>(
+                requestJson,
+                request => ValidateAsync(engine, request)),
+            "reports:export" => await ExecuteOneShotAsync<ExportReportRequest, ExportReportResponse>(
+                requestJson,
+                request => engine.ExportReportAsync(request.Project, request.Format, request.Path, CancellationToken.None)),
+            "projects:load" => await ExecuteOneShotAsync<LoadRequest, LoadResponse>(
+                requestJson,
+                request => LoadProjectAsync(engine, request)),
+            "projects:save" => await ExecuteOneShotAsync<SaveRequest, SaveResponse>(
+                requestJson,
+                request => SaveProjectAsync(engine, request)),
+            _ => JsonSerializer.Serialize(
+                EngineResponse<object>.Fail(new EngineError(EngineErrorCodes.MethodUnknown, $"Unbekannte CLI-Methode: {method}")),
+                EngineSerialization.Options)
+        };
+    }
+
+    private static async Task<string> ExecuteOneShotAsync<TRequest, TResponse>(
+        string requestJson,
+        Func<TRequest, Task<TResponse>> execute)
+        where TRequest : class
+        where TResponse : class
+    {
+        try
+        {
+            var request = JsonSerializer.Deserialize<TRequest>(requestJson, EngineSerialization.Options)
+                ?? throw new ArgumentException("Body ist erforderlich.");
+            var response = await execute(request);
+            return JsonSerializer.Serialize(EngineResponse<TResponse>.Ok(response), EngineSerialization.Options);
         }
-        throw new TimeoutException("Engine-Listener wurde nicht rechtzeitig bereit.");
+        catch (Exception ex)
+        {
+            return JsonSerializer.Serialize(
+                EngineResponse<TResponse>.Fail(ToEngineError(ex)),
+                EngineSerialization.Options);
+        }
+    }
+
+    private static async Task<CalculateResponse> CalculateAsync(EngineService engine, CalculateRequest request)
+    {
+        var (result, profile) = await engine.CalculateAsync(request.Project, CancellationToken.None);
+        return new CalculateResponse(result, ToHeader(profile), result.Warnings);
+    }
+
+    private static async Task<ExplainResponse> ExplainAsync(EngineService engine, ExplainRequest request)
+    {
+        var (explanation, profile) = await engine.ExplainAsync(request.Project, request.FormulaIds, CancellationToken.None);
+        return new ExplainResponse(explanation, ToHeader(profile));
+    }
+
+    private static async Task<ValidateResponse> ValidateAsync(EngineService engine, ValidateRequest request)
+    {
+        var (report, reference, referenceSuites) = await engine.ValidateAsync(request.Project, request.ReferenceDir, CancellationToken.None);
+        return new ValidateResponse(report, reference, referenceSuites);
+    }
+
+    private static async Task<LoadResponse> LoadProjectAsync(EngineService engine, LoadRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Path))
+        {
+            throw new ArgumentException("Pfad ist erforderlich.");
+        }
+        var project = await engine.LoadProjectAsync(request.Path, CancellationToken.None);
+        return new LoadResponse(project, request.Path);
+    }
+
+    private static async Task<SaveResponse> SaveProjectAsync(EngineService engine, SaveRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Path) || request.Project is null)
+        {
+            throw new ArgumentException("Pfad und Projekt sind erforderlich.");
+        }
+        await engine.SaveProjectAsync(request.Project, request.Path, CancellationToken.None);
+        return new SaveResponse(request.Path, new FileInfo(request.Path).Length);
+    }
+
+    private static ProfileHeader ToHeader(Messunsicherheit.Domain.Formulas.CalculationProfile profile) =>
+        new(profile.Id, profile.DisplayName, profile.Basis);
+
+    private static EngineError ToEngineError(Exception ex)
+    {
+        var code = ex switch
+        {
+            JsonException => EngineErrorCodes.RequestInvalidJson,
+            ProjectNotFoundException => EngineErrorCodes.ProjectNotFound,
+            ExportDirectoryNotFoundException => EngineErrorCodes.ExportDirInvalid,
+            DirectoryNotFoundException => EngineErrorCodes.ReferenceDirInvalid,
+            NotSupportedException => EngineErrorCodes.ExportUnknownFormat,
+            ArgumentException => EngineErrorCodes.RequestInvalidJson,
+            FileNotFoundException => EngineErrorCodes.ProfileUnknown,
+            InvalidOperationException => EngineErrorCodes.CalculationFailed,
+            _ => EngineErrorCodes.EngineInternal
+        };
+        return new EngineError(code, ex.Message);
     }
 
     private static string ResolveFormulaDirectory(string[] args)
@@ -134,4 +184,9 @@ public static class Program
             _ => null
         };
     }
+
+    private sealed record LoadRequest(string Path);
+    private sealed record LoadResponse(UncertaintyProject Project, string Path);
+    private sealed record SaveRequest(UncertaintyProject Project, string Path);
+    private sealed record SaveResponse(string Path, long Bytes);
 }

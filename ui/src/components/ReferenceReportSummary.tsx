@@ -1,6 +1,7 @@
-import { Info } from "lucide-react";
+import { FolderOpen, PlayCircle } from "lucide-react";
 import type { ReferenceValidationReportLite, ReferenceValidationSuiteDetails } from "@/schemas";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { EmptyState } from "@/components/EmptyState";
 import { ReferenceValidationSuitesView } from "@/components/ReferenceValidationSuitesView";
 
 /**
@@ -21,10 +22,24 @@ const STATUS_VARIANT: Record<string, NonNullable<BadgeProps["variant"]>> = {
 
 export function ReferenceReportSummary({ report, suites, referenceDir }: ReferenceReportSummaryProps) {
   if (!report) {
+    if (!referenceDir) {
+      return (
+        <EmptyState
+          icon={FolderOpen}
+          title="Kein Referenzordner gewaehlt"
+          description="Ohne Referenzordner laeuft nur die Inline-Validierung des geladenen Projekts."
+          className="p-6"
+        />
+      );
+    }
+
     return (
-      <p className="text-sm text-muted-foreground">
-        Keine Referenzvalidierung ausgefuehrt (kein Referenzverzeichnis angegeben).
-      </p>
+      <EmptyState
+        icon={PlayCircle}
+        title="Referenzvalidierung nicht ausgefuehrt"
+        description="Starte die Validierung, um Ergebnisse aus dem gewaehlten Referenzordner zu sehen."
+        className="p-6"
+      />
     );
   }
 
@@ -46,18 +61,7 @@ export function ReferenceReportSummary({ report, suites, referenceDir }: Referen
         </p>
       ) : null}
 
-      <div className="flex items-start gap-2 rounded-md border border-info/40 bg-info/10 p-2 text-xs">
-        <Info className="mt-0.5 size-3.5 shrink-0 text-info" aria-hidden />
-        <div className="space-y-1">
-          <p className="font-medium">Zusammensetzung des Referenzsatzes</p>
-          <p>
-            Der Referenzsatz umfasst <strong>oeffentliche Referenzfaelle</strong> (Nordtest
-            TR 537), <strong>hand-berechnete</strong> Faelle und <strong>Dummy</strong>-Suiten.
-          </p>
-        </div>
-      </div>
-
-      <ReferenceValidationSuitesView suites={suiteDetails} />
+      <ReferenceValidationSuitesView suites={suiteDetails} reportedSuiteCount={report.suiteCount} />
     </div>
   );
 }

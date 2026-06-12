@@ -30,7 +30,9 @@
             "io.error",
             "engine.internal",
             "method.unknown",
-            "reference_dir.invalid"
+            "reference_dir.invalid",
+            "project.not_found",
+            "export_dir.invalid"
           ]
         },
         "message": { "type": "string" },
@@ -39,6 +41,16 @@
     },
     "nullableNumber": { "anyOf": [{ "type": "number" }, { "type": "null" }] },
     "nullableString": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+
+    "uiMetadata": {
+      "type": "object",
+      "description": "Rein beschreibende UI-Stammdaten (Beschreibung/Bemerkungen). Additiv, optional, ohne Einfluss auf die Berechnung. Wird beim Speichern/Laden mitgefuehrt.",
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "remarks": { "type": "string" }
+      }
+    },
 
     "uncertaintyMode": { "type": "string", "enum": ["Absolute", "Relative", "Auto"] },
     "uncertaintyPresentation": { "type": "string", "enum": ["Absolute", "Relative"] },
@@ -486,7 +498,8 @@
       "required": ["project", "path"],
       "properties": {
         "project": { "$ref": "#/$defs/uncertaintyProject" },
-        "path": { "type": "string" }
+        "path": { "type": "string" },
+        "uiMetadata": { "$ref": "#/$defs/uiMetadata" }
       }
     },
     "saveResponse": {

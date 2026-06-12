@@ -11,6 +11,7 @@ import type {
   LoadResponse,
   SaveResponse,
   UncertaintyProject,
+  UiMetadata,
   EngineInfo,
 } from "@/schemas";
 import { request, type RequestOptions } from "./engine-client";
@@ -74,7 +75,9 @@ export function loadProject(path: string, opts?: RequestOptions): Promise<LoadRe
 export function saveProject(
   project: UncertaintyProject,
   path: string,
+  uiMetadata?: UiMetadata,
   opts?: RequestOptions,
 ): Promise<SaveResponse> {
-  return request<SaveResponse>("save", { project, path }, opts);
+  // uiMetadata ist additiv/optional; bei undefined bleibt der Vertrag unveraendert.
+  return request<SaveResponse>("save", { project, path, uiMetadata }, opts);
 }

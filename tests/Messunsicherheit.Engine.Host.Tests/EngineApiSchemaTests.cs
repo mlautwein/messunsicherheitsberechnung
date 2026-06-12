@@ -35,6 +35,7 @@ public sealed class EngineApiSchemaTests
         new object[] { "unknown-profile.response.json" },
         new object[] { "invalid-path.response.json" },
         new object[] { "calculation-error.response.json" },
+        new object[] { "export-dir-invalid.response.json" },
     };
 
     [Theory]

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0",
+  "engine": {
+    "name": "Messunsicherheit",
+    "version": "1.0.0"
+  },
+  "result": null,
+  "error": {
+    "code": "export_dir.invalid",
+    "message": "Export directory '/no/such/dir' does not exist.",
+    "details": null
+  }
+}

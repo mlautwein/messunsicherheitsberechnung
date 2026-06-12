@@ -16,19 +16,23 @@ import type {
 
 const project = (calculateRequestFixture as { project: UncertaintyProject }).project;
 const calcResponse = (calculateResponseFixture as { result: CalculateResponse }).result;
-const explanation = (explainResponseFixture as { result: ExplainResponse }).result.explanation;
+const explainResponse = (explainResponseFixture as { result: ExplainResponse }).result;
+
+const apiMocks = vi.hoisted(() => ({
+  explain: vi.fn(),
+  exportReport: vi.fn(),
+}));
 
 vi.mock("@/api", async (orig) => {
   const actual = await orig<typeof import("@/api")>();
-  const fx = await import("../fixtures");
-  const exp = (fx.explainResponseFixture as { result: ExplainResponse }).result;
   return {
     ...actual,
-    explain: vi.fn().mockResolvedValue(exp),
-    exportReport: vi.fn().mockResolvedValue({ path: "/tmp/report.pdf", format: "PDF", bytes: 4096 }),
+    explain: apiMocks.explain,
+    exportReport: apiMocks.exportReport,
   };
 });
 
+import { EngineError } from "@/api";
 import { ReportExportPanel } from "@/features/reports";
 import { useProjectStore } from "@/stores/project-store";
 import { useCalculationStore } from "@/stores/calculation-store";
@@ -48,6 +52,10 @@ function renderPanel() {
 beforeEach(() => {
   useProjectStore.getState().clear();
   useCalculationStore.getState().clear();
+  apiMocks.explain.mockReset();
+  apiMocks.exportReport.mockReset();
+  apiMocks.explain.mockResolvedValue(explainResponse);
+  apiMocks.exportReport.mockResolvedValue({ path: "/tmp/report.pdf", format: "PDF", bytes: 4096 });
 });
 
 describe("ReportExportPanel", () => {
@@ -58,18 +66,72 @@ describe("ReportExportPanel", () => {
     expect(screen.queryByRole("button", { name: /Bericht exportieren/ })).toBeNull();
   });
 
-  it("exportiert ueber die Engine und zeigt Pfad/Format/Bytes", async () => {
+  it("laedt Explain automatisch und exportiert ueber die Engine", async () => {
     useProjectStore.getState().setProject(project, "/p.json");
     useCalculationStore.getState().setResult(calcResponse);
-    useCalculationStore.getState().setExplanation(explanation); // Voraussetzung erfuellt
 
     renderPanel();
 
     fireEvent.change(screen.getByLabelText("Zielpfad"), { target: { value: "/tmp/report.pdf" } });
-    fireEvent.click(screen.getByRole("button", { name: /Bericht exportieren/ }));
+    const exportButton = screen.getByRole("button", { name: /Bericht exportieren/ });
+
+    await waitFor(() => expect(screen.getByText("Rechenweg verfuegbar")).toBeInTheDocument());
+    await waitFor(() => expect(exportButton).toBeEnabled());
+
+    fireEvent.click(exportButton);
 
     await waitFor(() => expect(screen.getByText("Bericht geschrieben.")).toBeInTheDocument());
     expect(screen.getByText("/tmp/report.pdf")).toBeInTheDocument();
     expect(screen.getByText("4096 Bytes")).toBeInTheDocument();
+  });
+
+  it("zeigt Explain-Fehler sichtbar und deaktiviert den Export", async () => {
+    apiMocks.explain.mockRejectedValueOnce(
+      new EngineError({ code: "engine.unreachable", message: "Engine down" }),
+    );
+    useProjectStore.getState().setProject(project, "/p.json");
+    useCalculationStore.getState().setResult(calcResponse);
+
+    renderPanel();
+
+    fireEvent.change(screen.getByLabelText("Zielpfad"), { target: { value: "/tmp/report.pdf" } });
+
+    expect(await screen.findByText("Engine getrennt")).toBeInTheDocument();
+    expect(screen.getByText("Engine nicht erreichbar.")).toBeInTheDocument();
+    expect(screen.getByText(/Rechenweg konnte nicht geladen werden/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Bericht exportieren/ })).toBeDisabled();
+    expect(apiMocks.exportReport).not.toHaveBeenCalled();
+  });
+
+  it("zeigt Explain-Timeout als Timeout und bietet Retry an", async () => {
+    apiMocks.explain.mockRejectedValueOnce(
+      new EngineError({ code: "engine.timeout", message: "Zeitueberschreitung" }),
+    );
+    useProjectStore.getState().setProject(project, "/p.json");
+    useCalculationStore.getState().setResult(calcResponse);
+
+    renderPanel();
+
+    expect(await screen.findByText("Timeout")).toBeInTheDocument();
+    expect(screen.getByText("Zeitueberschreitung bei der Engine.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Rechenweg erneut laden" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Bericht exportieren/ })).toBeDisabled();
+  });
+
+  it("laedt Explain per Retry erneut und aktiviert danach den Export", async () => {
+    apiMocks.explain
+      .mockRejectedValueOnce(new EngineError({ code: "engine.timeout", message: "Timeout" }))
+      .mockResolvedValueOnce(explainResponse);
+    useProjectStore.getState().setProject(project, "/p.json");
+    useCalculationStore.getState().setResult(calcResponse);
+
+    renderPanel();
+    fireEvent.change(screen.getByLabelText("Zielpfad"), { target: { value: "/tmp/report.pdf" } });
+
+    const retry = await screen.findByRole("button", { name: "Rechenweg erneut laden" });
+    fireEvent.click(retry);
+
+    await waitFor(() => expect(screen.getByText("Rechenweg verfuegbar")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: /Bericht exportieren/ })).toBeEnabled();
   });
 });

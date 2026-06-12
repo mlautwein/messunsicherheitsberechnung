@@ -2,6 +2,7 @@ import { PlusCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectMetadataForm } from "@/components/ProjectMetadataForm";
+import { RecentProjectsList } from "@/components/RecentProjectsList";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/app/routes";
 import { ProjectIoPanel } from "@/features/project";
@@ -28,6 +29,11 @@ export function ProjektPage() {
         }
       />
       <ProjectIoPanel />
+      <RecentProjectsList
+        title="Zuletzt geoeffnet"
+        description="Kuerzlich verwendete Projektdateien direkt laden oder aus der Liste entfernen."
+        showRemoveActions
+      />
       {project ? (
         <ProjectMetadataForm
           project={project}

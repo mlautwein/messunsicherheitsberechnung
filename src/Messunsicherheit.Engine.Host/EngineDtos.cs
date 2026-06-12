@@ -41,6 +41,12 @@ public sealed record EngineErrorEnvelope(string Code, string Message, IReadOnlyD
 
 // --- Engine-versionierte Requests ---
 
+/// <summary>
+/// Rein beschreibende UI-Stammdaten (additiv, optional). Beeinflusst die
+/// Berechnung nicht; wird beim Speichern/Laden mitgefuehrt.
+/// </summary>
+public sealed record UiMetadata(string? Description = null, string? Remarks = null);
+
 public sealed record CalculateRequest(UncertaintyProject Project);
 
 public sealed record CalculateResponse(UncertaintyResult Result, ProfileHeader Profile, IReadOnlyList<DomainWarning> Warnings);
@@ -102,6 +108,8 @@ internal static class EngineServiceResponse
     {
         var code = ex switch
         {
+            ProjectNotFoundException => EngineErrorCodes.ProjectNotFound,
+            ExportDirectoryNotFoundException => EngineErrorCodes.ExportDirInvalid,
             ArgumentException => EngineErrorCodes.RequestInvalidJson,
             InvalidOperationException => EngineErrorCodes.CalculationFailed,
             FileNotFoundException => EngineErrorCodes.IoError,

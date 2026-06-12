@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/PageHeader";
 import { MetricCard, type MetricTone } from "@/components/MetricCard";
+import { RecentProjectsList } from "@/components/RecentProjectsList";
 import { useEngineConnection, type ConnectionState } from "@/shared/hooks/use-engine-connection";
 import { useProjectStore } from "@/stores/project-store";
 import { useCalculationStore } from "@/stores/calculation-store";
@@ -38,6 +39,7 @@ export function DashboardPage() {
           tone={result && result.warnings.length > 0 ? "warning" : "default"}
         />
       </div>
+      <RecentProjectsList className="mt-4" />
     </div>
   );
 }

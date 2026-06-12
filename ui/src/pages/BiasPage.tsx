@@ -1,6 +1,7 @@
 import { FolderOpen } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/PageHeader";
+import { AdditionalComponentsEditor } from "@/components/AdditionalComponentsEditor";
 import { BiasDataEditor } from "@/components/BiasDataEditor";
 import { CalculationUpdateNotice } from "@/components/CalculationUpdateNotice";
 import { EmptyState } from "@/components/EmptyState";
@@ -35,6 +36,11 @@ export function BiasPage() {
       <PageHeader title="Bias / Referenz" subtitle="Referenzen/CRM, Korrekturmodus, Zusatzkomponenten." />
       <CalculationUpdateNotice />
       <BiasDataEditor value={project.biasData} onChange={(biasData) => patchProject({ biasData })} />
+      <AdditionalComponentsEditor
+        value={project.additionalComponents ?? []}
+        defaultUnit={project.resultContext.unit ?? project.method.unit ?? ""}
+        onChange={(additionalComponents) => patchProject({ additionalComponents })}
+      />
     </div>
   );
 }

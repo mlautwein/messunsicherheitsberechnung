@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { AdditionalComponentsEditor } from "@/components/AdditionalComponentsEditor";
 import { PrecisionDataEditor } from "@/components/PrecisionDataEditor";
 import { BiasDataEditor } from "@/components/BiasDataEditor";
-import type { BiasDataSet, PrecisionDataSet } from "@/schemas";
+import type { AdditionalComponent, BiasDataSet, PrecisionDataSet } from "@/schemas";
 
 function PrecisionHarness({ initial }: { initial: PrecisionDataSet }) {
   const [value, setValue] = useState(initial);
@@ -13,6 +14,16 @@ function PrecisionHarness({ initial }: { initial: PrecisionDataSet }) {
 function BiasHarness({ initial }: { initial: BiasDataSet }) {
   const [value, setValue] = useState(initial);
   return <BiasDataEditor value={value} onChange={setValue} />;
+}
+
+function AdditionalComponentsHarness({ initial }: { initial: AdditionalComponent[] }) {
+  const [value, setValue] = useState(initial);
+  return (
+    <>
+      <AdditionalComponentsEditor value={value} defaultUnit="mg/L" onChange={setValue} />
+      <output aria-label="Zusatzkomponenten JSON">{JSON.stringify(value)}</output>
+    </>
+  );
 }
 
 describe("PrecisionDataEditor", () => {
@@ -100,5 +111,70 @@ describe("BiasDataEditor", () => {
       "true",
     );
     expect(screen.queryByText(/Bias =/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("AdditionalComponentsEditor", () => {
+  it("unterstuetzt eine leere Komponentenliste", () => {
+    render(<AdditionalComponentsHarness initial={[]} />);
+
+    expect(screen.getByText("0 Komponenten")).toBeInTheDocument();
+    expect(screen.getByText("Noch keine Zusatzkomponenten.")).toBeInTheDocument();
+  });
+
+  it("legt Komponenten mit allen Vertragsfeldern an und bearbeitet sie", () => {
+    render(<AdditionalComponentsHarness initial={[]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Komponente hinzufuegen/ }));
+    fireEvent.change(screen.getByLabelText("Zusatzkomponente 1 Name"), {
+      target: { value: "Probenvorbereitung" },
+    });
+    fireEvent.blur(screen.getByLabelText("Zusatzkomponente 1 Name"));
+    fireEvent.change(screen.getByLabelText("Zusatzkomponente 1 Standardunsicherheit"), {
+      target: { value: "0,03" },
+    });
+    fireEvent.blur(screen.getByLabelText("Zusatzkomponente 1 Standardunsicherheit"));
+    fireEvent.change(screen.getByLabelText("Zusatzkomponente 1 Einheit"), {
+      target: { value: "mg/L" },
+    });
+    fireEvent.blur(screen.getByLabelText("Zusatzkomponente 1 Einheit"));
+    fireEvent.change(screen.getByLabelText("Zusatzkomponente 1 Verteilung"), {
+      target: { value: "normal" },
+    });
+    fireEvent.blur(screen.getByLabelText("Zusatzkomponente 1 Verteilung"));
+    fireEvent.change(screen.getByLabelText("Zusatzkomponente 1 Quelle"), {
+      target: { value: "SOP-42" },
+    });
+    fireEvent.blur(screen.getByLabelText("Zusatzkomponente 1 Quelle"));
+
+    const state = JSON.parse(screen.getByLabelText("Zusatzkomponenten JSON").textContent ?? "[]");
+    expect(state).toEqual([
+      {
+        name: "Probenvorbereitung",
+        standardUncertainty: 0.03,
+        unit: "mg/L",
+        distribution: "normal",
+        source: "SOP-42",
+      },
+    ]);
+    expect(screen.queryByText(/kombinierte/i)).not.toBeInTheDocument();
+  });
+
+  it("loescht Komponenten und behaelt die Reihenfolge der restlichen Eintraege", () => {
+    render(
+      <AdditionalComponentsHarness
+        initial={[
+          { name: "A", standardUncertainty: 0.01, unit: "mg/L", distribution: "", source: "" },
+          { name: "B", standardUncertainty: 0.02, unit: "mg/L", distribution: "", source: "" },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByLabelText("Zeile 1 loeschen"));
+
+    const state = JSON.parse(screen.getByLabelText("Zusatzkomponenten JSON").textContent ?? "[]");
+    expect(state).toEqual([
+      { name: "B", standardUncertainty: 0.02, unit: "mg/L", distribution: "", source: "" },
+    ]);
   });
 });

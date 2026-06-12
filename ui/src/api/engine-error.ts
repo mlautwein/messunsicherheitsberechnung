@@ -43,6 +43,14 @@ export class EngineError extends Error {
  */
 export function describeEngineError(error: EngineError): string {
   const { code, endpoint } = error;
+  // Eindeutige, kontextfreie Codes seit P1-Vertragsbereinigung.
+  if (code === "project.not_found") {
+    return "Projektdatei wurde nicht gefunden.";
+  }
+  if (code === "export_dir.invalid") {
+    return "Zielverzeichnis fuer den Export ist ungueltig.";
+  }
+  // Abwaertskompatibel: aeltere Engines ueberladen Codes kontextabhaengig.
   if (code === "profile.unknown" && endpoint === "load") {
     return "Projektdatei wurde nicht gefunden.";
   }

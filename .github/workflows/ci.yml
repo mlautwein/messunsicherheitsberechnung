@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dotnet:
+    name: .NET
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET (global.json)
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore solution
+        run: dotnet restore Messunsicherheit.sln
+
+      - name: Build solution
+        run: dotnet build Messunsicherheit.sln -c Release --no-restore
+
+      - name: Test solution
+        run: dotnet test Messunsicherheit.sln -c Release --no-build
+
+  ui:
+    name: UI
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ui
+        run: npm ci
+
+      - name: Generate engine types
+        working-directory: ui
+        run: npm run codegen
+
+      - name: Build UI
+        working-directory: ui
+        run: npm run build
+
+      - name: Test UI
+        working-directory: ui
+        env:
+          CI: "1"
+        run: npm test
+
+  e2e:
+    name: E2E
+    runs-on: ubuntu-latest
+    env:
+      ENGINE_CMD: dotnet ../src/Messunsicherheit.Engine.Host/bin/Release/net8.0/engine.dll --formula-dir ../data/formulas --http-port 5217
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET (global.json)
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ui
+        run: npm ci
+
+      - name: Build solution
+        run: dotnet build Messunsicherheit.sln -c Release
+
+      - name: Install Playwright Chromium
+        working-directory: ui
+        run: npx playwright install chromium
+
+      - name: Run Playwright tests
+        working-directory: ui
+        run: npm run e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            ui/playwright-report/
+            ui/test-results/

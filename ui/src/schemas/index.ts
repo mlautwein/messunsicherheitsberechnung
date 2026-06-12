@@ -31,6 +31,7 @@ export type {
   ExportReportResponse,
   LoadResponse,
   SaveResponse,
+  UiMetadata,
   CalculationExplanationDocument,
   CalculationExplanationItem,
   ValidationReport,

@@ -72,12 +72,19 @@ describe("ReferenceReportSummary", () => {
         (node?.textContent ?? "").replace(/\s+/g, " ").trim() === "10 Suiten · 11 Faelle",
       ),
     ).toBeInTheDocument();
+    expect(screen.getByText("Suites gesamt")).toBeInTheDocument();
+    expect(screen.getByText("Cases gesamt")).toBeInTheDocument();
     expect(screen.getByText("Nordtest TR 537 Edition 4 - BOD CRM")).toBeInTheDocument();
     expect(screen.getByText("hc-bias-correction-residual")).toBeInTheDocument();
   });
 
-  it("zeigt Hinweis, wenn keine Referenzvalidierung lief", () => {
+  it("zeigt Hinweis, wenn kein Referenzordner gewaehlt ist", () => {
     render(<ReferenceReportSummary report={null} />);
-    expect(screen.getByText(/Keine Referenzvalidierung/)).toBeInTheDocument();
+    expect(screen.getByText("Kein Referenzordner gewaehlt")).toBeInTheDocument();
+  });
+
+  it("zeigt Hinweis, wenn Referenzvalidierung noch nicht lief", () => {
+    render(<ReferenceReportSummary report={null} referenceDir="/x/ref" />);
+    expect(screen.getByText("Referenzvalidierung nicht ausgefuehrt")).toBeInTheDocument();
   });
 });

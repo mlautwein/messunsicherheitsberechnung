@@ -80,9 +80,21 @@ export interface EngineError {
     | "io.error"
     | "engine.internal"
     | "method.unknown"
-    | "reference_dir.invalid";
+    | "reference_dir.invalid"
+    | "project.not_found"
+    | "export_dir.invalid";
   message: string;
   details?: unknown;
+}
+/**
+ * Rein beschreibende UI-Stammdaten (Beschreibung/Bemerkungen). Additiv, optional, ohne Einfluss auf die Berechnung. Wird beim Speichern/Laden mitgefuehrt.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "uiMetadata".
+ */
+export interface UiMetadata {
+  description?: string;
+  remarks?: string;
 }
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
@@ -465,6 +477,7 @@ export interface ExportReportResponse {
 export interface LoadResponse {
   project: UncertaintyProject;
   path: string;
+  uiMetadata?: UiMetadata;
 }
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema

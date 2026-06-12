@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Messunsicherheit.Application.Explanation;
 using Messunsicherheit.Application.Ports;
 using Messunsicherheit.Application.Reports;
@@ -131,6 +133,14 @@ public sealed class EngineService
         {
             throw new ArgumentException("Pfad ist erforderlich.", nameof(path));
         }
+        // Export-Zielverzeichnis explizit pruefen, damit ein ungueltiger Pfad als
+        // export_dir.invalid gemeldet wird (und nicht ueber einen generischen
+        // IO-/DirectoryNotFound-Fehler als reference_dir.invalid).
+        var exportDir = Path.GetDirectoryName(Path.GetFullPath(path));
+        if (!string.IsNullOrEmpty(exportDir) && !Directory.Exists(exportDir))
+        {
+            throw new ExportDirectoryNotFoundException($"Export directory '{exportDir}' does not exist.");
+        }
         var exporter = ResolveExporter(format);
         var (result, profile) = await CalculateAsync(project, cancellationToken);
         var report = _reportBuilder.Value.Build(project, profile, result);
@@ -141,20 +151,151 @@ public sealed class EngineService
 
     public async Task<UncertaintyProject> LoadProjectAsync(string path, CancellationToken cancellationToken)
     {
-        if (!File.Exists(path))
-        {
-            throw new FileNotFoundException($"Project file '{path}' was not found.");
-        }
-        var json = await File.ReadAllTextAsync(path, cancellationToken);
-        var project = System.Text.Json.JsonSerializer.Deserialize<UncertaintyProject>(json, JsonSerialization.Options);
-        return project ?? throw new InvalidOperationException("Project file is empty or invalid.");
+        var (project, _) = await LoadProjectWithMetadataAsync(path, cancellationToken);
+        return project;
     }
 
-    public async Task SaveProjectAsync(UncertaintyProject project, string path, CancellationToken cancellationToken)
+    /// <summary>
+    /// Laedt ein Projekt und die optional mitgespeicherten UI-Stammdaten
+    /// (<c>uiMetadata</c>). Aeltere Projektdateien ohne dieses Feld liefern
+    /// <c>null</c> zurueck (additiv, abwaertskompatibel). Eine fehlende Datei wirft
+    /// <see cref="ProjectNotFoundException"/> (=> <c>project.not_found</c>).
+    /// </summary>
+    public async Task<(UncertaintyProject Project, UiMetadata? UiMetadata)> LoadProjectWithMetadataAsync(
+        string path,
+        CancellationToken cancellationToken)
+    {
+        if (!File.Exists(path))
+        {
+            throw new ProjectNotFoundException($"Project file '{path}' was not found.");
+        }
+        var json = await File.ReadAllTextAsync(path, cancellationToken);
+        if (JsonNode.Parse(json) is not JsonObject root)
+        {
+            throw new InvalidOperationException("Project file is empty or invalid.");
+        }
+
+        // uiMetadata ist additiv und liegt als Geschwister-Feld neben den
+        // Projektfeldern. Beim Deserialisieren des Projekts wird es ignoriert
+        // (unbekannte Member werden uebersprungen).
+        UiMetadata? uiMetadata = null;
+        if (root.TryGetPropertyValue("uiMetadata", out var metaNode) && metaNode is not null)
+        {
+            uiMetadata = metaNode.Deserialize<UiMetadata>(JsonSerialization.Options);
+        }
+
+        var project = root.Deserialize<UncertaintyProject>(JsonSerialization.Options)
+            ?? throw new InvalidOperationException("Project file is empty or invalid.");
+        return (project, uiMetadata);
+    }
+
+    /// <summary>
+    /// Speichert das Projekt <b>atomar</b>: zuerst in eine temporaere Datei im
+    /// Zielverzeichnis (gleiches Dateisystem), auf Platte gezwungen, dann per
+    /// atomarem Replace/Move auf den Zielpfad. Eine vorhandene Originaldatei wird
+    /// dabei nach <c>&lt;pfad&gt;.bak</c> gesichert. Schlaegt irgendein Schritt fehl,
+    /// bleibt die Originaldatei unveraendert und es bleiben keine Temp-Reste
+    /// zurueck. Reine IO-Haerteung — keine Fachlogik.
+    /// </summary>
+    public async Task SaveProjectAsync(
+        UncertaintyProject project,
+        string path,
+        CancellationToken cancellationToken,
+        UiMetadata? uiMetadata = null)
     {
         ArgumentNullException.ThrowIfNull(project);
-        var json = System.Text.Json.JsonSerializer.Serialize(project, JsonSerialization.Options);
-        await File.WriteAllTextAsync(path, json, cancellationToken);
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            throw new ArgumentException("Pfad ist erforderlich.", nameof(path));
+        }
+
+        var json = SerializeProjectFile(project, uiMetadata);
+
+        var fullPath = Path.GetFullPath(path);
+        var directory = Path.GetDirectoryName(fullPath);
+        if (string.IsNullOrEmpty(directory))
+        {
+            throw new ArgumentException($"Pfad hat kein Verzeichnis: {path}", nameof(path));
+        }
+        Directory.CreateDirectory(directory);
+
+        // Temp-Datei im selben Verzeichnis -> gleiches Volume -> atomarer Rename moeglich.
+        var tempPath = Path.Combine(directory, $".{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp");
+
+        try
+        {
+            // Ohne BOM serialisieren und vor dem Umbenennen auf die Platte zwingen.
+            var bytes = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(json);
+            await using (var stream = new FileStream(
+                tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                await stream.WriteAsync(bytes, cancellationToken);
+                await stream.FlushAsync(cancellationToken);
+                stream.Flush(flushToDisk: true);
+            }
+
+            if (File.Exists(fullPath))
+            {
+                // Atomar ersetzen und die alte Datei nach .bak sichern.
+                var backupPath = fullPath + ".bak";
+                try
+                {
+                    File.Replace(tempPath, fullPath, backupPath, ignoreMetadataErrors: true);
+                }
+                catch (Exception ex) when (ex is PlatformNotSupportedException or IOException)
+                {
+                    // Fallback fuer Dateisysteme ohne Replace-Unterstuetzung:
+                    // erst die Sicherung erstellen, dann atomar ueberschreiben.
+                    File.Copy(fullPath, backupPath, overwrite: true);
+                    File.Move(tempPath, fullPath, overwrite: true);
+                }
+            }
+            else
+            {
+                // Neue Datei: einfacher atomarer Rename, keine Sicherung noetig.
+                File.Move(tempPath, fullPath);
+            }
+        }
+        catch
+        {
+            TryDeleteFile(tempPath);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Serialisiert das Projekt fuer die Datei und mischt — falls vorhanden — die
+    /// additiven UI-Stammdaten als Geschwister-Feld <c>uiMetadata</c> dazu. Ohne
+    /// uiMetadata bleibt das Dateiformat byte-identisch zur bisherigen Ausgabe
+    /// (Abwaertskompatibilitaet). Keine Fachlogik.
+    /// </summary>
+    private static string SerializeProjectFile(UncertaintyProject project, UiMetadata? uiMetadata)
+    {
+        if (uiMetadata is null)
+        {
+            return JsonSerializer.Serialize(project, JsonSerialization.Options);
+        }
+        if (JsonSerializer.SerializeToNode(project, JsonSerialization.Options) is not JsonObject node)
+        {
+            throw new InvalidOperationException("Projekt konnte nicht serialisiert werden.");
+        }
+        node["uiMetadata"] = JsonSerializer.SerializeToNode(uiMetadata, JsonSerialization.Options);
+        return node.ToJsonString(JsonSerialization.Options);
+    }
+
+    private static void TryDeleteFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch
+        {
+            // Best effort: ein zurueckgebliebener Temp-Rest darf das Speichern nicht maskieren.
+        }
     }
 
     private IReportExporter ResolveExporter(string format)

@@ -197,6 +197,39 @@ public sealed class EngineApiHttpTests : IClassFixture<EngineHttpFixture>
         finally { TryDelete(path); }
     }
 
+    [Fact]
+    public async Task ProjectSaveLoad_UiMetadataRoundtrip()
+    {
+        var path = TempFile("ui-meta-project.json");
+        try
+        {
+            var (saveStatus, saveBody, _) = await PostAsync(
+                "/v1/projects:save",
+                BuildSaveRequestWithUiMetadata(path, "Eine Beschreibung", "Ein paar Bemerkungen"));
+            AssertOk(saveStatus, saveBody);
+
+            var (loadStatus, loadBody, raw) = await PostAsync("/v1/projects:load", BuildJson(("path", path)));
+            AssertOk(loadStatus, loadBody);
+            AssertSchema(raw, "project-load.response.schema.json");
+
+            var meta = loadBody!["result"]!["uiMetadata"];
+            Assert.NotNull(meta);
+            Assert.Equal("Eine Beschreibung", meta!["description"]!.GetValue<string>());
+            Assert.Equal("Ein paar Bemerkungen", meta["remarks"]!.GetValue<string>());
+        }
+        finally { TryDelete(path); }
+    }
+
+    [Fact]
+    public async Task ProjectLoad_WithoutUiMetadata_OmitsField()
+    {
+        // Abwaertskompatibilitaet: das committete Beispielprojekt hat kein
+        // uiMetadata -> die Antwort darf das Feld nicht enthalten.
+        var (status, body, _) = await PostAsync("/v1/projects:load", BuildJson(("path", EngineApiPaths.ExampleProjectPath)));
+        AssertOk(status, body);
+        Assert.False(body!["result"]!.AsObject().ContainsKey("uiMetadata"));
+    }
+
     // ---------- Snapshot: wertstabile Antwort gegen committete Beispiele ----------
 
     [Fact]
@@ -276,11 +309,22 @@ public sealed class EngineApiHttpTests : IClassFixture<EngineHttpFixture>
     }
 
     [Fact]
-    public async Task Error_InvalidPath()
+    public async Task Error_ProjectNotFound()
     {
-        var (status, body, _) = await PostAsync("/v1/projects:load", BuildJson(("path", "/no/such/dir/missing-project.json")));
-        // Bekannte Limitierung: fehlende Projektdatei meldet profile.unknown.
-        AssertError(status, body, HttpStatusCode.NotFound, EngineErrorCodes.ProfileUnknown);
+        var (status, body, raw) = await PostAsync("/v1/projects:load", BuildJson(("path", "/no/such/dir/missing-project.json")));
+        // Fehlende Projektdatei hat einen eigenen Code (nicht mehr profile.unknown).
+        AssertError(status, body, HttpStatusCode.NotFound, EngineErrorCodes.ProjectNotFound);
+        AssertSchema(raw, "error.response.schema.json");
+    }
+
+    [Fact]
+    public async Task Error_ExportDirInvalid()
+    {
+        var badPath = Path.Combine("/no/such/dir", $"report-{Guid.NewGuid():N}.json");
+        var (status, body, raw) = await PostAsync("/v1/reports:export", BuildExportRequest("json", badPath));
+        // Ungueltiges Export-Zielverzeichnis hat einen eigenen Code (nicht reference_dir.invalid).
+        AssertError(status, body, HttpStatusCode.BadRequest, EngineErrorCodes.ExportDirInvalid);
+        AssertSchema(raw, "error.response.schema.json");
     }
 
     [Fact]
@@ -360,6 +404,17 @@ public sealed class EngineApiHttpTests : IClassFixture<EngineHttpFixture>
         {
             ["project"] = JsonNode.Parse(File.ReadAllText(EngineApiPaths.ExampleProjectPath)),
             ["path"] = path
+        };
+        return obj.ToJsonString();
+    }
+
+    private static string BuildSaveRequestWithUiMetadata(string path, string description, string remarks)
+    {
+        var obj = new JsonObject
+        {
+            ["project"] = JsonNode.Parse(File.ReadAllText(EngineApiPaths.ExampleProjectPath)),
+            ["path"] = path,
+            ["uiMetadata"] = new JsonObject { ["description"] = description, ["remarks"] = remarks }
         };
         return obj.ToJsonString();
     }
