@@ -1,0 +1,11 @@
+# Code Owners
+
+# Alle Dateien müssen von mlautwein reviewed werden
+* @mlautwein
+
+# Kritische Bereiche extra geschützt
+.github/ @mlautwein
+src/ @mlautwein
+docs/ @mlautwein
+SECURITY.md @mlautwein
+CHANGELOG.md @mlautwein
