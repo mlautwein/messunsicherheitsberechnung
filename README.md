@@ -1,7 +1,7 @@
 # Messunsicherheit
 
 Portable Windows-Desktop-App zur Berechnung und Dokumentation von
-Messunsicherheit und Restunsicherheit auf Basis eines versionierten
+Messunsicherheit auf Basis eines versionierten
 `iso-11352-2025`-Regelprofils.
 
 ## MVP-Status
