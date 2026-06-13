@@ -10,9 +10,14 @@ import { create } from "zustand";
 import type { UncertaintyProject } from "@/schemas";
 import { useCalculationStore } from "@/stores/calculation-store";
 
+/** Datenherkunft (docs/17 §4.5): synthetisch = Demo-/Beispielwerte. */
+export type DataProvenance = "synthetic" | "real";
+
 export interface ProjectUiMetadata {
   description: string;
   remarks: string;
+  /** Optional; fehlt bei realen Projekten (Default „real"). */
+  dataProvenance?: DataProvenance;
 }
 
 const emptyUiMetadata: ProjectUiMetadata = {

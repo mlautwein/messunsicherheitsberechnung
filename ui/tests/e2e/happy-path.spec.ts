@@ -28,8 +28,11 @@ test("Laden -> Berechnen -> Rechenweg -> Export (echte Engine)", async ({ page }
   await page.getByRole("button", { name: /^Berechnen$/ }).click();
 
   // 4. Ergebnis (de-DE Dezimalkomma) in der Result-Rail.
-  const rail = page.getByRole("complementary", { name: "Ergebnisuebersicht" });
-  await expect(rail.getByText("0,2693")).toBeVisible({ timeout: 15_000 });
+  const rail = page.getByRole("complementary", { name: "Ergebnisübersicht" });
+  await expect(rail.getByText("0,2693", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(rail.getByText("Top-Komponente")).toBeVisible();
+  await expect(rail.getByText("Bias").first()).toBeVisible();
+  await expect(rail.getByText(/63,22/).first()).toBeVisible();
 
   // 5. Rechenweg: verbatim Engine-Strings (Dezimalpunkt).
   await page.getByRole("link", { name: /Rechenweg anzeigen/ }).click();
@@ -37,7 +40,7 @@ test("Laden -> Berechnen -> Rechenweg -> Export (echte Engine)", async ({ page }
 
   // 6. Export ueber die echte Engine — Datei wird von der Engine geschrieben.
   const exportPath = path.join(os.tmpdir(), `messunsicherheit-e2e-${Date.now()}.pdf`);
-  await page.getByRole("link", { name: /^Export$/ }).click();
+  await page.getByRole("link", { name: /^Export/ }).click();
   await page.getByLabel("Zielpfad").fill(exportPath);
   await page.getByRole("button", { name: /Bericht exportieren/ }).click();
 

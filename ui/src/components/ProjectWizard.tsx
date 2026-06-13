@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type {
@@ -20,16 +20,11 @@ import {
   type ProjectTemplateId,
 } from "@/features/project/project-templates";
 import { useProjectStore } from "@/stores/project-store";
+import { getMissingMasterDataFields } from "@/features/project/project-status";
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 
-const steps = [
-  "Projektinformationen",
-  "Praezisionsmodus",
-  "Biasmodus",
-  "Daten eingeben",
-  "Zusammenfassung",
-  "Berechnung",
-] as const;
+const STEP_KEYS = ["info", "precisionMode", "biasMode", "data", "summary", "calculation"] as const;
 
 const precisionModes: PrecisionDataMode[] = ["Replicates", "PooledGroups", "Ranges"];
 const biasModes: BiasDataMode[] = [
@@ -41,6 +36,7 @@ const biasModes: BiasDataMode[] = [
 ];
 
 export function ProjectWizard() {
+  const t = useT();
   const navigate = useNavigate();
   const project = useProjectStore((s) => s.project);
   const uiMetadata = useProjectStore((s) => s.uiMetadata);
@@ -50,6 +46,8 @@ export function ProjectWizard() {
 
   const [stepIndex, setStepIndex] = useState(0);
   const [selectedTemplateId, setSelectedTemplateId] = useState<ProjectTemplateId>("empty");
+  const stepContentRef = useRef<HTMLDivElement>(null);
+  const previousStepIndex = useRef(stepIndex);
 
   useEffect(() => {
     if (!project) {
@@ -58,7 +56,16 @@ export function ProjectWizard() {
     }
   }, [createProject, project]);
 
-  const missingFields = useMemo(() => (project ? getMissingProjectFields(project) : []), [project]);
+  useEffect(() => {
+    if (previousStepIndex.current === stepIndex) return;
+    previousStepIndex.current = stepIndex;
+    stepContentRef.current?.focus();
+  }, [stepIndex]);
+
+  const missingFields = useMemo(
+    () => (project ? getMissingMasterDataFields(project) : []),
+    [project],
+  );
   const canGoNext = stepIndex !== 0 || missingFields.length === 0;
 
   if (!project) return null;
@@ -78,21 +85,26 @@ export function ProjectWizard() {
   const goBack = () => setStepIndex((current) => Math.max(0, current - 1));
   const goNext = () => {
     if (!canGoNext) return;
-    setStepIndex((current) => Math.min(steps.length - 1, current + 1));
+    setStepIndex((current) => Math.min(STEP_KEYS.length - 1, current + 1));
   };
 
   return (
     <div className="space-y-5">
       <StepProgress current={stepIndex} />
 
-      {stepIndex === 0 ? (
-        <div className="space-y-4">
+      <div
+        ref={stepContentRef}
+        tabIndex={-1}
+        aria-live="polite"
+        aria-label={`${t.wizard.step(stepIndex + 1)}: ${t.wizard.stepNames[STEP_KEYS[stepIndex]]}`}
+        className="space-y-5 outline-none"
+      >
+        {stepIndex === 0 ? (
+          <div className="space-y-4">
           <section className="space-y-3 rounded-md border border-border bg-card p-4">
             <div>
-              <h2 className="text-sm font-semibold">Projektvorlage</h2>
-              <p className="text-xs text-muted-foreground">
-                Die Vorlage legt nur Struktur und Modi fest; Ergebnisse kommen von der Engine.
-              </p>
+              <h2 className="text-sm font-semibold">{t.wizard.templateTitle}</h2>
+              <p className="text-xs text-muted-foreground">{t.wizard.templateHint}</p>
             </div>
             <div className="grid gap-2 md:grid-cols-2">
               {PROJECT_TEMPLATES.map((template) => (
@@ -129,73 +141,74 @@ export function ProjectWizard() {
 
           {missingFields.length > 0 ? (
             <div className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
-              <p className="font-medium">Strukturelle Pflichtfelder fehlen</p>
-              <p className="text-xs text-muted-foreground">{missingFields.join(", ")}</p>
+              <p className="font-medium">{t.wizard.missingFieldsTitle}</p>
+              <p className="text-xs text-muted-foreground">
+                {missingFields.map((field) => t.fields[field] ?? field).join(", ")}
+              </p>
             </div>
           ) : null}
-        </div>
-      ) : null}
+          </div>
+        ) : null}
 
-      {stepIndex === 1 ? (
-        <ModeStep
-          title="Praezisionsmodus waehlen"
-          label="Praezisionsmodus im Wizard"
-          modes={precisionModes}
-          value={project.precisionData.mode}
-          onChange={setPrecisionMode}
-        />
-      ) : null}
-
-      {stepIndex === 2 ? (
-        <ModeStep
-          title="Biasmodus waehlen"
-          label="Biasmodus im Wizard"
-          modes={biasModes}
-          value={project.biasData.mode}
-          onChange={setBiasMode}
-        />
-      ) : null}
-
-      {stepIndex === 3 ? (
-        <div className="space-y-5">
-          <PrecisionDataEditor
-            value={project.precisionData}
-            onChange={(precisionData) => patchProject({ precisionData })}
+        {stepIndex === 1 ? (
+          <ModeStep
+            title={t.wizard.precisionModeTitle}
+            label={t.wizard.precisionModeLabel}
+            modes={precisionModes}
+            value={project.precisionData.mode}
+            onChange={setPrecisionMode}
           />
-          <BiasDataEditor value={project.biasData} onChange={(biasData) => patchProject({ biasData })} />
-        </div>
-      ) : null}
+        ) : null}
 
-      {stepIndex === 4 ? <ProjectSummary project={project} description={uiMetadata.description} /> : null}
+        {stepIndex === 2 ? (
+          <ModeStep
+            title={t.wizard.biasModeTitle}
+            label={t.wizard.biasModeLabel}
+            modes={biasModes}
+            value={project.biasData.mode}
+            onChange={setBiasMode}
+          />
+        ) : null}
 
-      {stepIndex === 5 ? (
-        <section className="space-y-3 rounded-md border border-border bg-card p-4">
-          <Badge variant="info">Schritt 6</Badge>
-          <h2 className="text-sm font-semibold">Zur Berechnungsseite wechseln</h2>
-          <p className="text-sm text-muted-foreground">
-            Das Projekt liegt im lokalen Entwurf. Die naechste Aktion startet noch keine Berechnung.
-          </p>
-          <Button onClick={() => navigate(routes.berechnung)}>
-            Zur Berechnungsseite wechseln
-            <ChevronRight className="size-4" />
-          </Button>
-        </section>
-      ) : null}
+        {stepIndex === 3 ? (
+          <div className="space-y-5">
+            <PrecisionDataEditor
+              value={project.precisionData}
+              onChange={(precisionData) => patchProject({ precisionData })}
+            />
+            <BiasDataEditor value={project.biasData} onChange={(biasData) => patchProject({ biasData })} />
+          </div>
+        ) : null}
+
+        {stepIndex === 4 ? <ProjectSummary project={project} description={uiMetadata.description} /> : null}
+
+        {stepIndex === 5 ? (
+          <section className="space-y-3 rounded-md border border-border bg-card p-4">
+            <Badge variant="info">{t.wizard.step(6)}</Badge>
+            <h2 className="text-sm font-semibold">{t.wizard.finishTitle}</h2>
+            <p className="text-sm text-muted-foreground">{t.wizard.finishHint}</p>
+            <Button type="button" onClick={() => navigate(routes.berechnung)}>
+              {t.wizard.finishAction}
+              <ChevronRight className="size-4" />
+            </Button>
+          </section>
+        ) : null}
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
         <Button type="button" variant="ghost" onClick={() => navigate(routes.projekt)}>
           <X className="size-4" />
-          Abbrechen
+          {t.common.cancel}
         </Button>
 
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={goBack} disabled={stepIndex === 0}>
             <ChevronLeft className="size-4" />
-            Zurueck
+            {t.common.back}
           </Button>
-          {stepIndex < steps.length - 1 ? (
+          {stepIndex < STEP_KEYS.length - 1 ? (
             <Button type="button" onClick={goNext} disabled={!canGoNext}>
-              Weiter
+              {t.common.next}
               <ChevronRight className="size-4" />
             </Button>
           ) : null}
@@ -206,11 +219,12 @@ export function ProjectWizard() {
 }
 
 function StepProgress({ current }: { current: number }) {
+  const t = useT();
   return (
-    <ol className="grid gap-2 md:grid-cols-3 xl:grid-cols-6" aria-label="Wizard-Fortschritt">
-      {steps.map((step, index) => (
+    <ol className="grid gap-2 md:grid-cols-3 xl:grid-cols-6" aria-label={t.wizard.progressLabel}>
+      {STEP_KEYS.map((stepKey, index) => (
         <li
-          key={step}
+          key={stepKey}
           className={cn(
             "rounded-md border px-3 py-2 text-xs",
             index === current
@@ -221,8 +235,8 @@ function StepProgress({ current }: { current: number }) {
           )}
           aria-current={index === current ? "step" : undefined}
         >
-          <span className="font-medium">Schritt {index + 1}</span>
-          <span className="mt-0.5 block">{step}</span>
+          <span className="font-medium">{t.wizard.step(index + 1)}</span>
+          <span className="mt-0.5 block">{t.wizard.stepNames[stepKey]}</span>
         </li>
       ))}
     </ol>
@@ -271,23 +285,31 @@ function ProjectSummary({
   project: UncertaintyProject;
   description: string;
 }) {
+  const t = useT();
   return (
     <section className="space-y-4 rounded-md border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold">Zusammenfassung</h2>
+        <h2 className="text-sm font-semibold">{t.wizard.summaryTitle}</h2>
         <Badge variant="secondary">{project.calculationProfileId}</Badge>
       </div>
       <dl className="grid gap-3 text-sm md:grid-cols-2">
-        <SummaryRow label="Projekt" value={project.name ?? "—"} />
-        <SummaryRow label="Beschreibung" value={description || "—"} />
-        <SummaryRow label="Verfahren" value={project.method.methodName || "—"} />
-        <SummaryRow label="Analyt" value={project.method.parameter || "—"} />
-        <SummaryRow label="Matrix" value={project.method.matrix || "—"} />
-        <SummaryRow label="Einheit" value={project.method.unit || "—"} />
-        <SummaryRow label="Praezisionsmodus" value={project.precisionData.mode} />
-        <SummaryRow label="Praezisionswerte n" value={String(countPrecisionValues(project.precisionData))} />
-        <SummaryRow label="Biasmodus" value={project.biasData.mode} />
-        <SummaryRow label="Referenzwerte n" value={String(countReferenceValues(project.biasData))} />
+        <SummaryRow label={t.project.name} value={project.name ?? "—"} />
+        <SummaryRow label={t.wizard.summaryDescription} value={description || "—"} />
+        <SummaryRow label={t.wizard.summaryMethod} value={project.method.methodName || "—"} />
+        <SummaryRow label={t.wizard.summaryAnalyte} value={project.method.parameter || "—"} />
+        <SummaryRow label={t.wizard.summaryMatrix} value={project.method.matrix || "—"} />
+        <SummaryRow label={t.project.unit} value={project.method.unit || "—"} />
+        {/* Modus-Werte sind Vertrags-Tokens und bleiben verbatim sichtbar. */}
+        <SummaryRow label={t.wizard.summaryPrecisionMode} value={project.precisionData.mode} />
+        <SummaryRow
+          label={t.wizard.summaryPrecisionCount}
+          value={String(countPrecisionValues(project.precisionData))}
+        />
+        <SummaryRow label={t.wizard.summaryBiasMode} value={project.biasData.mode} />
+        <SummaryRow
+          label={t.wizard.summaryReferenceCount}
+          value={String(countReferenceValues(project.biasData))}
+        />
       </dl>
     </section>
   );
@@ -300,19 +322,6 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
       <dd className="mt-1 break-words font-medium">{value}</dd>
     </div>
   );
-}
-
-function getMissingProjectFields(project: UncertaintyProject): string[] {
-  return [
-    [(project.name ?? "").trim(), "Projektname"],
-    [project.method.parameter.trim(), "Analyt"],
-    [project.method.matrix.trim(), "Matrix"],
-    [project.method.unit.trim(), "Einheit"],
-    [project.method.methodName.trim(), "Verfahren"],
-    [project.calculationProfileId.trim(), "Profil-ID"],
-  ]
-    .filter(([value]) => value === "")
-    .map(([, label]) => label);
 }
 
 function normalizePrecisionForMode(

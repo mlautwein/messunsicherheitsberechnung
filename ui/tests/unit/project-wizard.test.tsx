@@ -39,19 +39,19 @@ describe("ProjectWizard", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: /Nordtest Single Reference/ }));
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
-    expect(screen.getByText("Praezisionsmodus waehlen")).toBeInTheDocument();
+    expect(screen.getByText("Präzisionsmodus wählen")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("radio", { name: "Ranges" }));
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
-    expect(screen.getByText("Biasmodus waehlen")).toBeInTheDocument();
+    expect(screen.getByText("Biasmodus wählen")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("radio", { name: "Recovery" }));
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
-    expect(screen.getByText("Spannweiten")).toBeInTheDocument();
-    expect(screen.getByText("Referenzmessungen")).toBeInTheDocument();
+    expect(screen.getAllByText("Spannweiten").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Referenzmessungen").length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
-    expect(screen.getByText("Praezisionswerte n")).toBeInTheDocument();
+    expect(screen.getByText("Präzisionswerte n")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
     expect(screen.getByRole("button", { name: /Zur Berechnungsseite wechseln/ })).toBeInTheDocument();

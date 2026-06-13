@@ -7,10 +7,13 @@ import type {
 import type { ProjectUiMetadata } from "@/stores/project-store";
 
 export type ProjectTemplateId =
+  | "demo-synthetic"
   | "iso-11352-standard"
   | "nordtest-single-reference"
   | "multiple-reference"
   | "empty";
+
+export const DEMO_TEMPLATE_ID: ProjectTemplateId = "demo-synthetic";
 
 export interface ProjectTemplate {
   id: ProjectTemplateId;
@@ -46,6 +49,7 @@ function projectBase({
   return {
     name,
     calculationProfileId: profileId,
+    methodKind: "TopDown",
     analyst: "",
     method: {
       methodName,
@@ -74,7 +78,88 @@ function projectBase({
   };
 }
 
+/**
+ * Vollständiges synthetisches Demoprojekt (docs/17 §4.2, Teil C1).
+ *
+ * Alle Werte sind ERFUNDEN und dienen nur der Produktdemonstration; die
+ * Berechnung läuft trotzdem echt über die Engine (keine Fake-Ergebnisse).
+ * Bewusst 12 Replikate (unter der Profil-Mindestanzahl), damit die Engine
+ * die Warnung `precision.too-few-values` erzeugt — ein gewollter Lernmoment
+ * (docs/17 §4.3).
+ */
+function createDemoProject(): UncertaintyProject {
+  const unit = "mg/L";
+  return {
+    name: "Demoprojekt (synthetisch) — Nitrat in Trinkwasser",
+    calculationProfileId: profileId,
+    methodKind: "TopDown",
+    analyst: "Demo",
+    method: {
+      methodName: "Ionenchromatographie (Demo)",
+      parameter: "Nitrat (NO3-)",
+      matrix: "Trinkwasser",
+      unit,
+      uncertaintyMode: "Auto",
+      // Arbeitsbereich deckt den Messwert ab — sonst meldet die Engine
+      // zusätzlich range.no-concentration-range; die Demo soll genau EINE
+      // gewollte Warnung zeigen (docs/17 §4.3).
+      concentrationRanges: [
+        {
+          name: "Arbeitsbereich",
+          lower: 0.5,
+          upper: 50.0,
+          unit,
+          uncertaintyPresentation: "Relative",
+        },
+      ],
+    },
+    precisionData: {
+      mode: "Replicates",
+      replicates: [8.42, 8.39, 8.47, 8.35, 8.44, 8.31, 8.52, 8.4, 8.38, 8.46, 8.43, 8.36],
+      coversWholeAnalyticalProcess: true,
+      unit,
+    },
+    biasData: {
+      mode: "SingleReference",
+      correctionMode: "CorrectedResult",
+      references: [
+        {
+          name: "CRM Trinkwasser (synthetisch)",
+          observedValues: [8.21, 8.15, 8.19, 8.23, 8.12, 8.18],
+          referenceValue: 8.0,
+          referenceStandardUncertainty: 0.08,
+          unit,
+        },
+      ],
+      unit,
+    },
+    additionalComponents: [
+      { name: "Volumenmessung Probenahme", standardUncertainty: 0.04, unit },
+      { name: "Kalibrierstandard-Reinheit", standardUncertainty: 0.03, unit },
+    ],
+    resultContext: {
+      measuredValue: 8.4,
+      unit,
+      decimalPlaces: 4,
+    },
+  };
+}
+
 export const PROJECT_TEMPLATES: ProjectTemplate[] = [
+  {
+    id: "demo-synthetic",
+    name: "Demoprojekt (synthetisch)",
+    summary: "Vollständig befülltes Beispiel: Präzision, Bias mit Korrektur, Zusatzkomponenten.",
+    precisionMode: "Replicates",
+    biasMode: "SingleReference",
+    project: createDemoProject(),
+    uiMetadata: {
+      description:
+        "Synthetisches Demoprojekt. Alle Werte sind erfunden und dienen nur der Produktdemonstration.",
+      remarks: "",
+      dataProvenance: "synthetic",
+    },
+  },
   {
     id: "iso-11352-standard",
     name: "ISO 11352 Standard",
@@ -91,7 +176,7 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
       biasMode: "None",
     }),
     uiMetadata: {
-      description: "Standardentwurf fuer ISO 11352.",
+      description: "Standardentwurf für ISO 11352.",
       remarks: "",
     },
   },
@@ -111,7 +196,7 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
       biasMode: "SingleReference",
     }),
     uiMetadata: {
-      description: "Projektentwurf fuer eine einzelne Referenz.",
+      description: "Projektentwurf für eine einzelne Referenz.",
       remarks: "",
     },
   },
@@ -131,7 +216,7 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
       biasMode: "MultipleReferences",
     }),
     uiMetadata: {
-      description: "Projektentwurf fuer mehrere Referenzen.",
+      description: "Projektentwurf für mehrere Referenzen.",
       remarks: "",
     },
   },
