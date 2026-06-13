@@ -42,18 +42,33 @@ describe("End-to-End (UI): Validate -> Ergebnisliste", () => {
       </AppProviders>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Validierung ausfuehren/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Validierung ausführen/ }));
 
     await waitFor(() => expect(screen.getByText("Inline-Projekt")).toBeInTheDocument());
     // Referenz-Aggregat, Details und Gesamtstatus
-    expect(screen.getByText("11")).toBeInTheDocument();
+    expect(screen.getAllByText("11").length).toBeGreaterThan(0);
     expect(screen.getByText("Gesamtstatus:")).toBeInTheDocument();
+    expect(screen.getByText("Fehlernavigation")).toBeInTheDocument();
+    expect(screen.getByText("Fehlerschwerpunkte")).toBeInTheDocument();
+    expect(screen.getByText("Suite-×-Fall-Matrix")).toBeInTheDocument();
+    expect(screen.getAllByText("Toleranzansicht").length).toBeGreaterThan(0);
     expect(screen.getByText("Suites gesamt")).toBeInTheDocument();
     expect(screen.getByText("Cases gesamt")).toBeInTheDocument();
-    expect(screen.getByText("Nordtest TR 537 Edition 4 - BOD CRM")).toBeInTheDocument();
+    expect(screen.getAllByText("Nordtest TR 537 Edition 4 - BOD CRM").length).toBeGreaterThan(0);
     expect(screen.getByText("nordtest-tr537-bod-crm-001")).toBeInTheDocument();
+    const matrixSearch = await screen.findByPlaceholderText("Suiten, Fälle, Metriken suchen");
+    fireEvent.change(matrixSearch, {
+      target: { value: "relativeUncertaintyPercent" },
+    });
+    await waitFor(() =>
+      expect(
+        screen.getByTitle(
+          "Nordtest TR 537 Edition 4 - BOD CRM / BOD in wastewater, internal quality control plus one CRM: Bestanden (Passed)",
+        ),
+      ).toBeInTheDocument(),
+    );
     fireEvent.click(screen.getByText("BOD in wastewater, internal quality control plus one CRM"));
-    expect(screen.getByText("relativeUncertaintyPercent")).toBeInTheDocument();
+    expect(screen.getAllByText("relativeUncertaintyPercent").length).toBeGreaterThan(0);
     expect(screen.getAllByText("precision.too-few-values").length).toBeGreaterThanOrEqual(2);
   });
 });

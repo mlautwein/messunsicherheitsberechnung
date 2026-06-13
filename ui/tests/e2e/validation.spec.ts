@@ -23,18 +23,24 @@ test("Validierung mit echtem Referenzverzeichnis", async ({ page }) => {
   // Validierung mit Referenzverzeichnis ausfuehren.
   await page.getByRole("link", { name: /Validierung/ }).click();
   await page.getByLabel("Referenzverzeichnis").fill(REFERENCE_DIR);
-  await page.getByRole("button", { name: /Validierung ausfuehren/ }).click();
+  await page.getByRole("button", { name: /Validierung ausführen/ }).click();
 
   // Inline-Fall der Engine.
   await expect(page.getByText("Inline-Projekt")).toBeVisible({ timeout: 20_000 });
 
-  // Referenz-Aggregat der echten Engine: 10 Suiten, 11 Faelle (umfasst Nordtest,
+  // Referenz-Aggregat der echten Engine: 10 Suiten, 11 Fälle (umfasst Nordtest,
   // hand-berechnete und Dummy-Suiten), Gesamtstatus und Details sichtbar.
-  await expect(page.getByText("10 Suiten · 11 Faelle")).toBeVisible();
+  await expect(page.getByText("10 Suiten · 11 Fälle")).toBeVisible();
   await expect(page.getByText("Gesamtstatus:")).toBeVisible();
+  await expect(page.getByText("Fehlernavigation").first()).toBeVisible();
+  await expect(page.getByText("Fehlerschwerpunkte").first()).toBeVisible();
+  await expect(page.getByText("Suite-×-Fall-Matrix").first()).toBeVisible();
+  await expect(page.getByText("Toleranzansicht").first()).toBeVisible();
+  await page.getByPlaceholder("Suiten, Fälle, Metriken suchen").fill("relativeUncertaintyPercent");
+  await expect(page.getByTitle(/Nordtest TR 537 Edition 4 - BOD CRM .* Bestanden \(Passed\)/)).toBeVisible();
   await expect(page.getByText("Suites gesamt")).toBeVisible();
   await expect(page.getByText("Cases gesamt")).toBeVisible();
-  await expect(page.getByText("Nordtest TR 537 Edition 4 - BOD CRM")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nordtest TR 537 Edition 4 - BOD CRM" })).toBeVisible();
   await expect(page.getByText("nordtest-tr537-bod-crm-001")).toBeVisible();
   const nordtestCase = page
     .locator("details")
@@ -48,7 +54,7 @@ test("Validierung mit echtem Referenzverzeichnis", async ({ page }) => {
   await expect(comparisonTable.getByRole("row", { name: /relativeUncertaintyPercent/ })).toBeVisible();
   await expect(nordtestCase.getByText("precision.too-few-values").first()).toBeVisible();
 
-  await page.getByText("Nordtest TR 537 Edition 4 - BOD CRM").scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "Nordtest TR 537 Edition 4 - BOD CRM" }).scrollIntoViewIfNeeded();
   const screenshotPath = test.info().outputPath("reference-validation-detail.png");
   await page.screenshot({ path: screenshotPath });
   await test.info().attach("reference-validation-detail", {

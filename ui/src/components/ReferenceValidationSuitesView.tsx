@@ -9,6 +9,7 @@ import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
 import { cn } from "@/shared/lib/utils";
+import { validationMetricTargetId } from "@/shared/lib/validation-navigation";
 
 interface ReferenceValidationSuitesViewProps {
   suites?: ReferenceValidationSuiteDetails[] | null;
@@ -322,7 +323,12 @@ function ReferenceSuite({
   const schemaErrors = suite.schemaErrors ?? [];
 
   return (
-    <section className="rounded-md border border-border bg-card" aria-label={suite.suiteName}>
+    <section
+      className="rounded-md border border-border bg-card"
+      aria-label={suite.suiteName}
+      data-validation-suite-id={suite.suiteId}
+      tabIndex={-1}
+    >
       <header className="space-y-2 border-b border-border p-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={statusVariant(suite.status)}>{suite.status}</Badge>
@@ -336,7 +342,7 @@ function ReferenceSuite({
       </header>
 
       {schemaErrors.length > 0 ? (
-        <div className="border-b border-danger/30 bg-danger/10 p-3 text-xs">
+        <div role="alert" className="border-b border-danger/30 bg-danger/10 p-3 text-xs">
           <p className="font-medium text-danger">Schema-Fehler</p>
           <ul className="mt-1 list-disc pl-4 text-danger">
             {schemaErrors.map((error, index) => (
@@ -359,7 +365,7 @@ function ReferenceSuite({
         <ul className="divide-y divide-border">
           {cases.map((validationCase) => (
             <li key={validationCase.caseId}>
-              <ReferenceCase validationCase={validationCase} />
+              <ReferenceCase suiteId={suite.suiteId} validationCase={validationCase} />
             </li>
           ))}
         </ul>
@@ -388,10 +394,21 @@ function SuiteEmptyState({ title, description }: { title: string; description: s
   );
 }
 
-function ReferenceCase({ validationCase }: { validationCase: ReferenceValidationCaseDetails }) {
+function ReferenceCase({
+  suiteId,
+  validationCase,
+}: {
+  suiteId: string;
+  validationCase: ReferenceValidationCaseDetails;
+}) {
   return (
     <details open={validationCase.status !== "Passed" ? true : undefined}>
-      <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-3 py-2">
+      <summary
+        id={`validation-case-${validationCase.caseId}`}
+        data-validation-case-id={validationCase.caseId}
+        aria-label={`${validationCase.caseName}: ${validationCase.status}`}
+        className="flex cursor-pointer flex-wrap items-center gap-2 px-3 py-2"
+      >
         <Badge variant={statusVariant(validationCase.status)}>{validationCase.status}</Badge>
         <span className="text-sm font-medium">{validationCase.caseName}</span>
         <code className="break-all text-xs text-muted-foreground">{validationCase.caseId}</code>
@@ -399,12 +416,16 @@ function ReferenceCase({ validationCase }: { validationCase: ReferenceValidation
 
       <div className="space-y-3 border-t border-border px-3 py-3">
         {validationCase.invalidReason ? (
-          <p className="rounded-md border border-danger/40 bg-danger/10 p-2 text-xs text-danger">
+          <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 p-2 text-xs text-danger">
             {validationCase.invalidReason}
           </p>
         ) : null}
 
-        <MetricComparisonTable metrics={validationCase.metricComparisons} />
+        <MetricComparisonTable
+          suiteId={suiteId}
+          caseId={validationCase.caseId}
+          metrics={validationCase.metricComparisons}
+        />
         <WarningCodes
           expected={validationCase.expectedWarningCodes}
           actual={validationCase.actualWarningCodes}
@@ -414,7 +435,15 @@ function ReferenceCase({ validationCase }: { validationCase: ReferenceValidation
   );
 }
 
-function MetricComparisonTable({ metrics }: { metrics: ReferenceMetricComparisonDetails[] }) {
+function MetricComparisonTable({
+  suiteId,
+  caseId,
+  metrics,
+}: {
+  suiteId: string;
+  caseId: string;
+  metrics: ReferenceMetricComparisonDetails[];
+}) {
   if (metrics.length === 0) {
     return <p className="text-xs text-muted-foreground">Keine Soll/Ist-Vergleiche.</p>;
   }
@@ -424,18 +453,30 @@ function MetricComparisonTable({ metrics }: { metrics: ReferenceMetricComparison
       <table className="w-full min-w-[42rem] text-xs" aria-label="Soll-Ist-Vergleiche">
         <thead>
           <tr className="border-b border-border text-left text-muted-foreground">
-            <th className="py-1 pr-3 font-medium">metricName</th>
-            <th className="py-1 pr-3 font-medium">expected</th>
-            <th className="py-1 pr-3 font-medium">actual</th>
-            <th className="py-1 pr-3 font-medium">tolerance</th>
-            <th className="py-1 pr-3 font-medium">difference</th>
-            <th className="py-1 font-medium">passed</th>
+            <th scope="col" className="py-1 pr-3 font-medium">metricName</th>
+            <th scope="col" className="py-1 pr-3 font-medium">expected</th>
+            <th scope="col" className="py-1 pr-3 font-medium">actual</th>
+            <th scope="col" className="py-1 pr-3 font-medium">tolerance</th>
+            <th scope="col" className="py-1 pr-3 font-medium">difference</th>
+            <th scope="col" className="py-1 font-medium">passed</th>
           </tr>
         </thead>
         <tbody className="font-mono tabular-nums">
           {metrics.map((metric, index) => (
-            <tr key={`${metric.metricName}-${index}`} className="border-b border-border/60 last:border-0">
-              <td className="max-w-[15rem] break-all py-1 pr-3">{metric.metricName}</td>
+            <tr
+              key={`${metric.metricName}-${index}`}
+              className="border-b border-border/60 last:border-0"
+              data-validation-metric-id={validationMetricTargetId(
+                suiteId,
+                caseId,
+                metric.metricName,
+                index,
+              )}
+              tabIndex={-1}
+            >
+              <th scope="row" className="max-w-[15rem] break-all py-1 pr-3 text-left font-normal">
+                {metric.metricName}
+              </th>
               <td className="py-1 pr-3">{valueText(metric.expected)}</td>
               <td className="py-1 pr-3">{valueText(metric.actual)}</td>
               <td className="py-1 pr-3">{valueText(metric.tolerance)}</td>
@@ -458,6 +499,7 @@ function WarningCodes({ expected, actual }: { expected: string[]; actual: string
 
   return (
     <div
+      role={diff.hasMismatch ? "alert" : undefined}
       className={cn(
         "grid gap-2 rounded-md border p-2 text-xs sm:grid-cols-2",
         diff.hasMismatch ? "border-danger/40 bg-danger/10" : "border-border bg-muted/30",
