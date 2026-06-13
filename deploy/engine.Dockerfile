@@ -33,5 +33,5 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
   CMD curl -sf http://localhost:${ENGINE_HOST_HTTP_PORT}/health || exit 1
 
 USER app
-ENTRYPOINT ["dotnet", "Messunsicherheit.Engine.Host.dll", \
+ENTRYPOINT ["dotnet", "engine.dll", \
             "--formula-dir", "./data/formulas"]
