@@ -12,4 +12,9 @@ publish/
 samples/validation/private/
 # Lokale Build-/Lauf-Artefakte der RC-Validierung (nicht fuer Repo).
 docs/rc-artifacts/
+# Deployment runtime: local env overrides and state — never commit.
+.env
+.env.*
+!.env.example
+.deploy-state
 

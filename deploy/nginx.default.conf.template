@@ -1,0 +1,26 @@
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Proxy engine endpoints same-origin (no CORS required).
+    location /v1/ {
+        proxy_pass         http://${ENGINE_HOST}:${ENGINE_PORT};
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_read_timeout 60s;
+    }
+    location = /health {
+        proxy_pass http://${ENGINE_HOST}:${ENGINE_PORT}/health;
+    }
+    location = /version {
+        proxy_pass http://${ENGINE_HOST}:${ENGINE_PORT}/version;
+    }
+
+    # SPA fallback — all unknown paths serve index.html.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

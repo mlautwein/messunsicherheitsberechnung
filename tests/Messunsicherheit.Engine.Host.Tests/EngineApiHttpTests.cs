@@ -72,6 +72,7 @@ public sealed class EngineHttpFixture : IAsyncLifetime
 /// Belegt: stabile Endpunkte, schemakonforme Antworten, wertstabile Snapshots
 /// (volatile Felder normalisiert) und korrekte Fehler-Codes/HTTP-Status.
 /// </summary>
+[Collection("EngineHostSerial")]
 public sealed class EngineApiHttpTests : IClassFixture<EngineHttpFixture>
 {
     private readonly EngineHttpFixture _fx;

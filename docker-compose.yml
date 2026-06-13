@@ -1,0 +1,42 @@
+name: messunsicherheit-preview
+
+services:
+  engine:
+    build:
+      context: .
+      dockerfile: deploy/engine.Dockerfile
+    image: messunsicherheit-preview-engine:${IMAGE_TAG:-local}
+    expose:
+      - "${ENGINE_PORT:-5217}"
+    environment:
+      ENGINE_HOST_HTTP_PORT: "${ENGINE_PORT:-5217}"
+    networks:
+      - preview
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:${ENGINE_PORT:-5217}/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/ui.Dockerfile
+    image: messunsicherheit-preview-web:${IMAGE_TAG:-local}
+    ports:
+      - "${PREVIEW_HTTP_PORT:-8080}:80"
+    environment:
+      ENGINE_HOST: engine
+      ENGINE_PORT: "${ENGINE_PORT:-5217}"
+    networks:
+      - preview
+    depends_on:
+      engine:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  preview:
+    driver: bridge

@@ -13,9 +13,13 @@ using Microsoft.Extensions.Options;
 namespace Messunsicherheit.Engine.Host;
 
 /// <summary>
-/// ASP.NET-Core-Mini-Host. Bindet ausschliesslich auf loopback (127.0.0.1).
-/// Jeder Endpunkt delegiert an <see cref="EngineService"/> und verpackt die
-/// Antwort in <see cref="EngineResponse{T}"/>.
+/// ASP.NET-Core-Mini-Host. Bindet standardmaessig auf loopback (127.0.0.1);
+/// fuer Container-/Preview-Betrieb laesst sich der Bind-Host additiv ueber
+/// <c>--http-host</c> bzw. die Umgebungsvariable <c>ENGINE_HOST_BIND</c>
+/// (z. B. <c>0.0.0.0</c>) ueberschreiben. Default und Tauri-Sidecar bleiben
+/// unveraendert loopback-only. Jeder Endpunkt delegiert an
+/// <see cref="EngineService"/> und verpackt die Antwort in
+/// <see cref="EngineResponse{T}"/>.
 /// </summary>
 public static class HttpHost
 {
@@ -36,7 +40,8 @@ public static class HttpHost
         builder.Logging.AddFilter(null, LogLevel.Warning);
 
         var port = ResolvePort(args);
-        resolvedUrl = $"http://127.0.0.1:{port}";
+        var bindHost = ResolveBindHost(args);
+        resolvedUrl = $"http://{bindHost}:{port}";
         builder.WebHost.UseUrls(resolvedUrl);
 
         builder.Services.Configure<JsonOptions>(opts =>
@@ -203,6 +208,25 @@ public static class HttpHost
         }
         var envPort = Environment.GetEnvironmentVariable("ENGINE_HOST_HTTP_PORT");
         return !string.IsNullOrWhiteSpace(envPort) ? envPort : "5217";
+    }
+
+    /// <summary>
+    /// Bind-Host fuer den Kestrel-Listener. Reihenfolge: <c>--http-host</c>-Arg,
+    /// dann Umgebungsvariable <c>ENGINE_HOST_BIND</c>, sonst loopback-Default
+    /// (127.0.0.1). Additiv und rueckwaertskompatibel: ohne Konfiguration bleibt
+    /// das Verhalten loopback-only (Tauri-Sidecar, lokale Dev/Tests).
+    /// </summary>
+    private static string ResolveBindHost(string[] args)
+    {
+        for (var i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i] == "--http-host" && !string.IsNullOrWhiteSpace(args[i + 1]))
+            {
+                return args[i + 1];
+            }
+        }
+        var envHost = Environment.GetEnvironmentVariable("ENGINE_HOST_BIND");
+        return !string.IsNullOrWhiteSpace(envHost) ? envHost : "127.0.0.1";
     }
 
     private static readonly DateTimeOffset ProcessStarted = DateTimeOffset.UtcNow;
