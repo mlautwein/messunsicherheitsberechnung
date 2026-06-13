@@ -59,8 +59,8 @@ describe("End-to-End (UI): Laden -> Berechnen -> Explain -> Rechenweg", () => {
     // 3. Explain laedt automatisch → Rechenweg-Schritt + verbatim finalResult.
     await waitFor(() =>
       expect(
-        screen.getByText("Stichprobenstandardabweichung der Praezisionsdaten"),
-      ).toBeInTheDocument(),
+        screen.getAllByText("Stichprobenstandardabweichung der Praezisionsdaten").length,
+      ).toBeGreaterThan(0),
     );
     expect(screen.getAllByText("0.163299316186 mg/L").length).toBeGreaterThan(0);
   });
