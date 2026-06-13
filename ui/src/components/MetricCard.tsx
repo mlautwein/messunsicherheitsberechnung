@@ -1,7 +1,18 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { statusClassNames } from "@/design-system/tokens";
 import { cn } from "@/shared/lib/utils";
 
-export type MetricTone = "default" | "info" | "warning" | "danger" | "success";
+export type MetricTone =
+  | "default"
+  | "info"
+  | "warning"
+  | "danger"
+  | "error"
+  | "success"
+  | "neutral"
+  | "stale"
+  | "disconnected"
+  | "pending";
 
 interface MetricCardProps {
   label: string;
@@ -15,14 +26,21 @@ interface MetricCardProps {
   secondary?: string;
   tone?: MetricTone;
   className?: string;
+  /** Optionale Größenanpassung des Werts (z. B. text-lg für lange Texte). */
+  valueClassName?: string;
 }
 
 const toneRing: Record<MetricTone, string> = {
   default: "",
-  info: "border-l-4 border-l-info",
-  warning: "border-l-4 border-l-warning",
-  danger: "border-l-4 border-l-danger",
-  success: "border-l-4 border-l-success",
+  info: statusClassNames.info.metricBorder,
+  warning: statusClassNames.warning.metricBorder,
+  danger: statusClassNames.error.metricBorder,
+  error: statusClassNames.error.metricBorder,
+  success: statusClassNames.success.metricBorder,
+  neutral: statusClassNames.neutral.metricBorder,
+  stale: statusClassNames.stale.metricBorder,
+  disconnected: statusClassNames.disconnected.metricBorder,
+  pending: statusClassNames.pending.metricBorder,
 };
 
 /** Eine Kennzahl. Reine Anzeige — keine Berechnung, keine Umformatierung. */
@@ -34,9 +52,10 @@ export function MetricCard({
   secondary,
   tone = "default",
   className,
+  valueClassName,
 }: MetricCardProps) {
   return (
-    <Card className={cn(toneRing[tone], className)}>
+    <Card className={cn(tone !== "default" && "border-l-4", toneRing[tone], className)}>
       <CardHeader className="pb-1">
         <CardTitle className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {label}
@@ -44,7 +63,12 @@ export function MetricCard({
       </CardHeader>
       <CardContent>
         <div className="flex items-baseline gap-1.5">
-          <span className="min-w-0 break-words font-mono text-2xl font-semibold tabular-nums">
+          <span
+            className={cn(
+              "min-w-0 break-words font-mono text-2xl font-semibold tabular-nums",
+              valueClassName,
+            )}
+          >
             {value}
           </span>
           {unit ? <span className="text-sm text-muted-foreground">{unit}</span> : null}
