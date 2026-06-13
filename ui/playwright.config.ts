@@ -16,6 +16,9 @@ const ENGINE_CMD =
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
+  // E2E spricht gegen eine echte lokale Engine-Sidecar-Instanz und persistente
+  // UI-Stores. Ein Worker vermeidet Port-/State-Rennen zwischen Testdateien.
+  workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
