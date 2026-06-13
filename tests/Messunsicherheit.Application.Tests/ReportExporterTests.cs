@@ -17,6 +17,7 @@ public sealed class ReportExporterTests
         await new CsvAuditReportExporter().ExportAsync(path, report);
 
         var content = await File.ReadAllTextAsync(path);
+        Assert.Contains("Profile;MethodKind;TopDown;", content);
         Assert.Contains("Result;ReportedValue;10.15;mg/L", content);
         Assert.Contains("Result;ExpandedUncertainty;0.5385;mg/L", content);
     }
@@ -104,4 +105,3 @@ public sealed class ReportExporterTests
         return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../data/formulas"));
     }
 }
-

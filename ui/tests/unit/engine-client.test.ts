@@ -43,8 +43,28 @@ describe("engine-client (Transport)", () => {
     expect(saved.bytes).toBe(99);
   });
 
-  it("saveProject sendet uiMetadata mit; loadProject liefert es zurueck", async () => {
-    let savedBody: { uiMetadata?: { description?: string; remarks?: string } } | undefined;
+  it("saveProject sendet uiMetadata und additive GUM-Felder mit; loadProject liefert sie zurueck", async () => {
+    const gumProject: UncertaintyProject = {
+      ...project,
+      methodKind: "Hybrid",
+      additionalComponents: [
+        {
+          name: "Kalibrierschein",
+          standardUncertainty: 0.02,
+          unit: "mg/L",
+          distribution: "rectangular",
+          divisor: 1.7320508075688772,
+          degreesOfFreedom: 20,
+          source: "SOP-42",
+        },
+      ],
+    };
+    let savedBody:
+      | {
+          project?: UncertaintyProject;
+          uiMetadata?: { description?: string; remarks?: string };
+        }
+      | undefined;
     server.use(
       http.post(/\/v1\/projects:save$/, async ({ request }) => {
         savedBody = (await request.json()) as typeof savedBody;
@@ -52,15 +72,22 @@ describe("engine-client (Transport)", () => {
       }),
       http.post(/\/v1\/projects:load$/, () =>
         HttpResponse.json(
-          enveloped({ project, path: "/x.json", uiMetadata: { description: "D", remarks: "R" } }),
+          enveloped({ project: gumProject, path: "/x.json", uiMetadata: { description: "D", remarks: "R" } }),
         ),
       ),
     );
 
-    await saveProject(project, "/x.json", { description: "D", remarks: "R" });
+    await saveProject(gumProject, "/x.json", { description: "D", remarks: "R" });
     expect(savedBody?.uiMetadata).toEqual({ description: "D", remarks: "R" });
+    expect(savedBody?.project?.methodKind).toBe("Hybrid");
+    expect(savedBody?.project?.additionalComponents?.[0]).toMatchObject({
+      distribution: "rectangular",
+      divisor: 1.7320508075688772,
+      degreesOfFreedom: 20,
+    });
 
     const loaded = await loadProject("/x.json");
+    expect(loaded.project.methodKind).toBe("Hybrid");
     expect(loaded.uiMetadata).toEqual({ description: "D", remarks: "R" });
   });
 

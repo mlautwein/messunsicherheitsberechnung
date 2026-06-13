@@ -103,6 +103,7 @@ public sealed class UncertaintyCalculator : IUncertaintyCalculator
         return new UncertaintyResult
         {
             CalculationProfileId = profile.Id,
+            MethodKind = UncertaintyMethodKind.TopDown,
             PrecisionStandardUncertainty = Round(precision.StandardUncertainty, profile.Rounding.StandardUncertaintyDigits, profile),
             BiasStandardUncertainty = Round(bias.StandardUncertainty, profile.Rounding.StandardUncertaintyDigits, profile),
             BiasResidualStandardUncertainty = Round(bias.ResidualStandardUncertainty, profile.Rounding.StandardUncertaintyDigits, profile),

@@ -63,6 +63,9 @@ public static class Program
             "reports:export" => await ExecuteOneShotAsync<ExportReportRequest, ExportReportResponse>(
                 requestJson,
                 request => engine.ExportReportAsync(request.Project, request.Format, request.Path, CancellationToken.None)),
+            "reports:render" => await ExecuteOneShotAsync<RenderReportRequest, RenderReportResponse>(
+                requestJson,
+                request => engine.RenderReportAsync(request.Project, request.Format, request.Variant, CancellationToken.None)),
             "projects:load" => await ExecuteOneShotAsync<LoadRequest, LoadResponse>(
                 requestJson,
                 request => LoadProjectAsync(engine, request)),
@@ -99,7 +102,12 @@ public static class Program
     private static async Task<CalculateResponse> CalculateAsync(EngineService engine, CalculateRequest request)
     {
         var (result, profile) = await engine.CalculateAsync(request.Project, CancellationToken.None);
-        return new CalculateResponse(result, ToHeader(profile), result.Warnings);
+        var profileHeader = ToHeader(profile);
+        return new CalculateResponse(
+            result,
+            profileHeader,
+            result.Warnings,
+            EngineResponseMetadata.BuildContributions(request.Project, result));
     }
 
     private static async Task<ExplainResponse> ExplainAsync(EngineService engine, ExplainRequest request)
@@ -178,7 +186,10 @@ public static class Program
             "calculate" => "calculate",
             "explain" => "calculate:explain",
             "validate" => "validate",
+            "reports:render" => "reports:render",
+            "reports:export" => "reports:export",
             "export-report" => "reports:export",
+            "render-report" => "reports:render",
             "load" => "projects:load",
             "save" => "projects:save",
             _ => null

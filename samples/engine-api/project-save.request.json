@@ -7,6 +7,7 @@
     "laboratory": "Beispiellabor",
     "analyst": "AQS",
     "calculationProfileId": "iso-11352-2025",
+    "methodKind": "TopDown",
     "method": {
       "methodName": "Synthetische Hausmethode",
       "parameter": "Analyt P",
@@ -58,12 +59,27 @@
       ],
       "unit": "mg/L"
     },
-    "additionalComponents": [],
+    "additionalComponents": [
+      {
+        "name": "Kalibrierschein",
+        "standardUncertainty": 0.02,
+        "unit": "mg/L",
+        "distribution": "rectangular",
+        "divisor": 1.7320508075688772,
+        "degreesOfFreedom": 20,
+        "source": "GUM-Vorphase"
+      }
+    ],
     "resultContext": {
       "measuredValue": 10.15,
       "unit": "mg/L",
       "decimalPlaces": 4
     }
   },
-  "path": "/path/to/output/project.json"
+  "path": "/path/to/output/project.json",
+  "uiMetadata": {
+    "description": "Synthetisches Beispielprojekt fuer den Engine-API-Vertrag.",
+    "remarks": "",
+    "dataProvenance": "synthetic"
+  }
 }

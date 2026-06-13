@@ -31,6 +31,7 @@ public sealed class EngineService
     private readonly Lazy<ReferenceValidationRepository> _referenceRepository;
     private readonly Lazy<ReferenceValidationRunner> _referenceRunner;
     private readonly Lazy<AuditReportBuilder> _reportBuilder;
+    private readonly Lazy<AuditReportPreviewRenderer> _reportRenderer;
     private readonly IReadOnlyList<IReportExporter> _exporters;
 
     public EngineService(string formulaDirectory)
@@ -43,6 +44,7 @@ public sealed class EngineService
         _referenceRepository = new Lazy<ReferenceValidationRepository>(() => new ReferenceValidationRepository());
         _referenceRunner = new Lazy<ReferenceValidationRunner>(() => new ReferenceValidationRunner(_validationRunner.Value));
         _reportBuilder = new Lazy<AuditReportBuilder>(() => new AuditReportBuilder());
+        _reportRenderer = new Lazy<AuditReportPreviewRenderer>(() => new AuditReportPreviewRenderer());
         _exporters = new IReportExporter[]
         {
             new JsonAuditReportExporter(),
@@ -146,7 +148,36 @@ public sealed class EngineService
         var report = _reportBuilder.Value.Build(project, profile, result);
         await exporter.ExportAsync(path, report, cancellationToken);
         var bytes = File.Exists(path) ? new FileInfo(path).Length : 0L;
-        return new ExportReportResponse(path, exporter.Format, bytes);
+        var profileHeader = new ProfileHeader(profile.Id, profile.DisplayName, profile.Basis);
+        return new ExportReportResponse(
+            path,
+            exporter.Format,
+            bytes,
+            EngineResponseMetadata.BuildExportMetadata(project, profileHeader, result));
+    }
+
+    public async Task<RenderReportResponse> RenderReportAsync(
+        UncertaintyProject project,
+        string format,
+        string? variant,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+
+        var (result, profile) = await CalculateAsync(project, cancellationToken);
+        var report = _reportBuilder.Value.Build(project, profile, result);
+        var rendered = _reportRenderer.Value.Render(report, format, variant);
+        var profileHeader = new ProfileHeader(profile.Id, profile.DisplayName, profile.Basis);
+
+        return new RenderReportResponse(
+            rendered.Format,
+            rendered.Variant,
+            rendered.ContentType,
+            rendered.ContentEncoding,
+            rendered.Content,
+            rendered.Bytes,
+            rendered.Sections,
+            EngineResponseMetadata.BuildExportMetadata(project, profileHeader, result));
     }
 
     public async Task<UncertaintyProject> LoadProjectAsync(string path, CancellationToken cancellationToken)

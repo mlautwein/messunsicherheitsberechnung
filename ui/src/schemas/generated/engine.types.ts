@@ -42,6 +42,11 @@ export type BiasDataMode = "None" | "SingleReference" | "MultipleReferences" | "
 export type BiasCorrectionMode = "NoCorrection" | "CorrectedResult" | "MethodCorrection";
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "methodKind".
+ */
+export type MethodKind = "TopDown" | "GumGuf" | "GumMonteCarlo" | "Hybrid";
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
  * via the `definition` "warningSeverity".
  */
 export type WarningSeverity = "Info" | "Warning" | "Error";
@@ -50,6 +55,11 @@ export type WarningSeverity = "Info" | "Warning" | "Error";
  * via the `definition` "validationStatus".
  */
 export type ValidationStatus = "Passed" | "Failed" | "Invalid";
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "reportVariant".
+ */
+export type ReportVariant = "full" | "technical" | "management";
 
 /**
  * Geteilte Definitionen fuer alle Engine-Requests und -Responses (Engine.Host, schemaVersion 1.0). Nullable-Felder sind als anyOf[<typ>, null] modelliert, damit sie sowohl mit Standard-2020-12-Werkzeugen als auch mit dem repo-internen, abhaengigkeitsfreien Validator pruefbar sind.
@@ -87,7 +97,7 @@ export interface EngineError {
   details?: unknown;
 }
 /**
- * Rein beschreibende UI-Stammdaten (Beschreibung/Bemerkungen). Additiv, optional, ohne Einfluss auf die Berechnung. Wird beim Speichern/Laden mitgefuehrt.
+ * Rein beschreibende UI-Stammdaten (Beschreibung/Bemerkungen/Datenherkunft). Additiv, optional, ohne Einfluss auf die Berechnung. Wird beim Speichern/Laden mitgefuehrt.
  *
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
  * via the `definition` "uiMetadata".
@@ -95,6 +105,10 @@ export interface EngineError {
 export interface UiMetadata {
   description?: string;
   remarks?: string;
+  /**
+   * Datenherkunft (additiv, optional): synthetic = Demo-/Beispielwerte, real = Labordaten. Reine Kennzeichnung fuer die UI, ohne Einfluss auf Berechnung oder Bericht.
+   */
+  dataProvenance?: "synthetic" | "real";
 }
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
@@ -198,6 +212,8 @@ export interface AdditionalComponent {
   standardUncertainty: number;
   unit?: string;
   distribution?: string;
+  divisor?: NullableNumber;
+  degreesOfFreedom?: NullableNumber;
   source?: string;
 }
 /**
@@ -224,6 +240,7 @@ export interface UncertaintyProject {
   analyst?: string;
   method: MeasurementMethod;
   calculationProfileId: string;
+  methodKind?: MethodKind;
   precisionData: PrecisionDataSet;
   biasData: BiasDataSet;
   additionalComponents?: AdditionalComponent[];
@@ -266,6 +283,7 @@ export interface CalculationTraceEntry {
  */
 export interface UncertaintyResult {
   calculationProfileId: string;
+  methodKind?: MethodKind;
   precisionStandardUncertainty: number;
   biasStandardUncertainty: number;
   biasResidualStandardUncertainty: number;
@@ -294,6 +312,75 @@ export interface ProfileHeader {
   id: string;
   displayName: string;
   basis: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "uncertaintyContribution".
+ */
+export interface UncertaintyContribution {
+  id: string;
+  label: string;
+  category: string;
+  standardUncertainty: number;
+  varianceContribution: number;
+  relativeContributionPercent: number;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "exportMethodMetadata".
+ */
+export interface ExportMethodMetadata {
+  projectName: string;
+  laboratory: string;
+  analyst: string;
+  methodName: string;
+  parameter: string;
+  matrix: string;
+  unit: string;
+  profileId: string;
+  profileDisplayName: string;
+  profileBasis: string;
+  methodKind?: MethodKind;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "exportValidationSummary".
+ */
+export interface ExportValidationSummary {
+  status: string;
+  totalCount: number;
+  passedCount: number;
+  failedCount: number;
+  invalidCount: number;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "exportMetadata".
+ */
+export interface ExportMetadata {
+  budgetData: UncertaintyContribution[];
+  method: ExportMethodMetadata;
+  validationSummary: ExportValidationSummary | null;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "reportPreviewRow".
+ */
+export interface ReportPreviewRow {
+  label: string;
+  value: string;
+  unit: string | null;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "reportPreviewSection".
+ */
+export interface ReportPreviewSection {
+  id: string;
+  title: string;
+  kind: string;
+  rows: ReportPreviewRow[];
+  text: string | null;
 }
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
@@ -443,6 +530,7 @@ export interface CalculateResponse {
   result: UncertaintyResult;
   profile: ProfileHeader;
   warnings: DomainWarning[];
+  contributions: UncertaintyContribution[];
 }
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
@@ -469,6 +557,21 @@ export interface ExportReportResponse {
   path: string;
   format: string;
   bytes: number;
+  metadata?: ExportMetadata;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "renderReportResponse".
+ */
+export interface RenderReportResponse {
+  format: string;
+  variant: ReportVariant;
+  contentType: string;
+  contentEncoding: "utf-8" | "base64";
+  content: string;
+  bytes: number;
+  sections: ReportPreviewSection[];
+  metadata: ExportMetadata | null;
 }
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema

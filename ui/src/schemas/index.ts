@@ -19,6 +19,7 @@ export type {
   RangeObservation,
   BiasDataMode,
   BiasCorrectionMode,
+  MethodKind,
   BiasDataSet,
   AdditionalComponent,
   ResultContext,
@@ -29,6 +30,7 @@ export type {
   ExplainResponse,
   ValidateResponse,
   ExportReportResponse,
+  RenderReportResponse,
   LoadResponse,
   SaveResponse,
   UiMetadata,
@@ -41,6 +43,14 @@ export type {
   ReferenceValidationCaseDetails,
   ReferenceMetricComparisonDetails,
   MetricComparison,
+  UncertaintyContribution,
+  ExportMetadata,
+  ExportMethodMetadata,
+  ExportValidationSummary,
+  ReportVariant,
+  ReportPreviewSection,
+  ReportPreviewRow,
+  ValidationStatus,
 } from "./generated/engine.types";
 
 export type {

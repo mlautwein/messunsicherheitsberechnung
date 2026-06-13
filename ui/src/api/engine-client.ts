@@ -27,7 +27,8 @@ export type EngineMethod =
   | "validate"
   | "load"
   | "save"
-  | "export-report";
+  | "export-report"
+  | "render-report";
 
 interface MethodSpec {
   httpMethod: "GET" | "POST";
@@ -43,6 +44,7 @@ const METHODS: Record<EngineMethod, MethodSpec> = {
   load: { httpMethod: "POST", path: "/v1/projects:load" },
   save: { httpMethod: "POST", path: "/v1/projects:save" },
   "export-report": { httpMethod: "POST", path: "/v1/reports:export" },
+  "render-report": { httpMethod: "POST", path: "/v1/reports:render" },
 };
 
 export interface RequestOptions {

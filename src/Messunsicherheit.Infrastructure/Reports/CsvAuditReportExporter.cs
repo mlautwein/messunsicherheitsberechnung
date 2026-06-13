@@ -19,6 +19,7 @@ public sealed class CsvAuditReportExporter : IReportExporter
         Append(builder, "Project", "Method", report.Project.Method.MethodName, "");
         Append(builder, "Profile", "Id", report.Result.CalculationProfileId, "");
         Append(builder, "Profile", "Name", report.ProfileDisplayName, "");
+        Append(builder, "Profile", "MethodKind", report.Result.MethodKind, "");
         Append(builder, "Result", "ReportedValue", report.Result.ReportedValue, report.Result.Unit);
         Append(builder, "Result", "PrecisionStandardUncertainty", report.Result.PrecisionStandardUncertainty, report.Result.Unit);
         Append(builder, "Result", "BiasStandardUncertainty", report.Result.BiasStandardUncertainty, report.Result.Unit);
@@ -60,4 +61,3 @@ public sealed class CsvAuditReportExporter : IReportExporter
             : escaped;
     }
 }
-

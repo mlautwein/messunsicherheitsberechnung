@@ -44,11 +44,16 @@
 
     "uiMetadata": {
       "type": "object",
-      "description": "Rein beschreibende UI-Stammdaten (Beschreibung/Bemerkungen). Additiv, optional, ohne Einfluss auf die Berechnung. Wird beim Speichern/Laden mitgefuehrt.",
+      "description": "Rein beschreibende UI-Stammdaten (Beschreibung/Bemerkungen/Datenherkunft). Additiv, optional, ohne Einfluss auf die Berechnung. Wird beim Speichern/Laden mitgefuehrt.",
       "additionalProperties": false,
       "properties": {
         "description": { "type": "string" },
-        "remarks": { "type": "string" }
+        "remarks": { "type": "string" },
+        "dataProvenance": {
+          "type": "string",
+          "enum": ["synthetic", "real"],
+          "description": "Datenherkunft (additiv, optional): synthetic = Demo-/Beispielwerte, real = Labordaten. Reine Kennzeichnung fuer die UI, ohne Einfluss auf Berechnung oder Bericht."
+        }
       }
     },
 
@@ -57,6 +62,7 @@
     "precisionDataMode": { "type": "string", "enum": ["Replicates", "PooledGroups", "Ranges"] },
     "biasDataMode": { "type": "string", "enum": ["None", "SingleReference", "MultipleReferences", "Recovery", "ExternalQualityControl"] },
     "biasCorrectionMode": { "type": "string", "enum": ["NoCorrection", "CorrectedResult", "MethodCorrection"] },
+    "methodKind": { "type": "string", "enum": ["TopDown", "GumGuf", "GumMonteCarlo", "Hybrid"] },
     "warningSeverity": { "type": "string", "enum": ["Info", "Warning", "Error"] },
     "validationStatus": { "type": "string", "enum": ["Passed", "Failed", "Invalid"] },
 
@@ -164,6 +170,8 @@
         "standardUncertainty": { "type": "number" },
         "unit": { "type": "string" },
         "distribution": { "type": "string" },
+        "divisor": { "$ref": "#/$defs/nullableNumber" },
+        "degreesOfFreedom": { "$ref": "#/$defs/nullableNumber" },
         "source": { "type": "string" }
       }
     },
@@ -192,6 +200,7 @@
         "analyst": { "type": "string" },
         "method": { "$ref": "#/$defs/measurementMethod" },
         "calculationProfileId": { "type": "string", "minLength": 1 },
+        "methodKind": { "$ref": "#/$defs/methodKind" },
         "precisionData": { "$ref": "#/$defs/precisionDataSet" },
         "biasData": { "$ref": "#/$defs/biasDataSet" },
         "additionalComponents": { "type": "array", "items": { "$ref": "#/$defs/additionalComponent" } },
@@ -251,6 +260,7 @@
       ],
       "properties": {
         "calculationProfileId": { "type": "string" },
+        "methodKind": { "$ref": "#/$defs/methodKind" },
         "precisionStandardUncertainty": { "type": "number" },
         "biasStandardUncertainty": { "type": "number" },
         "biasResidualStandardUncertainty": { "type": "number" },
@@ -280,6 +290,111 @@
         "id": { "type": "string" },
         "displayName": { "type": "string" },
         "basis": { "type": "string" }
+      }
+    },
+    "uncertaintyContribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "category",
+        "standardUncertainty",
+        "varianceContribution",
+        "relativeContributionPercent"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "category": { "type": "string" },
+        "standardUncertainty": { "type": "number" },
+        "varianceContribution": { "type": "number" },
+        "relativeContributionPercent": { "type": "number" }
+      }
+    },
+    "exportMethodMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectName",
+        "laboratory",
+        "analyst",
+        "methodName",
+        "parameter",
+        "matrix",
+        "unit",
+        "profileId",
+        "profileDisplayName",
+        "profileBasis"
+      ],
+      "properties": {
+        "projectName": { "type": "string" },
+        "laboratory": { "type": "string" },
+        "analyst": { "type": "string" },
+        "methodName": { "type": "string" },
+        "parameter": { "type": "string" },
+        "matrix": { "type": "string" },
+        "unit": { "type": "string" },
+        "profileId": { "type": "string" },
+        "profileDisplayName": { "type": "string" },
+        "profileBasis": { "type": "string" },
+        "methodKind": { "$ref": "#/$defs/methodKind" }
+      }
+    },
+    "exportValidationSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "totalCount", "passedCount", "failedCount", "invalidCount"],
+      "properties": {
+        "status": { "type": "string" },
+        "totalCount": { "type": "integer" },
+        "passedCount": { "type": "integer" },
+        "failedCount": { "type": "integer" },
+        "invalidCount": { "type": "integer" }
+      }
+    },
+    "exportMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["budgetData", "method", "validationSummary"],
+      "properties": {
+        "budgetData": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/uncertaintyContribution" }
+        },
+        "method": { "$ref": "#/$defs/exportMethodMetadata" },
+        "validationSummary": {
+          "anyOf": [{ "$ref": "#/$defs/exportValidationSummary" }, { "type": "null" }]
+        }
+      }
+    },
+    "reportVariant": {
+      "type": "string",
+      "enum": ["full", "technical", "management"]
+    },
+    "reportPreviewRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value", "unit"],
+      "properties": {
+        "label": { "type": "string" },
+        "value": { "type": "string" },
+        "unit": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+      }
+    },
+    "reportPreviewSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "kind", "rows", "text"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "kind": { "type": "string" },
+        "rows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reportPreviewRow" }
+        },
+        "text": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
       }
     },
 
@@ -453,11 +568,15 @@
     "calculateResponse": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["result", "profile", "warnings"],
+      "required": ["result", "profile", "warnings", "contributions"],
       "properties": {
         "result": { "$ref": "#/$defs/uncertaintyResult" },
         "profile": { "$ref": "#/$defs/profileHeader" },
-        "warnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } }
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } },
+        "contributions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/uncertaintyContribution" }
+        }
       }
     },
     "explainResponse": {
@@ -489,7 +608,40 @@
       "properties": {
         "path": { "type": "string" },
         "format": { "type": "string" },
-        "bytes": { "type": "integer" }
+        "bytes": { "type": "integer" },
+        "metadata": { "$ref": "#/$defs/exportMetadata" }
+      }
+    },
+    "renderReportResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "variant",
+        "contentType",
+        "contentEncoding",
+        "content",
+        "bytes",
+        "sections",
+        "metadata"
+      ],
+      "properties": {
+        "format": { "type": "string" },
+        "variant": { "$ref": "#/$defs/reportVariant" },
+        "contentType": { "type": "string" },
+        "contentEncoding": {
+          "type": "string",
+          "enum": ["utf-8", "base64"]
+        },
+        "content": { "type": "string" },
+        "bytes": { "type": "integer" },
+        "sections": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reportPreviewSection" }
+        },
+        "metadata": {
+          "anyOf": [{ "$ref": "#/$defs/exportMetadata" }, { "type": "null" }]
+        }
       }
     },
     "loadResponse": {

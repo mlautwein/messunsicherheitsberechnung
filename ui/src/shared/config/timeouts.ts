@@ -13,4 +13,5 @@ export const ENGINE_TIMEOUTS: Record<EngineMethod, number> = {
   load: 10_000,
   save: 10_000,
   "export-report": 30_000,
+  "render-report": 30_000,
 };
