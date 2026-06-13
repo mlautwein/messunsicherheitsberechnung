@@ -106,6 +106,18 @@ describe("BudgetChart / buildBudgetEntries (Budget 2.0)", () => {
     render(<BudgetChart entries={[]} />);
     expect(screen.getByText(de.charts.budgetEmpty)).toBeInTheDocument();
   });
+
+  it("kapselt die Wertetabelle im Kompaktmodus in einen sr-only-Wrapper (kein Overflow)", () => {
+    // Regression: `sr-only` direkt auf <table> klippt nicht (Tabellen-Layout
+    // ignoriert width:1px) und erzeugt horizontalen Seiten-Overflow. Die Tabelle
+    // muss in einem Block-Wrapper mit `sr-only` stecken, nicht selbst sr-only sein.
+    const entries = buildBudgetEntries(fakeResult, de, "de-DE");
+    const { container } = render(<BudgetChart entries={entries} compact />);
+    const table = container.querySelector("table");
+    expect(table).not.toBeNull();
+    expect(table!.classList.contains("sr-only")).toBe(false);
+    expect(table!.closest(".sr-only")).not.toBeNull();
+  });
 });
 
 describe("WarningDistribution", () => {

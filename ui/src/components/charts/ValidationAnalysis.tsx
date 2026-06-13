@@ -413,25 +413,29 @@ export function ValidationSummaryChart({
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
-        <caption>
-          {t.charts.valueTable}: {t.charts.validationSummaryTitle}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">{t.validation.colStatus}</th>
-            <th scope="col">{t.validation.cases}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((item) => (
-            <tr key={item.status}>
-              <th scope="row">{item.label}</th>
-              <td>{item.value}</td>
+      {/* sr-only auf einem Block-Wrapper, nicht direkt auf <table> — sonst
+          ignoriert das Tabellen-Layout die Klippung und erzeugt Overflow. */}
+      <div className="sr-only">
+        <table>
+          <caption>
+            {t.charts.valueTable}: {t.charts.validationSummaryTitle}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{t.validation.colStatus}</th>
+              <th scope="col">{t.validation.cases}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((item) => (
+              <tr key={item.status}>
+                <th scope="row">{item.label}</th>
+                <td>{item.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

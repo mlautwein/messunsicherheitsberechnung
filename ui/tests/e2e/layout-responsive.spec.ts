@@ -71,6 +71,40 @@ test.describe("Responsive Shell-Layout", () => {
     await expect(overlay).not.toBeVisible();
   });
 
+  // Regression: Die kompakte BudgetChart in der Ergebnis-Rail rendert eine
+  // visuell versteckte Wertetabelle. Lag `sr-only` direkt auf dem <table>,
+  // klippte das Tabellen-Layout nicht und schob das gesamte Dokument ~520 px
+  // nach rechts — auf JEDER Seite, sobald ein Ergebnis vorlag (sr-only-Wrapper-Fix).
+  for (const width of [1280, 1600]) {
+    test(`${width} px: kein horizontaler Dokument-Overflow nach Berechnung (Rail-Budget)`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 860 });
+      await page.goto("/");
+      await page
+        .getByTestId("first-run-cards")
+        .getByRole("button", { name: "Demo öffnen" })
+        .click();
+      // Client-seitige Navigation hält den In-Memory-Projektentwurf.
+      await page.getByTestId("next-step-card").getByRole("link").click();
+      await page.getByRole("button", { name: /^Berechnen$|Berechnung aktualisieren/ }).first().click();
+      await expect(
+        page
+          .getByRole("complementary", { name: "Ergebnisübersicht" })
+          .getByText("Erweiterte Unsicherheit"),
+      ).toBeVisible({ timeout: 25_000 });
+
+      const overflow = await page.evaluate(() => ({
+        scrollW: document.documentElement.scrollWidth,
+        clientW: document.documentElement.clientWidth,
+      }));
+      expect(
+        overflow.scrollW,
+        `Dashboard darf bei ${width} px nicht horizontal überlaufen (war ${overflow.scrollW} > ${overflow.clientW})`,
+      ).toBeLessThanOrEqual(overflow.clientW + 2);
+    });
+  }
+
   test("1440 px: Rail ist inline ausgeklappt und einklappbar (persistiert)", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");

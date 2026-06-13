@@ -111,37 +111,42 @@ export const BudgetChart = memo(function BudgetChart({
         ))}
       </div>
 
-      <table className={compact ? "sr-only" : "mt-2 w-full text-xs"}>
-        <caption className={compact ? undefined : "sr-only"}>
-          {t.charts.valueTable}: {t.charts.budgetTitle}
-        </caption>
-        <thead>
-          <tr className="text-left text-muted-foreground">
-            <th className="py-1 pr-2 font-medium">{t.charts.budgetComponent}</th>
-            <th className="py-1 pr-2 font-medium">{t.charts.budgetPercent}</th>
-            <th className="py-1 pr-2 font-medium">{t.charts.standardUncertainty}</th>
-            <th className="py-1 font-medium">{t.charts.varianceContribution}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((entry) => (
-            <tr key={entry.key} className="border-t border-border/60">
-              <th scope="row" className="py-1 pr-2 text-left font-normal text-muted-foreground">
-                {entry.label}
-              </th>
-              <td className="py-1 pr-2 text-right font-mono tabular-nums">
-                {entry.percentDisplay} %
-              </td>
-              <td className="py-1 pr-2 text-right font-mono tabular-nums">
-                {entry.standardDisplay} {entry.unit}
-              </td>
-              <td className="py-1 text-right font-mono tabular-nums">
-                {entry.varianceDisplay}
-              </td>
+      {/* In ein Block-Element gewrappt: `sr-only` direkt auf <table> klippt nicht
+          zuverlässig (Tabellen-Intrinsic-Width ignoriert width:1px) und erzeugt
+          sonst horizontalen Seiten-Overflow. */}
+      <div className={compact ? "sr-only" : "mt-2 w-full"}>
+        <table className="w-full text-xs">
+          <caption className="sr-only">
+            {t.charts.valueTable}: {t.charts.budgetTitle}
+          </caption>
+          <thead>
+            <tr className="text-left text-muted-foreground">
+              <th className="py-1 pr-2 font-medium">{t.charts.budgetComponent}</th>
+              <th className="py-1 pr-2 font-medium">{t.charts.budgetPercent}</th>
+              <th className="py-1 pr-2 font-medium">{t.charts.standardUncertainty}</th>
+              <th className="py-1 font-medium">{t.charts.varianceContribution}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {entries.map((entry) => (
+              <tr key={entry.key} className="border-t border-border/60">
+                <th scope="row" className="py-1 pr-2 text-left font-normal text-muted-foreground">
+                  {entry.label}
+                </th>
+                <td className="py-1 pr-2 text-right font-mono tabular-nums">
+                  {entry.percentDisplay} %
+                </td>
+                <td className="py-1 pr-2 text-right font-mono tabular-nums">
+                  {entry.standardDisplay} {entry.unit}
+                </td>
+                <td className="py-1 text-right font-mono tabular-nums">
+                  {entry.varianceDisplay}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 });
