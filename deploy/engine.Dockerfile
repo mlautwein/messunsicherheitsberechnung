@@ -14,6 +14,7 @@ COPY src/Messunsicherheit.Engine.Host/Messunsicherheit.Engine.Host.csproj       
 RUN dotnet restore src/Messunsicherheit.Engine.Host/Messunsicherheit.Engine.Host.csproj
 
 COPY src/ src/
+COPY data/ data/
 RUN dotnet publish src/Messunsicherheit.Engine.Host/Messunsicherheit.Engine.Host.csproj \
     -c Release --no-restore -o /app/publish
 
