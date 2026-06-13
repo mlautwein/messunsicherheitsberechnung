@@ -20,6 +20,7 @@ RUN dotnet publish src/Messunsicherheit.Engine.Host/Messunsicherheit.Engine.Host
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /app/publish .
 COPY data/formulas ./data/formulas
