@@ -6,6 +6,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
+COPY Directory.Build.props .
 COPY src/Messunsicherheit.Domain/Messunsicherheit.Domain.csproj                        src/Messunsicherheit.Domain/
 COPY src/Messunsicherheit.Application/Messunsicherheit.Application.csproj              src/Messunsicherheit.Application/
 COPY src/Messunsicherheit.Infrastructure/Messunsicherheit.Infrastructure.csproj        src/Messunsicherheit.Infrastructure/
