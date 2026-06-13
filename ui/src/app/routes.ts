@@ -8,6 +8,7 @@ export const routes = {
   berechnung: "/berechnung",
   rechenweg: "/rechenweg",
   validierung: "/validierung",
+  vergleich: "/vergleich",
   export: "/export",
   einstellungen: "/einstellungen",
 } as const;

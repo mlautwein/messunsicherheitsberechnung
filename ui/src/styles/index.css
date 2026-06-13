@@ -9,6 +9,42 @@
  */
 @layer base {
   :root {
+    /* Spacing scale */
+    --space-0: 0;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+
+    /* Radius / border / shadow */
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-card: 0.5rem;
+    --radius-control: 0.375rem;
+    --border-subtle: 214 20% 90%;
+    --border-strong: 214 18% 76%;
+    --card-border: 214 20% 86%;
+    --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+    --shadow-overlay: 0 16px 32px -24px rgb(15 23 42 / 0.45);
+
+    /* Typography */
+    --font-size-caption: 0.75rem;
+    --font-size-body: 0.875rem;
+    --font-size-title: 1.25rem;
+    --line-height-tight: 1.2;
+    --line-height-body: 1.5;
+
+    /* Density */
+    --density-card-padding: 1rem;
+    --density-section-gap: 1rem;
+    --density-control-height: 2.25rem;
+    --density-control-height-sm: 2rem;
+    --density-table-cell-y: 0.375rem;
+
     --background: 210 20% 98%;
     --foreground: 215 28% 17%;
 
@@ -44,6 +80,24 @@
     --danger-foreground: 0 0% 100%;
     --success: 152 55% 36%;
     --success-foreground: 152 40% 97%;
+    --neutral: 215 14% 45%;
+    --neutral-foreground: 210 40% 98%;
+    --stale: 35 92% 45%;
+    --stale-foreground: 30 50% 12%;
+    --disconnected: 0 72% 48%;
+    --disconnected-foreground: 0 0% 100%;
+    --pending: 38 92% 50%;
+    --pending-foreground: 30 50% 12%;
+
+    /* Chart palette */
+    --chart-primary: 214 60% 38%;
+    --chart-secondary: 183 54% 35%;
+    --chart-tertiary: 262 42% 50%;
+    --chart-muted: 215 14% 48%;
+    --chart-precision: 214 60% 38%;
+    --chart-bias: 35 92% 45%;
+    --chart-additional: 183 54% 35%;
+    --chart-validation: 262 42% 50%;
 
     --radius: 0.5rem;
   }
@@ -73,6 +127,11 @@
     --border: 215 18% 26%;
     --input: 215 18% 26%;
     --ring: 213 70% 62%;
+    --border-subtle: 215 18% 22%;
+    --border-strong: 215 18% 34%;
+    --card-border: 215 18% 26%;
+    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.2);
+    --shadow-overlay: 0 18px 40px -20px rgb(0 0 0 / 0.7);
 
     --info: 205 75% 60%;
     --info-foreground: 215 35% 12%;
@@ -82,6 +141,23 @@
     --danger-foreground: 0 0% 100%;
     --success: 152 50% 52%;
     --success-foreground: 152 40% 10%;
+    --neutral: 215 16% 66%;
+    --neutral-foreground: 215 35% 12%;
+    --stale: 38 92% 58%;
+    --stale-foreground: 30 50% 10%;
+    --disconnected: 0 70% 62%;
+    --disconnected-foreground: 0 0% 100%;
+    --pending: 38 92% 58%;
+    --pending-foreground: 30 50% 10%;
+
+    --chart-primary: 213 70% 62%;
+    --chart-secondary: 184 58% 54%;
+    --chart-tertiary: 262 58% 68%;
+    --chart-muted: 215 16% 66%;
+    --chart-precision: 213 70% 62%;
+    --chart-bias: 38 92% 58%;
+    --chart-additional: 184 58% 54%;
+    --chart-validation: 262 58% 68%;
   }
 }
 
@@ -101,5 +177,51 @@
   /* Tabellarische Ziffern fuer ausgerichtete Messwerte. */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * Kompaktmodus (docs/17 §2.5, Teil A5): wird über `data-density="compact"`
+ * an der LayoutShell aktiviert (ui-store, persistiert). Reduziert Karten-
+ * Paddings, Tabellenzeilenhöhen und Listenabstände für kleine Displays.
+ * Die Selektoren zielen auf die stabilen Tailwind-Utility-Klassen der
+ * eigenen Komponenten (card.tsx: p-4; Editoren: py-2/py-2.5).
+ */
+@layer components {
+  [data-density="compact"] {
+    --density-card-padding: 0.75rem;
+    --density-section-gap: 0.625rem;
+    --density-control-height: 2rem;
+    --density-control-height-sm: 1.75rem;
+    --density-table-cell-y: 0.25rem;
+  }
+
+  [data-density="compact"] .p-4 {
+    padding: 0.625rem;
+  }
+  [data-density="compact"] .p-6 {
+    padding: 1rem;
+  }
+  [data-density="compact"] .pt-0 {
+    padding-top: 0;
+  }
+  [data-density="compact"] th,
+  [data-density="compact"] td {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+  [data-density="compact"] .py-2 {
+    padding-top: 0.3125rem;
+    padding-bottom: 0.3125rem;
+  }
+  [data-density="compact"] .py-2\.5 {
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+  }
+  [data-density="compact"] .space-y-4 > * + * {
+    margin-top: 0.625rem;
+  }
+  [data-density="compact"] .space-y-3 > * + * {
+    margin-top: 0.5rem;
   }
 }

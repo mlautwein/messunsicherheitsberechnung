@@ -13,7 +13,12 @@ const badgeVariants = cva(
         info: "border-transparent bg-info text-info-foreground",
         warning: "border-transparent bg-warning text-warning-foreground",
         danger: "border-transparent bg-danger text-danger-foreground",
+        error: "border-transparent bg-danger text-danger-foreground",
         success: "border-transparent bg-success text-success-foreground",
+        neutral: "border-transparent bg-neutral text-neutral-foreground",
+        stale: "border-transparent bg-stale text-stale-foreground",
+        disconnected: "border-transparent bg-disconnected text-disconnected-foreground",
+        pending: "border-transparent bg-pending text-pending-foreground",
       },
     },
     defaultVariants: {

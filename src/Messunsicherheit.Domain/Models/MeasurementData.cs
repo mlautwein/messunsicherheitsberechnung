@@ -46,6 +46,8 @@ public sealed record AdditionalUncertaintyComponent
     public double StandardUncertainty { get; init; }
     public string Unit { get; init; } = "";
     public string Distribution { get; init; } = "";
+    public double? Divisor { get; init; }
+    public double? DegreesOfFreedom { get; init; }
     public string Source { get; init; } = "";
 }
 
@@ -57,4 +59,3 @@ public sealed record ResultContext
     public double? ReportingLimit { get; init; }
     public int DecimalPlaces { get; init; }
 }
-

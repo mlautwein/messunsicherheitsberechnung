@@ -5,9 +5,12 @@ import type {
   ReferenceMeasurement,
 } from "@/schemas";
 import { DataTableEditor, type DataTableColumn } from "@/components/DataTableEditor";
+import { HelpBox } from "@/components/HelpBox";
+import { InfoTip } from "@/components/InfoTip";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { parseDecimalInput } from "@/shared/lib/number-format";
+import { useT } from "@/shared/i18n";
 
 interface BiasDataEditorProps {
   value: BiasDataSet;
@@ -63,6 +66,7 @@ function normalizeForMode(data: BiasDataSet, mode: BiasDataMode): BiasDataSet {
 }
 
 export function BiasDataEditor({ value, onChange }: BiasDataEditorProps) {
+  const t = useT();
   const references = value.references ?? [];
   const n = references.reduce((sum, reference) => sum + reference.observedValues.length, 0);
 
@@ -75,33 +79,58 @@ export function BiasDataEditor({ value, onChange }: BiasDataEditorProps) {
       <section className="space-y-3 rounded-md border border-border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold">Bias-/Referenzdaten</h2>
-            <p className="text-xs text-muted-foreground">n beobachtete Werte = {n}</p>
+            <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold">
+              {t.editors.bias.title}
+              <InfoTip label={t.help.bias.modes[value.mode].title}>
+                {t.help.bias.modes[value.mode].body.intro}
+              </InfoTip>
+            </h2>
+            <p className="text-xs text-muted-foreground">{t.editors.bias.count(n)}</p>
           </div>
           <ModeButtons
-            label="Bias-Datenmodus"
+            label={t.editors.bias.modeLabel}
             modes={MODES}
             value={value.mode}
             onChange={setMode}
           />
         </div>
 
+        <HelpBox
+          id={`bias-mode-${value.mode}`}
+          title={t.help.bias.modes[value.mode].title}
+          body={t.help.bias.modes[value.mode].body}
+          defaultCollapsed
+          className="bg-background/60"
+        />
+
         <div className="grid gap-3 sm:grid-cols-[minmax(10rem,16rem)_1fr]">
           <label className="space-y-1 text-sm">
-            <span className="font-medium">Einheit</span>
+            <span className="font-medium">{t.editors.unit}</span>
             <Input
-              aria-label="Bias Einheit"
+              aria-label={t.editors.bias.unitAria}
               value={value.unit ?? ""}
               onChange={(event) => onChange({ ...value, unit: event.target.value })}
             />
           </label>
           <div className="space-y-1">
-            <p className="text-sm font-medium">Korrekturmodus</p>
+            <p className="inline-flex items-center gap-1.5 text-sm font-medium">
+              {t.editors.bias.correctionMode}
+              <InfoTip label={t.help.bias.correctionMode.title}>
+                {t.help.bias.correctionMode.body.intro}
+              </InfoTip>
+            </p>
             <ModeButtons
-              label="Korrekturmodus"
+              label={t.editors.bias.correctionMode}
               modes={CORRECTION_MODES}
               value={value.correctionMode}
               onChange={setCorrectionMode}
+            />
+            <HelpBox
+              id="bias-correction-mode"
+              title={t.help.bias.correctionMode.title}
+              body={t.help.bias.correctionMode.body}
+              defaultCollapsed
+              className="mt-2 bg-background/60"
             />
           </div>
         </div>
@@ -109,7 +138,7 @@ export function BiasDataEditor({ value, onChange }: BiasDataEditorProps) {
 
       {value.mode === "None" ? (
         <p className="rounded-md border border-border bg-muted/30 p-3 text-sm text-muted-foreground">
-          Keine Bias-/Referenzdaten aktiv. Es werden keine Referenzwerte im Frontend abgeleitet.
+          {t.editors.bias.noneActive}
         </p>
       ) : (
         <ReferencesEditor
@@ -146,6 +175,7 @@ function ModeButtons<T extends string>({
           aria-checked={mode === value}
           onClick={() => onChange(mode)}
         >
+          {/* Vertrags-Token, bleibt verbatim sichtbar. */}
           {mode}
         </Button>
       ))}
@@ -160,31 +190,32 @@ function ReferencesEditor({
   references: ReferenceMeasurement[];
   onChange: (references: ReferenceMeasurement[]) => void;
 }) {
+  const t = useT();
   const columns: DataTableColumn<ReferenceMeasurement>[] = [
     {
       key: "name",
-      header: "Referenz",
+      header: t.editors.bias.referenceHeader,
       get: (row) => row.name ?? "",
       set: (row, raw) => ({ ...row, name: raw }),
-      ariaLabel: (index) => `Referenz ${index + 1} Name`,
+      ariaLabel: (index) => t.editors.bias.referenceNameAria(index + 1),
     },
     {
       key: "observedValues",
-      header: "beobachtete Werte",
+      header: t.editors.bias.observedHeader,
       get: (row) => formatNumberList(row.observedValues),
       set: (row, raw) => ({ ...row, observedValues: parseNumberList(raw) }),
-      ariaLabel: (index) => `Referenz ${index + 1} beobachtete Werte`,
+      ariaLabel: (index) => t.editors.bias.observedAria(index + 1),
     },
     {
       key: "referenceValue",
-      header: "Referenzwert",
+      header: t.editors.bias.referenceValueHeader,
       kind: "number",
       get: (row) => row.referenceValue,
       set: (row, raw) => {
         const next = parseNumber(raw);
         return next === null ? row : { ...row, referenceValue: next };
       },
-      ariaLabel: (index) => `Referenz ${index + 1} Referenzwert`,
+      ariaLabel: (index) => t.editors.bias.referenceValueAria(index + 1),
     },
     {
       key: "referenceStandardUncertainty",
@@ -195,14 +226,14 @@ function ReferencesEditor({
         const next = parseNumber(raw);
         return next === null ? row : { ...row, referenceStandardUncertainty: next };
       },
-      ariaLabel: (index) => `Referenz ${index + 1} u_ref`,
+      ariaLabel: (index) => t.editors.bias.uRefAria(index + 1),
     },
     {
       key: "unit",
-      header: "Einheit",
+      header: t.editors.unit,
       get: (row) => row.unit ?? "",
       set: (row, raw) => ({ ...row, unit: raw }),
-      ariaLabel: (index) => `Referenz ${index + 1} Einheit`,
+      ariaLabel: (index) => t.editors.bias.unitAriaRow(index + 1),
     },
     {
       key: "n",
@@ -214,7 +245,7 @@ function ReferencesEditor({
 
   return (
     <DataTableEditor
-      title="Referenzmessungen"
+      title={t.editors.bias.referencesTitle}
       rows={references}
       columns={columns}
       createRow={() => ({
@@ -226,33 +257,34 @@ function ReferencesEditor({
       })}
       getRowKey={(_, index) => `reference-${index}`}
       onRowsChange={onChange}
-      addLabel="Referenz hinzufuegen"
+      addLabel={t.editors.bias.addReference}
     />
   );
 }
 
 function StructuralNotes({ data }: { data: BiasDataSet }) {
+  const t = useT();
   const notes: string[] = [];
   const references = data.references ?? [];
 
   if (data.mode === "SingleReference" && references.length > 1) {
-    notes.push("SingleReference sollte strukturell genau eine Referenz enthalten.");
+    notes.push(t.editors.bias.noteSingleOne);
   }
   if (data.mode !== "None" && references.length === 0) {
-    notes.push("Fuer den gewaehlten Modus sind Referenzmessungen zu erfassen.");
+    notes.push(t.editors.bias.noteRequired);
   }
   if (references.some((reference) => (reference.name ?? "").trim() === "")) {
-    notes.push("Referenzen ohne Namen sind strukturell unvollstaendig.");
+    notes.push(t.editors.bias.noteUnnamed);
   }
   if (references.some((reference) => reference.observedValues.length === 0)) {
-    notes.push("Referenzen ohne beobachtete Werte sind strukturell unvollstaendig.");
+    notes.push(t.editors.bias.noteNoObserved);
   }
 
   if (notes.length === 0) return null;
 
   return (
     <div className="rounded-md border border-warning/40 bg-warning/10 p-3 text-xs">
-      <p className="font-medium">Strukturelle Hinweise</p>
+      <p className="font-medium">{t.editors.structuralNotesTitle}</p>
       <ul className="mt-1 list-disc pl-4">
         {notes.map((note) => (
           <li key={note}>{note}</li>

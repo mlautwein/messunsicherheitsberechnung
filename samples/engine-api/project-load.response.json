@@ -38,6 +38,7 @@
         "uncertaintyMode": "Auto"
       },
       "calculationProfileId": "iso-11352-2025",
+      "methodKind": "TopDown",
       "precisionData": {
         "mode": "Replicates",
         "replicates": [

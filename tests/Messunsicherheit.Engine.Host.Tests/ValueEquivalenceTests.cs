@@ -44,6 +44,7 @@ public sealed class ValueEquivalenceTests
         Assert.Equal(direct.CombinedStandardUncertainty, engineResult.CombinedStandardUncertainty, 12);
         Assert.Equal(direct.ExpandedUncertainty, engineResult.ExpandedUncertainty, 12);
         Assert.Equal(direct.ReportedValue, engineResult.ReportedValue, 12);
+        Assert.Equal(UncertaintyMethodKind.TopDown, engineResult.MethodKind);
         Assert.Equal(direct.ReportedStandardUncertainty, engineResult.ReportedStandardUncertainty, 12);
         Assert.Equal(direct.ReportedExpandedUncertainty, engineResult.ReportedExpandedUncertainty, 12);
         Assert.Equal(direct.AbsoluteUncertainty, engineResult.AbsoluteUncertainty, 12);
@@ -65,7 +66,11 @@ public sealed class ValueEquivalenceTests
         var (result, _) = await engine.CalculateAsync(project, CancellationToken.None);
 
         var response = EngineResponse<CalculateResponse>.Ok(
-            new CalculateResponse(result, new ProfileHeader("iso-11352-2025", "ISO 11352:2025", "ISO"), result.Warnings));
+            new CalculateResponse(
+                result,
+                new ProfileHeader("iso-11352-2025", "ISO 11352:2025", "ISO"),
+                result.Warnings,
+                EngineResponseMetadata.BuildContributions(project, result)));
         var serialized = JsonSerializer.Serialize(response, EngineSerialization.Options);
 
         Assert.DoesNotContain("10,", serialized); // keine deutsch-/europaische Kommazahl

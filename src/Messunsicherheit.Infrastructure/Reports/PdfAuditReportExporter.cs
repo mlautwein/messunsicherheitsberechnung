@@ -34,6 +34,7 @@ public sealed class PdfAuditReportExporter : IReportExporter
             $"Parameter/Matrix: {report.Project.Method.Parameter} / {report.Project.Method.Matrix}",
             $"Profil: {report.ProfileDisplayName}",
             $"Profilbasis: {report.ProfileBasis}",
+            $"Methodenart: {report.Result.MethodKind}",
             "",
             "Ergebnis",
             $"Wert: {FormatNumber(report.Result.ReportedValue)} {report.Result.Unit}",

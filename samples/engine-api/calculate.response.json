@@ -7,6 +7,7 @@
   "result": {
     "result": {
       "calculationProfileId": "iso-11352-2025",
+      "methodKind": "TopDown",
       "precisionStandardUncertainty": 0.1633,
       "biasStandardUncertainty": 0.2141,
       "biasResidualStandardUncertainty": 0.0764,
@@ -158,6 +159,24 @@
         "code": "bias.too-few-values",
         "severity": "Warning",
         "message": "Biasdaten enthalten 3 Werte; Profil fordert mindestens 6."
+      }
+    ],
+    "contributions": [
+      {
+        "id": "precision",
+        "label": "Praezision",
+        "category": "precision",
+        "standardUncertainty": 0.1633,
+        "varianceContribution": 0.02666689,
+        "relativeContributionPercent": 36.77902564901793
+      },
+      {
+        "id": "bias",
+        "label": "Bias",
+        "category": "bias",
+        "standardUncertainty": 0.2141,
+        "varianceContribution": 0.04583881000000001,
+        "relativeContributionPercent": 63.22097435098206
       }
     ]
   },

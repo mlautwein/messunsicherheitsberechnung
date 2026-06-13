@@ -90,6 +90,10 @@
       "properties": {
         "name": { "type": "string" },
         "calculationProfileId": { "type": "string" },
+        "methodKind": {
+          "type": "string",
+          "enum": ["TopDown", "GumGuf", "GumMonteCarlo", "Hybrid"]
+        },
         "method": { "type": "object" },
         "precisionData": { "type": "object" },
         "biasData": { "type": "object" },

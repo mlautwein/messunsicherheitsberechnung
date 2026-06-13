@@ -1,4 +1,5 @@
 using Messunsicherheit.Application.Validation;
+using System.Text.Json.Nodes;
 using Xunit;
 
 namespace Messunsicherheit.Engine.Host.Tests;
@@ -22,6 +23,8 @@ public sealed class EngineApiSchemaTests
         new object[] { "validate.response.json", "validate.response.schema.json" },
         new object[] { "export-report.request.json", "export-report.request.schema.json" },
         new object[] { "export-report.response.json", "export-report.response.schema.json" },
+        new object[] { "render-report.request.json", "render-report.request.schema.json" },
+        new object[] { "render-report.response.json", "render-report.response.schema.json" },
         new object[] { "project-load.request.json", "project-load.request.schema.json" },
         new object[] { "project-load.response.json", "project-load.response.schema.json" },
         new object[] { "project-save.request.json", "project-save.request.schema.json" },
@@ -60,5 +63,33 @@ public sealed class EngineApiSchemaTests
         var errors = ValidationSchemaValidator.Validate(instance, bundledSchema);
 
         Assert.True(errors.Count == 0, $"{sampleFile} verletzt error.response.schema.json:\n{string.Join("\n", errors)}");
+    }
+
+    [Fact]
+    public void CalculateRequestSchema_AllowsGumPreparationFieldsAdditively()
+    {
+        var root = JsonNode.Parse(File.ReadAllText(EngineApiPaths.Sample("calculate.request.json")))!.AsObject();
+        var project = root["project"]!.AsObject();
+        project["methodKind"] = "Hybrid";
+        project["additionalComponents"] = new JsonArray
+        {
+            new JsonObject
+            {
+                ["name"] = "Kalibrierschein",
+                ["standardUncertainty"] = 0.02,
+                ["unit"] = "mg/L",
+                ["distribution"] = "rectangular",
+                ["divisor"] = 1.7320508075688772,
+                ["degreesOfFreedom"] = 20,
+                ["source"] = "GUM-Vorphase"
+            }
+        };
+        var bundledSchema = SchemaBundler.Bundle(
+            EngineApiPaths.Schema("calculate.request.schema.json"),
+            EngineApiPaths.CommonSchema);
+
+        var errors = ValidationSchemaValidator.Validate(root.ToJsonString(), bundledSchema);
+
+        Assert.True(errors.Count == 0, $"GUM-Vorphase-Felder verletzen calculate.request.schema.json:\n{string.Join("\n", errors)}");
     }
 }

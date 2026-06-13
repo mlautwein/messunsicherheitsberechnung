@@ -2,11 +2,14 @@ import { ShieldCheck } from "lucide-react";
 import type { ValidationReport, ValidationRunResult, MetricComparison } from "@/schemas";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { EmptyState } from "@/components/EmptyState";
+import { useT, tokenLabel } from "@/shared/i18n";
 
 /**
- * Zeigt einen Validierungsbericht der Engine (Suite + Faelle).
- * Pass/Fail/Invalid stammen ausschliesslich aus dem Engine-Report; die UI
+ * Zeigt einen Validierungsbericht der Engine (Suite + Fälle).
+ * Pass/Fail/Invalid stammen ausschließlich aus dem Engine-Report; die UI
  * bewertet nichts und rechnet nichts nach. Zahlen werden verbatim gerendert.
+ * Status-Tokens werden nur als Anzeige-Label lokalisiert; der Originaltoken
+ * bleibt im title-Attribut sichtbar (docs/17 §5.4).
  */
 interface ValidationRunViewProps {
   report?: ValidationReport | null;
@@ -35,13 +38,10 @@ function countStatuses(results: ValidationRunResult[]) {
 }
 
 export function ValidationRunView({ report }: ValidationRunViewProps) {
+  const t = useT();
   if (!report) {
     return (
-      <EmptyState
-        icon={ShieldCheck}
-        title="Noch keine Validierung"
-        description="Validierung ausfuehren, um Ergebnisse zu sehen."
-      />
+      <EmptyState icon={ShieldCheck} title={t.validation.emptyRunTitle} description={t.validation.emptyRunHint} />
     );
   }
 
@@ -51,19 +51,22 @@ export function ValidationRunView({ report }: ValidationRunViewProps) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={statusVariant(report.status)}>{report.status}</Badge>
+        <Badge variant={statusVariant(report.status)} title={report.status}>
+          {tokenLabel(t, report.status)}
+        </Badge>
         {report.suiteName ? (
           <span className="text-sm text-muted-foreground">{report.suiteName}</span>
         ) : null}
         <span className="text-xs text-muted-foreground">
-          {report.results.length} Faelle · {counts.passed} Passed · {counts.failed} Failed ·{" "}
-          {counts.invalid} Invalid
+          {t.validation.casesCount(report.results.length)} · {counts.passed}{" "}
+          {tokenLabel(t, "Passed")} · {counts.failed} {tokenLabel(t, "Failed")} · {counts.invalid}{" "}
+          {tokenLabel(t, "Invalid")}
         </span>
       </div>
 
       {schemaErrors.length > 0 ? (
-        <div className="rounded-md border border-danger/40 bg-danger/10 p-2 text-xs">
-          <p className="font-medium">Schema-Fehler</p>
+        <div role="alert" className="rounded-md border border-danger/40 bg-danger/10 p-2 text-xs">
+          <p className="font-medium">{t.validation.schemaErrors}</p>
           <ul className="list-disc pl-4">
             {schemaErrors.map((e, i) => (
               <li key={i}>{e}</li>
@@ -79,55 +82,59 @@ export function ValidationRunView({ report }: ValidationRunViewProps) {
       </ul>
 
       {/* Exporthinweis: Report ist vorhanden (reportId); Bericht-Erzeugung via Engine. */}
-      <p className="text-xs text-muted-foreground">
-        Report-ID: <span className="font-mono">{report.reportId}</span> · erzeugt {report.generatedAt}
+      <p className="font-mono text-xs text-muted-foreground">
+        {t.validation.reportIdLine(report.reportId, report.generatedAt)}
       </p>
     </div>
   );
 }
 
 function CaseRow({ c }: { c: ValidationRunResult }) {
+  const t = useT();
   return (
     <li className="space-y-2 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={statusVariant(c.status)}>{c.status}</Badge>
+        <Badge variant={statusVariant(c.status)} title={c.status}>
+          {tokenLabel(t, c.status)}
+        </Badge>
         <span className="text-sm font-medium">{c.caseName ?? c.caseId}</span>
         {c.sourceReference ? (
           <code className="text-xs text-muted-foreground">{c.sourceReference}</code>
         ) : null}
       </div>
-      {c.invalidReason ? <p className="text-xs text-danger">{c.invalidReason}</p> : null}
+      {c.invalidReason ? <p role="alert" className="text-xs text-danger">{c.invalidReason}</p> : null}
       {c.missingWarningCodes && c.missingWarningCodes.length > 0 ? (
         <p className="text-xs text-muted-foreground">
-          Fehlende Warnungen: {c.missingWarningCodes.join(", ")}
+          {t.validation.missingWarnings}: {c.missingWarningCodes.join(", ")}
         </p>
       ) : null}
-      <MetricTable title="Endergebnisse (Soll/Ist)" metrics={c.finalResults} />
-      <MetricTable title="Zwischenergebnisse (Soll/Ist)" metrics={c.intermediateResults} />
-      <MetricTable title="Metriken (Soll/Ist)" metrics={c.metrics} />
+      <MetricTable title={t.validation.finalResults} metrics={c.finalResults} />
+      <MetricTable title={t.validation.intermediateResults} metrics={c.intermediateResults} />
+      <MetricTable title={t.validation.metrics} metrics={c.metrics} />
     </li>
   );
 }
 
 function MetricTable({ title, metrics }: { title: string; metrics?: MetricComparison[] }) {
+  const t = useT();
   if (!metrics || metrics.length === 0) return null;
   return (
     <div>
       <p className="mb-1 text-xs font-medium text-muted-foreground">{title}</p>
-      <table className="w-full text-xs">
+      <table className="w-full text-xs" aria-label={title}>
         <thead>
           <tr className="text-left text-muted-foreground">
-            <th className="font-medium">Name</th>
-            <th className="font-medium">Soll</th>
-            <th className="font-medium">Ist</th>
-            <th className="font-medium">Einheit</th>
-            <th className="font-medium">Status</th>
+            <th scope="col" className="font-medium">{t.validation.colName}</th>
+            <th scope="col" className="font-medium">{t.validation.colExpected}</th>
+            <th scope="col" className="font-medium">{t.validation.colActual}</th>
+            <th scope="col" className="font-medium">{t.validation.colUnit}</th>
+            <th scope="col" className="font-medium">{t.validation.colStatus}</th>
           </tr>
         </thead>
         <tbody className="font-mono tabular-nums">
           {metrics.map((m, i) => (
             <tr key={`${m.name ?? ""}-${i}`}>
-              <td>{m.name ?? ""}</td>
+              <th scope="row" className="text-left font-normal">{m.name ?? ""}</th>
               <td>{m.expected ?? ""}</td>
               <td>{m.actualText ?? m.actual ?? ""}</td>
               <td>{m.unit ?? ""}</td>

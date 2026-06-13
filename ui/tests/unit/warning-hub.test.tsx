@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { WarningHub } from "@/app/layout/WarningHub";
+import { WarningPanel } from "@/components/WarningPanel";
 import { useUiStore } from "@/stores/ui-store";
 import { useCalculationStore } from "@/stores/calculation-store";
 import { calculateResponseFixture } from "../fixtures";
@@ -26,5 +27,23 @@ describe("WarningHub", () => {
     useUiStore.setState({ warningHubOpen: true });
     render(<WarningHub />);
     expect(screen.getByText("precision.too-few-values")).toBeInTheDocument();
+  });
+
+  it("zeigt Engine-Text verbatim und UI-Empfehlung nur als Zusatz", () => {
+    render(
+      <WarningPanel
+        warnings={[
+          {
+            code: "validation.custom-check",
+            message: "ENGINE ORIGINAL MESSAGE",
+            severity: "Warning",
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("ENGINE ORIGINAL MESSAGE")).toBeInTheDocument();
+    expect(screen.getByText(/Empfehlung:/)).toBeInTheDocument();
+    expect(screen.getByText(/Validierungsbericht öffnen/)).toBeInTheDocument();
   });
 });

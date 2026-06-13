@@ -8,11 +8,13 @@ import type {
   ExplainResponse,
   ValidateResponse,
   ExportReportResponse,
+  RenderReportResponse,
   LoadResponse,
   SaveResponse,
   UncertaintyProject,
   UiMetadata,
   EngineInfo,
+  ReportVariant,
 } from "@/schemas";
 import { request, type RequestOptions } from "./engine-client";
 
@@ -30,6 +32,7 @@ export interface VersionInfo {
 }
 
 export type ReportFormat = "json" | "pdf" | "csv";
+export type { ReportVariant };
 
 export function getHealth(opts?: RequestOptions): Promise<HealthInfo> {
   return request<HealthInfo>("health", undefined, opts);
@@ -66,6 +69,15 @@ export function exportReport(
   opts?: RequestOptions,
 ): Promise<ExportReportResponse> {
   return request<ExportReportResponse>("export-report", { project, format, path }, opts);
+}
+
+export function renderReport(
+  project: UncertaintyProject,
+  format: ReportFormat,
+  variant: ReportVariant,
+  opts?: RequestOptions,
+): Promise<RenderReportResponse> {
+  return request<RenderReportResponse>("render-report", { project, format, variant }, opts);
 }
 
 export function loadProject(path: string, opts?: RequestOptions): Promise<LoadResponse> {

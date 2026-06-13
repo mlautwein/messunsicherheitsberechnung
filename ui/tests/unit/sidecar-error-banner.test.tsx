@@ -32,7 +32,7 @@ describe("SidecarErrorBanner", () => {
     expect(screen.getByText("/tmp/engine-host")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Einstellungen" })).toHaveAttribute("href", "/einstellungen");
 
-    await userEvent.click(screen.getByRole("button", { name: /Retry/i }));
+    await userEvent.click(screen.getByRole("button", { name: /Erneut versuchen/i }));
     expect(useEngineSidecarStore.getState().retryNonce).toBe(1);
   });
 });

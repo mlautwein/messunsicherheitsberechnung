@@ -45,9 +45,9 @@ describe("MRU-Projektliste", () => {
     await waitFor(() =>
       expect(screen.getAllByText(project.name as string).length).toBeGreaterThan(0),
     );
-    expect(screen.getByRole("button", { name: /Projekt oeffnen Synthetisches Beispielprojekt/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Projekt öffnen Synthetisches Beispielprojekt/ })).toBeInTheDocument();
     expect(screen.getByText("/p.json")).toBeInTheDocument();
-    expect(screen.getByText("Geoeffnet")).toBeInTheDocument();
+    expect(screen.getByText("Geöffnet")).toBeInTheDocument();
   });
 
   it("Projekt speichern aktualisiert die zuletzt gespeicherten Projekte", async () => {

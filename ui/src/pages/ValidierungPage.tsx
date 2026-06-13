@@ -1,14 +1,14 @@
-import { PageHeader } from "@/components/PageHeader";
-import { ValidationPanel } from "@/features/validation";
+import { PageLayout } from "@/components/PageLayout";
+import { HelpBox } from "@/components/HelpBox";
+import { ValidationPanel } from "@/features/validation/components/ValidationPanel";
+import { useT } from "@/shared/i18n";
 
 export function ValidierungPage() {
+  const t = useT();
   return (
-    <div className="max-w-5xl">
-      <PageHeader
-        title="Validierung"
-        subtitle="Inline- und Referenzvalidierung ueber die Engine ausfuehren."
-      />
+    <PageLayout variant="editor" title={t.validation.title} subtitle={t.validation.subtitle}>
+      <HelpBox id="validation" title={t.help.validation.title} body={t.help.validation.body} />
       <ValidationPanel />
-    </div>
+    </PageLayout>
   );
 }

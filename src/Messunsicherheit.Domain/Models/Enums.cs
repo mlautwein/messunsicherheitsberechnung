@@ -36,10 +36,17 @@ public enum UncertaintyMode
     Auto
 }
 
+public enum UncertaintyMethodKind
+{
+    TopDown,
+    GumGuf,
+    GumMonteCarlo,
+    Hybrid
+}
+
 public enum WarningSeverity
 {
     Info,
     Warning,
     Error
 }
-

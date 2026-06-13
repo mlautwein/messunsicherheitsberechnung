@@ -1,34 +1,8 @@
 /**
- * Zentrale deutsche UI-Texte (Phase 2.1, minimal).
- * Spaeter optional auf i18next umstellbar; die Berechnung bleibt davon unberuehrt.
+ * Legacy-Alias auf den deutschen Katalog.
+ *
+ * @deprecated Komponenten nutzen `useT()` aus `@/shared/i18n` (Live-Umschaltung
+ * DE/EN). Dieser Alias bleibt nur für nicht sprachabhängige Verwendungen
+ * (z. B. Test-Fixtures) erhalten und zeigt immer auf die Quellsprache.
  */
-export const strings = {
-  appName: "Messunsicherheit",
-  nav: {
-    dashboard: "Dashboard",
-    projekt: "Projekt",
-    praezision: "Praezision",
-    bias: "Bias / Referenz",
-    berechnung: "Berechnung",
-    rechenweg: "Rechenweg",
-    validierung: "Validierung",
-    export: "Export",
-    einstellungen: "Einstellungen",
-  },
-  navGroups: {
-    workspace: "Arbeitsbereich",
-    projekt: "Projekt",
-    auswertung: "Auswertung",
-    ausgabe: "Ausgabe",
-    system: "System",
-  },
-  shell: {
-    noProject: "Kein Projekt geladen",
-    resultRailEmpty: "Noch kein Ergebnis",
-    resultRailHint: "Ergebnis erscheint nach der Berechnung.",
-    warningsEmpty: "Keine Warnungen",
-    engineConnected: "Engine verbunden",
-    engineConnecting: "Verbindung wird hergestellt …",
-    engineDisconnected: "Engine getrennt",
-  },
-} as const;
+export { de as strings } from "./messages.de";

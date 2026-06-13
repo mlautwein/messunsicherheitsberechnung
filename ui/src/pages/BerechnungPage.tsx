@@ -1,11 +1,22 @@
-import { PageHeader } from "@/components/PageHeader";
-import { CalculationPanel } from "@/features/calculation";
+import { PageLayout } from "@/components/PageLayout";
+import { HelpBox } from "@/components/HelpBox";
+import { MethodKindBadge } from "@/components/MethodKindBadge";
+import { CalculationPanel } from "@/features/calculation/components/CalculationPanel";
+import { useT } from "@/shared/i18n";
+import { useProjectStore } from "@/stores/project-store";
 
 export function BerechnungPage() {
+  const t = useT();
+  const project = useProjectStore((s) => s.project);
   return (
-    <div className="max-w-2xl">
-      <PageHeader title="Berechnung" subtitle="Messunsicherheit mit der Engine berechnen." />
+    <PageLayout
+      variant="form"
+      title={t.calculation.title}
+      subtitle={t.calculation.subtitle}
+      actions={project ? <MethodKindBadge kind={project.methodKind} /> : undefined}
+    >
+      <HelpBox id="calculation" title={t.help.calculation.title} body={t.help.calculation.body} />
       <CalculationPanel />
-    </div>
+    </PageLayout>
   );
 }

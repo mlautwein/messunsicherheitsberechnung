@@ -82,7 +82,12 @@ public static class HttpHost
                 var request = await ReadJsonAsync<CalculateRequest>(ctx, ctx.RequestAborted)
                     ?? throw new ArgumentException("Body ist erforderlich (CalculateRequest).");
                 var (result, profile) = await engine.CalculateAsync(request.Project, ctx.RequestAborted);
-                return EngineResponse<CalculateResponse>.Ok(new CalculateResponse(result, ToHeader(profile), result.Warnings));
+                var profileHeader = ToHeader(profile);
+                return EngineResponse<CalculateResponse>.Ok(new CalculateResponse(
+                    result,
+                    profileHeader,
+                    result.Warnings,
+                    EngineResponseMetadata.BuildContributions(request.Project, result)));
             });
         });
 
@@ -148,6 +153,17 @@ public static class HttpHost
                     ?? throw new ArgumentException("Body ist erforderlich (ExportReportRequest).");
                 var response = await engine.ExportReportAsync(request.Project, request.Format, request.Path, ctx.RequestAborted);
                 return EngineResponse<ExportReportResponse>.Ok(response);
+            });
+        });
+
+        app.MapPost("/v1/reports:render", async (HttpContext ctx, EngineService engine) =>
+        {
+            await RunAsync(ctx, async () =>
+            {
+                var request = await ReadJsonAsync<RenderReportRequest>(ctx, ctx.RequestAborted)
+                    ?? throw new ArgumentException("Body ist erforderlich (RenderReportRequest).");
+                var response = await engine.RenderReportAsync(request.Project, request.Format, request.Variant, ctx.RequestAborted);
+                return EngineResponse<RenderReportResponse>.Ok(response);
             });
         });
 

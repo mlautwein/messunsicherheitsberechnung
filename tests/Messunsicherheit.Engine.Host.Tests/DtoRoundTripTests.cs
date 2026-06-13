@@ -34,8 +34,42 @@ public sealed class DtoRoundTripTests
         Assert.NotNull(roundtripped);
         Assert.Equal(project.Id, roundtripped!.Id);
         Assert.Equal(project.CalculationProfileId, roundtripped.CalculationProfileId);
+        Assert.Equal(UncertaintyMethodKind.TopDown, roundtripped.MethodKind);
         Assert.Equal(project.Method.Unit, roundtripped.Method.Unit);
         Assert.Equal(project.PrecisionData.Replicates, roundtripped.PrecisionData.Replicates);
+    }
+
+    [Fact]
+    public void GumPreparationFields_RoundtripWithoutCalculation()
+    {
+        var json = File.ReadAllText(ExampleProjectPath);
+        var project = JsonSerializer.Deserialize<UncertaintyProject>(json, JsonSerialization.Options)! with
+        {
+            MethodKind = UncertaintyMethodKind.Hybrid,
+            AdditionalComponents =
+            [
+                new AdditionalUncertaintyComponent
+                {
+                    Name = "Kalibrierschein",
+                    StandardUncertainty = 0.02,
+                    Unit = "mg/L",
+                    Distribution = "rectangular",
+                    Divisor = Math.Sqrt(3.0),
+                    DegreesOfFreedom = 20,
+                    Source = "GUM-Vorphase"
+                }
+            ]
+        };
+
+        var serialized = JsonSerializer.Serialize(project, EngineSerialization.Options);
+        var roundtripped = JsonSerializer.Deserialize<UncertaintyProject>(serialized, EngineSerialization.Options);
+
+        Assert.NotNull(roundtripped);
+        Assert.Equal(UncertaintyMethodKind.Hybrid, roundtripped!.MethodKind);
+        var component = Assert.Single(roundtripped.AdditionalComponents);
+        Assert.Equal("rectangular", component.Distribution);
+        Assert.Equal(Math.Sqrt(3.0), component.Divisor);
+        Assert.Equal(20, component.DegreesOfFreedom);
     }
 
     [Fact]

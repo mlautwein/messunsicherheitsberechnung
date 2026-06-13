@@ -35,17 +35,17 @@ describe("Projekt-Wizard Integration", () => {
     fireEvent.click(screen.getByRole("radio", { name: "MultipleReferences" }));
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
 
-    fireEvent.click(screen.getByRole("button", { name: /Gruppe hinzufuegen/ }));
-    fireEvent.change(screen.getByLabelText("Praezisionsgruppe 1"), {
+    fireEvent.click(screen.getByRole("button", { name: /Gruppe hinzufügen/ }));
+    fireEvent.change(screen.getByLabelText("Präzisionsgruppe 1"), {
       target: { value: "Serie 1" },
     });
-    fireEvent.blur(screen.getByLabelText("Praezisionsgruppe 1"));
-    fireEvent.change(screen.getByLabelText("Praezisionsgruppe 1 Werte"), {
+    fireEvent.blur(screen.getByLabelText("Präzisionsgruppe 1"));
+    fireEvent.change(screen.getByLabelText("Präzisionsgruppe 1 Werte"), {
       target: { value: "10,0; 10,1" },
     });
-    fireEvent.blur(screen.getByLabelText("Praezisionsgruppe 1 Werte"));
+    fireEvent.blur(screen.getByLabelText("Präzisionsgruppe 1 Werte"));
 
-    fireEvent.click(screen.getByRole("button", { name: /Referenz hinzufuegen/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Referenz hinzufügen/ }));
     fireEvent.change(screen.getByLabelText("Referenz 1 Name"), { target: { value: "CRM A" } });
     fireEvent.blur(screen.getByLabelText("Referenz 1 Name"));
 

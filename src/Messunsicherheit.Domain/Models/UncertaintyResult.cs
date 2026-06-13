@@ -5,6 +5,7 @@ namespace Messunsicherheit.Domain.Models;
 public sealed record UncertaintyResult
 {
     public string CalculationProfileId { get; init; } = "";
+    public UncertaintyMethodKind MethodKind { get; init; } = UncertaintyMethodKind.TopDown;
     public double PrecisionStandardUncertainty { get; init; }
     public double BiasStandardUncertainty { get; init; }
     public double BiasResidualStandardUncertainty { get; init; }

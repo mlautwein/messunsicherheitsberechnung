@@ -6,5 +6,6 @@ export { BiasPage } from "./BiasPage";
 export { BerechnungPage } from "./BerechnungPage";
 export { RechenwegPage } from "./RechenwegPage";
 export { ValidierungPage } from "./ValidierungPage";
+export { ScenarioComparisonPage } from "./ScenarioComparisonPage";
 export { ExportPage } from "./ExportPage";
 export { EinstellungenPage } from "./EinstellungenPage";

@@ -1,5 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Messunsicherheit.Application.Budget;
 using Messunsicherheit.Application.Explanation;
 using Messunsicherheit.Application.Reports;
 using Messunsicherheit.Application.Validation;
@@ -39,17 +41,57 @@ public sealed record EngineResponse<T>(string SchemaVersion, EngineInfo Engine, 
 
 public sealed record EngineErrorEnvelope(string Code, string Message, IReadOnlyDictionary<string, object?>? Details);
 
+public static class EngineResponseMetadata
+{
+    public static IReadOnlyList<UncertaintyContribution> BuildContributions(
+        UncertaintyProject project,
+        UncertaintyResult result) =>
+        UncertaintyBudgetContributionBuilder.Build(project, result);
+
+    public static ExportMetadata BuildExportMetadata(
+        UncertaintyProject project,
+        ProfileHeader profile,
+        UncertaintyResult result,
+        ExportValidationSummary? validationSummary = null) =>
+        new(
+            BuildContributions(project, result),
+            new ExportMethodMetadata(
+                project.Name,
+                project.Laboratory,
+                project.Analyst,
+                project.Method.MethodName,
+                project.Method.Parameter,
+                project.Method.Matrix,
+                project.Method.Unit,
+                profile.Id,
+                profile.DisplayName,
+                profile.Basis,
+                result.MethodKind),
+            validationSummary);
+
+}
+
 // --- Engine-versionierte Requests ---
 
 /// <summary>
 /// Rein beschreibende UI-Stammdaten (additiv, optional). Beeinflusst die
 /// Berechnung nicht; wird beim Speichern/Laden mitgefuehrt.
+/// DataProvenance kennzeichnet die Datenherkunft ("synthetic"/"real").
+/// Null-Felder werden nicht serialisiert, damit Schema (string|absent) und
+/// Dateiformat additiv bleiben.
 /// </summary>
-public sealed record UiMetadata(string? Description = null, string? Remarks = null);
+public sealed record UiMetadata(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Description = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Remarks = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? DataProvenance = null);
 
 public sealed record CalculateRequest(UncertaintyProject Project);
 
-public sealed record CalculateResponse(UncertaintyResult Result, ProfileHeader Profile, IReadOnlyList<DomainWarning> Warnings);
+public sealed record CalculateResponse(
+    UncertaintyResult Result,
+    ProfileHeader Profile,
+    IReadOnlyList<DomainWarning> Warnings,
+    IReadOnlyList<UncertaintyContribution> Contributions);
 
 public sealed record ExplainRequest(UncertaintyProject Project, IReadOnlyList<string>? FormulaIds = null);
 
@@ -64,9 +106,50 @@ public sealed record ValidateResponse(
 
 public sealed record ExportReportRequest(UncertaintyProject Project, string Format, string Path);
 
-public sealed record ExportReportResponse(string Path, string Format, long Bytes);
+public sealed record ExportReportResponse(
+    string Path,
+    string Format,
+    long Bytes,
+    ExportMetadata? Metadata = null);
+
+public sealed record RenderReportRequest(UncertaintyProject Project, string Format, string? Variant = null);
+
+public sealed record RenderReportResponse(
+    string Format,
+    string Variant,
+    string ContentType,
+    string ContentEncoding,
+    string Content,
+    long Bytes,
+    IReadOnlyList<ReportPreviewSection> Sections,
+    ExportMetadata? Metadata = null);
 
 public sealed record ProfileHeader(string Id, string DisplayName, string Basis);
+
+public sealed record ExportMetadata(
+    IReadOnlyList<UncertaintyContribution> BudgetData,
+    ExportMethodMetadata Method,
+    ExportValidationSummary? ValidationSummary);
+
+public sealed record ExportMethodMetadata(
+    string ProjectName,
+    string Laboratory,
+    string Analyst,
+    string MethodName,
+    string Parameter,
+    string Matrix,
+    string Unit,
+    string ProfileId,
+    string ProfileDisplayName,
+    string ProfileBasis,
+    UncertaintyMethodKind MethodKind);
+
+public sealed record ExportValidationSummary(
+    string Status,
+    int TotalCount,
+    int PassedCount,
+    int FailedCount,
+    int InvalidCount);
 
 public sealed record ReferenceValidationReportLite(string Status, bool Passed, int SuiteCount, int CaseCount);
 

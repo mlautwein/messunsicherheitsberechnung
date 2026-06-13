@@ -7,6 +7,7 @@ import {
   useSettingsStore,
 } from "@/stores/settings-store";
 import { useEngineSidecarStore } from "@/stores/engine-sidecar-store";
+import { useSessionStore } from "@/stores/session-store";
 import { RECENT_PROJECTS_STORAGE_KEY, useRecentProjectsStore } from "@/stores/mru-store";
 import { calculateRequestFixture, calculateResponseFixture } from "../fixtures";
 import type { UncertaintyProject, CalculateResponse } from "@/schemas";
@@ -35,6 +36,7 @@ beforeEach(() => {
     persistenceError: null,
   });
   useEngineSidecarStore.getState().clear();
+  useSessionStore.getState().reset();
 });
 
 describe("project-store", () => {
@@ -96,6 +98,8 @@ describe("project-store", () => {
           standardUncertainty: 0.03,
           unit: "mg/L",
           distribution: "normal",
+          divisor: 2,
+          degreesOfFreedom: 12,
           source: "SOP-42",
         },
       ],
@@ -116,6 +120,8 @@ describe("project-store", () => {
           standardUncertainty: 0.01,
           unit: "mg/L",
           distribution: "rectangular",
+          divisor: 1.7320508075688772,
+          degreesOfFreedom: 20,
           source: "Kalibrierschein",
         },
       ],
@@ -131,6 +137,61 @@ describe("project-store", () => {
     useProjectStore.getState().markSaved();
     expect(useProjectStore.getState().isDirty).toBe(false);
     expect(useProjectStore.getState().path).toBe("/x.json");
+  });
+});
+
+describe("session-store reset on project switch (R1)", () => {
+  const primeSession = () => {
+    useSessionStore.getState().markValidationRan("Passed");
+    useSessionStore.getState().markExported(null);
+    const s = useSessionStore.getState();
+    expect(s.validationRan).toBe(true);
+    expect(s.exportedThisSession).toBe(true);
+  };
+
+  it("setProject (Projekt laden) setzt Validierungs-/Export-Flags zurueck", () => {
+    primeSession();
+    useProjectStore.getState().setProject(project, "/x.json");
+    const s = useSessionStore.getState();
+    expect(s.validationRan).toBe(false);
+    expect(s.validationStatus).toBeNull();
+    expect(s.exportedThisSession).toBe(false);
+    expect(s.lastExportMetadata).toBeNull();
+  });
+
+  it("createProject (neues Projekt / Demo / Wizard) setzt die Session-Flags zurueck", () => {
+    primeSession();
+    const draft = createProjectFromTemplate("nordtest-single-reference");
+    useProjectStore.getState().createProject(draft.project, draft.uiMetadata);
+    const s = useSessionStore.getState();
+    expect(s.validationRan).toBe(false);
+    expect(s.exportedThisSession).toBe(false);
+  });
+
+  it("clear (Projekt schliessen) setzt die Session-Flags zurueck", () => {
+    primeSession();
+    useProjectStore.getState().clear();
+    const s = useSessionStore.getState();
+    expect(s.validationRan).toBe(false);
+    expect(s.exportedThisSession).toBe(false);
+  });
+
+  it("patchProject (Formularaenderung) setzt die Session-Flags NICHT zurueck", () => {
+    useProjectStore.getState().setProject(project, "/x.json");
+    primeSession();
+    useProjectStore.getState().patchProject({ name: "Geaendert" });
+    const s = useSessionStore.getState();
+    expect(s.validationRan).toBe(true);
+    expect(s.exportedThisSession).toBe(true);
+  });
+
+  it("patchUiMetadata (Formularaenderung) setzt die Session-Flags NICHT zurueck", () => {
+    useProjectStore.getState().setProject(project, "/x.json");
+    primeSession();
+    useProjectStore.getState().patchUiMetadata({ description: "Notiz" });
+    const s = useSessionStore.getState();
+    expect(s.validationRan).toBe(true);
+    expect(s.exportedThisSession).toBe(true);
   });
 });
 

@@ -12,11 +12,13 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-// jsdom/happy-dom-Luecken — nur setzen, wenn ein window existiert.
-if (typeof window !== "undefined" && !window.matchMedia) {
+// Deterministisches Layout in Tests: die Stufe M/L (>=1280 px) gilt als
+// aktiv, damit die ResultRail wie zuvor inline rendert. Der Mini-/Overlay-
+// Modus wird in eigenen Tests gezielt über diesen Stub umgeschaltet.
+if (typeof window !== "undefined") {
   window.matchMedia = (query: string) =>
     ({
-      matches: false,
+      matches: query.includes("min-width: 1280px"),
       media: query,
       onchange: null,
       addEventListener: () => {},

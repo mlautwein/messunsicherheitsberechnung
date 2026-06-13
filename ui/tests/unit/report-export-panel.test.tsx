@@ -62,7 +62,7 @@ describe("ReportExportPanel", () => {
   it("blockiert Export ohne Ergebnis (Leerzustand)", () => {
     useProjectStore.getState().setProject(project, "/p.json");
     renderPanel();
-    expect(screen.getByText("Export nicht moeglich")).toBeInTheDocument();
+    expect(screen.getByText("Export nicht möglich")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Bericht exportieren/ })).toBeNull();
   });
 
@@ -72,10 +72,11 @@ describe("ReportExportPanel", () => {
 
     renderPanel();
 
+    expect(screen.getByText("Top-down")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Zielpfad"), { target: { value: "/tmp/report.pdf" } });
     const exportButton = screen.getByRole("button", { name: /Bericht exportieren/ });
 
-    await waitFor(() => expect(screen.getByText("Rechenweg verfuegbar")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Rechenweg verfügbar")).toBeInTheDocument());
     await waitFor(() => expect(exportButton).toBeEnabled());
 
     fireEvent.click(exportButton);
@@ -113,7 +114,7 @@ describe("ReportExportPanel", () => {
     renderPanel();
 
     expect(await screen.findByText("Timeout")).toBeInTheDocument();
-    expect(screen.getByText("Zeitueberschreitung bei der Engine.")).toBeInTheDocument();
+    expect(screen.getByText("Zeitüberschreitung bei der Engine.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Rechenweg erneut laden" })).toBeEnabled();
     expect(screen.getByRole("button", { name: /Bericht exportieren/ })).toBeDisabled();
   });
@@ -131,7 +132,7 @@ describe("ReportExportPanel", () => {
     const retry = await screen.findByRole("button", { name: "Rechenweg erneut laden" });
     fireEvent.click(retry);
 
-    await waitFor(() => expect(screen.getByText("Rechenweg verfuegbar")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Rechenweg verfügbar")).toBeInTheDocument());
     expect(screen.getByRole("button", { name: /Bericht exportieren/ })).toBeEnabled();
   });
 });

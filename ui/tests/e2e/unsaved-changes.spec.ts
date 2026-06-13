@@ -6,7 +6,7 @@ import path from "node:path";
  * als "ungespeichert" markiert werden. Ein frisch geladenes Projekt ist sauber.
  */
 const SAMPLE_PROJECT = path.resolve(process.cwd(), "..", "samples", "projects", "example-project.json");
-const DIRTY_HINT = "ungespeicherte Aenderungen";
+const DIRTY_HINT = "ungespeicherte Änderungen";
 
 test("Aenderung erzeugt einen Dirty-Hinweis im Header", async ({ page }) => {
   await page.goto("/");
@@ -21,7 +21,7 @@ test("Aenderung erzeugt einen Dirty-Hinweis im Header", async ({ page }) => {
   await expect(page.getByLabel(DIRTY_HINT)).toHaveCount(0);
 
   // Praezisionswert aendern -> Projekt wird "dirty".
-  await page.getByRole("link", { name: /Praezision/ }).click();
+  await page.getByRole("link", { name: /Präzision/ }).click();
   const firstReplicate = page.getByLabel("Replikat 1");
   await firstReplicate.fill("11,0");
   await firstReplicate.blur();

@@ -133,6 +133,46 @@ public sealed class EngineServiceSaveTests
     }
 
     [Fact]
+    public async Task SaveProject_GumPreparationFields_RoundTrip()
+    {
+        var engine = NewEngine();
+        var project = (await LoadExampleAsync()) with
+        {
+            MethodKind = UncertaintyMethodKind.Hybrid,
+            AdditionalComponents =
+            [
+                new AdditionalUncertaintyComponent
+                {
+                    Name = "Thermometer",
+                    StandardUncertainty = 0.01,
+                    Unit = "mg/L",
+                    Distribution = "normal",
+                    Divisor = 2,
+                    DegreesOfFreedom = 15,
+                    Source = "Kalibrierschein"
+                }
+            ]
+        };
+        var dir = NewTempDir();
+        var target = Path.Combine(dir, "gum-prep-project.json");
+        try
+        {
+            await engine.SaveProjectAsync(project, target, CancellationToken.None);
+
+            var reloaded = await engine.LoadProjectAsync(target, CancellationToken.None);
+            Assert.Equal(UncertaintyMethodKind.Hybrid, reloaded.MethodKind);
+            var component = Assert.Single(reloaded.AdditionalComponents);
+            Assert.Equal("normal", component.Distribution);
+            Assert.Equal(2, component.Divisor);
+            Assert.Equal(15, component.DegreesOfFreedom);
+        }
+        finally
+        {
+            TryDeleteDir(dir);
+        }
+    }
+
+    [Fact]
     public async Task LoadProject_LegacyFileWithoutUiMetadata_ReturnsNullMetadata()
     {
         // Abwaertskompatibilitaet: ein vor P1 gespeichertes Projekt (ohne uiMetadata)

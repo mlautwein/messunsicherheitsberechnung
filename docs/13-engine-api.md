@@ -53,6 +53,7 @@ echo '<request-json>' | engine --cli <methode> --formula-dir ./data/formulas
 | `explain`        | `POST /v1/calculate:explain` |
 | `validate`       | `POST /v1/validate`          |
 | `export-report`  | `POST /v1/reports:export`    |
+| `render-report`  | `POST /v1/reports:render`    |
 | `load`           | `POST /v1/projects:load`     |
 | `save`           | `POST /v1/projects:save`     |
 
@@ -108,12 +109,16 @@ Berechnet Messunsicherheit fuer ein Projekt.
 
 - Request: `{ "project": UncertaintyProject }`
   — `schemas/engine-api/calculate.request.schema.json`
-- Response: `result = { result: UncertaintyResult, profile: ProfileHeader, warnings: DomainWarning[] }`
+- Response: `result = { result: UncertaintyResult, profile: ProfileHeader, warnings: DomainWarning[], contributions: UncertaintyContribution[] }`
   — `schemas/engine-api/calculate.response.schema.json`
 - Beispiel: `samples/engine-api/calculate.request.json` / `calculate.response.json`
 
 `result.warnings` ist eine Kopie von `result.result.warnings` (bequemer
 Top-Level-Zugriff fuer die UI).
+`result.contributions` ist ein additives Unsicherheitsbudget aus der
+Application-Schicht. Es enthaelt je Beitrag `id`, `label`, `category`,
+`standardUncertainty`, `varianceContribution` und den bereits backendseitig
+berechneten `relativeContributionPercent`; die UI berechnet keine Prozentanteile.
 
 ### `POST /v1/calculate:explain`
 
@@ -147,6 +152,22 @@ Berechnet das Projekt und schreibt einen Auditbericht in eine Datei.
 - Response: `result = { path: string, format: string, bytes: number }`
   (`format` wird vom Exporter normiert zurueckgegeben, z. B. `"JSON"`)
   — `schemas/engine-api/export-report.response.schema.json`
+
+### `POST /v1/reports:render`
+
+Berechnet das Projekt und rendert eine Berichtsvorschau ohne Datei-I/O. Dieser
+Endpunkt ist additiv; `reports:export` bleibt unveraendert.
+
+- Request: `{ "project": UncertaintyProject, "format": "json"|"pdf"|"csv", "variant"?: "full"|"technical"|"management" }`
+  — `schemas/engine-api/render-report.request.schema.json`
+- Response: `result = { format, variant, contentType, contentEncoding, content, bytes, sections, metadata }`
+  — `schemas/engine-api/render-report.response.schema.json`
+- `contentEncoding = "utf-8"` fuer JSON/CSV, `contentEncoding = "base64"`
+  fuer PDF. `sections` enthaelt die strukturierte Vorschau fuer UI-Suche,
+  Abschnittsnavigation und Druckansicht.
+- Varianten: `full` ist der vollstaendige Auditbericht, `technical` fokussiert
+  Ergebnis/Budget/Warnungen/Rechenweg/Formelerlaeuterung, `management`
+  verdichtet Ergebnis, Warnstatus, Methode/Profil und Budget-Kernaussagen.
 
 ### `POST /v1/projects:load`
 

@@ -13,10 +13,10 @@ import type {
 const inlineReport = (validateResponseFixture as { result: ValidateResponse }).result.report;
 
 describe("ValidationRunView", () => {
-  it("zeigt Status und Faelle aus dem Engine-Report", () => {
+  it("zeigt Status und Fälle aus dem Engine-Report", () => {
     render(<ValidationRunView report={inlineReport} />);
     expect(screen.getByText("Inline-Projekt")).toBeInTheDocument();
-    expect(screen.getAllByText("Passed").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Bestanden").length).toBeGreaterThan(0);
   });
 
   it("rendert eine Soll/Ist-Tabelle, wenn Metriken vorhanden sind", () => {
@@ -53,7 +53,7 @@ describe("ValidationRunView", () => {
 });
 
 describe("ReferenceReportSummary", () => {
-  it("zeigt Aggregat (Status, Suiten, Faelle) und Referenzdetails", () => {
+  it("zeigt Aggregat (Status, Suiten, Fälle) und Referenzdetails", () => {
     const ref: ReferenceValidationReportLite = {
       status: "Passed",
       passed: true,
@@ -69,7 +69,7 @@ describe("ReferenceReportSummary", () => {
     );
     expect(
       screen.getByText((_, node) =>
-        (node?.textContent ?? "").replace(/\s+/g, " ").trim() === "10 Suiten · 11 Faelle",
+        (node?.textContent ?? "").replace(/\s+/g, " ").trim() === "10 Suiten · 11 Fälle",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("Suites gesamt")).toBeInTheDocument();
@@ -78,13 +78,13 @@ describe("ReferenceReportSummary", () => {
     expect(screen.getByText("hc-bias-correction-residual")).toBeInTheDocument();
   });
 
-  it("zeigt Hinweis, wenn kein Referenzordner gewaehlt ist", () => {
+  it("zeigt Hinweis, wenn kein Referenzordner gewählt ist", () => {
     render(<ReferenceReportSummary report={null} />);
-    expect(screen.getByText("Kein Referenzordner gewaehlt")).toBeInTheDocument();
+    expect(screen.getByText("Kein Referenzordner gewählt")).toBeInTheDocument();
   });
 
   it("zeigt Hinweis, wenn Referenzvalidierung noch nicht lief", () => {
     render(<ReferenceReportSummary report={null} referenceDir="/x/ref" />);
-    expect(screen.getByText("Referenzvalidierung nicht ausgefuehrt")).toBeInTheDocument();
+    expect(screen.getByText("Referenzvalidierung nicht ausgeführt")).toBeInTheDocument();
   });
 });

@@ -13,7 +13,7 @@ describe("describeEngineError", () => {
 
   it("mappt export_dir.invalid unabhaengig vom Endpoint", () => {
     const err = new EngineError({ code: "export_dir.invalid", message: "x", endpoint: "export-report" });
-    expect(describeEngineError(err)).toBe("Zielverzeichnis fuer den Export ist ungueltig.");
+    expect(describeEngineError(err)).toBe("Zielverzeichnis für den Export ist ungültig.");
   });
 
   it("haelt die alte profile.unknown+load-Kompensation aufrecht (Abwaertskompat.)", () => {

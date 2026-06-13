@@ -5,9 +5,12 @@ import type {
   RangeObservation,
 } from "@/schemas";
 import { DataTableEditor, type DataTableColumn } from "@/components/DataTableEditor";
+import { HelpBox } from "@/components/HelpBox";
+import { InfoTip } from "@/components/InfoTip";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { parseDecimalInput } from "@/shared/lib/number-format";
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 
 interface PrecisionDataEditorProps {
@@ -56,6 +59,7 @@ function normalizeForMode(data: PrecisionDataSet, mode: PrecisionDataMode): Prec
 }
 
 export function PrecisionDataEditor({ value, onChange }: PrecisionDataEditorProps) {
+  const t = useT();
   const mode = value.mode;
   const n =
     mode === "Replicates"
@@ -71,31 +75,49 @@ export function PrecisionDataEditor({ value, onChange }: PrecisionDataEditorProp
       <section className="space-y-3 rounded-md border border-border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold">Praezisionsdaten</h2>
-            <p className="text-xs text-muted-foreground">n = {n}</p>
+            <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold">
+              {t.editors.precision.title}
+              <InfoTip label={t.help.precision.modes[mode].title}>
+                {t.help.precision.modes[mode].body.intro}
+              </InfoTip>
+            </h2>
+            <p className="text-xs text-muted-foreground">{t.editors.precision.count(n)}</p>
           </div>
-          <ModeButtons modes={MODES} value={mode} onChange={setMode} />
+          <ModeButtons
+            label={t.editors.precision.modeLabel}
+            modes={MODES}
+            value={mode}
+            onChange={setMode}
+          />
         </div>
+
+        <HelpBox
+          id={`precision-mode-${mode}`}
+          title={t.help.precision.modes[mode].title}
+          body={t.help.precision.modes[mode].body}
+          defaultCollapsed
+          className="bg-background/60"
+        />
 
         <div className="grid gap-3 sm:grid-cols-[minmax(10rem,16rem)_1fr]">
           <label className="space-y-1 text-sm">
-            <span className="font-medium">Einheit</span>
+            <span className="font-medium">{t.editors.unit}</span>
             <Input
-              aria-label="Praezision Einheit"
+              aria-label={t.editors.precision.unitAria}
               value={value.unit ?? ""}
               onChange={(event) => onChange({ ...value, unit: event.target.value })}
             />
           </label>
           <label className="flex items-center gap-2 self-end text-sm">
             <input
-              aria-label="Gesamten analytischen Prozess abgedeckt"
+              aria-label={t.editors.precision.coversProcess}
               type="checkbox"
               checked={value.coversWholeAnalyticalProcess ?? false}
               onChange={(event) =>
                 onChange({ ...value, coversWholeAnalyticalProcess: event.target.checked })
               }
             />
-            Gesamten analytischen Prozess abgedeckt
+            {t.editors.precision.coversProcess}
           </label>
         </div>
       </section>
@@ -125,16 +147,18 @@ export function PrecisionDataEditor({ value, onChange }: PrecisionDataEditorProp
 }
 
 function ModeButtons<T extends string>({
+  label,
   modes,
   value,
   onChange,
 }: {
+  label: string;
   modes: T[];
   value: T;
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Praezisionsmodus">
+    <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={label}>
       {modes.map((mode) => (
         <Button
           key={mode}
@@ -145,6 +169,7 @@ function ModeButtons<T extends string>({
           aria-checked={mode === value}
           onClick={() => onChange(mode)}
         >
+          {/* Vertrags-Token, bleibt verbatim sichtbar. */}
           {mode}
         </Button>
       ))}
@@ -159,16 +184,17 @@ function ReplicatesEditor({
   values: number[];
   onChange: (values: number[]) => void;
 }) {
+  const t = useT();
   type Row = { value: string };
   const rows = values.map((value) => ({ value: String(value) }));
   const columns: DataTableColumn<Row>[] = [
     {
       key: "value",
-      header: "Wert",
+      header: t.editors.precision.valueHeader,
       kind: "number",
       get: (row) => row.value,
       set: (_row, raw) => ({ value: raw }),
-      ariaLabel: (index) => `Replikat ${index + 1}`,
+      ariaLabel: (index) => t.editors.precision.replicateAria(index + 1),
     },
   ];
   const commitRows = (nextRows: Row[]) =>
@@ -176,13 +202,13 @@ function ReplicatesEditor({
 
   return (
     <DataTableEditor
-      title="Replikate"
+      title={t.editors.precision.replicatesTitle}
       rows={rows}
       columns={columns}
       createRow={() => ({ value: "0" })}
       getRowKey={(_, index) => `replicate-${index}`}
       onRowsChange={commitRows}
-      addLabel="Replikat hinzufuegen"
+      addLabel={t.editors.precision.addReplicate}
     />
   );
 }
@@ -194,20 +220,21 @@ function PooledGroupsEditor({
   groups: PrecisionGroup[];
   onChange: (groups: PrecisionGroup[]) => void;
 }) {
+  const t = useT();
   const columns: DataTableColumn<PrecisionGroup>[] = [
     {
       key: "name",
-      header: "Gruppe",
+      header: t.editors.precision.groupHeader,
       get: (row) => row.name,
       set: (row, raw) => ({ ...row, name: raw }),
-      ariaLabel: (index) => `Praezisionsgruppe ${index + 1}`,
+      ariaLabel: (index) => t.editors.precision.groupAria(index + 1),
     },
     {
       key: "values",
-      header: "Werte",
+      header: t.editors.precision.valuesHeader,
       get: (row) => formatNumberList(row.values),
       set: (row, raw) => ({ ...row, values: parseNumberList(raw) }),
-      ariaLabel: (index) => `Praezisionsgruppe ${index + 1} Werte`,
+      ariaLabel: (index) => t.editors.precision.groupValuesAria(index + 1),
     },
     {
       key: "n",
@@ -219,13 +246,13 @@ function PooledGroupsEditor({
 
   return (
     <DataTableEditor
-      title="Gepoolte Gruppen"
+      title={t.editors.precision.groupsTitle}
       rows={groups}
       columns={columns}
       createRow={() => ({ name: "", values: [] })}
       getRowKey={(_, index) => `group-${index}`}
       onRowsChange={onChange}
-      addLabel="Gruppe hinzufuegen"
+      addLabel={t.editors.precision.addGroup}
     />
   );
 }
@@ -237,24 +264,25 @@ function RangesEditor({
   ranges: RangeObservation[];
   onChange: (ranges: RangeObservation[]) => void;
 }) {
+  const t = useT();
   const columns: DataTableColumn<RangeObservation>[] = [
     {
       key: "name",
-      header: "Name",
+      header: t.editors.name,
       get: (row) => row.name ?? "",
       set: (row, raw) => ({ ...row, name: raw }),
-      ariaLabel: (index) => `Spannweite ${index + 1} Name`,
+      ariaLabel: (index) => t.editors.precision.rangeNameAria(index + 1),
     },
     {
       key: "range",
-      header: "Spannweite",
+      header: t.editors.precision.rangeHeader,
       kind: "number",
       get: (row) => row.range,
       set: (row, raw) => {
         const next = parseNumber(raw);
         return next === null ? row : { ...row, range: next };
       },
-      ariaLabel: (index) => `Spannweite ${index + 1}`,
+      ariaLabel: (index) => t.editors.precision.rangeAria(index + 1),
     },
     {
       key: "replicateCount",
@@ -265,40 +293,41 @@ function RangesEditor({
         const next = parseInteger(raw);
         return next === null ? row : { ...row, replicateCount: next };
       },
-      ariaLabel: (index) => `Spannweite ${index + 1} n`,
+      ariaLabel: (index) => t.editors.precision.rangeCountAria(index + 1),
     },
   ];
 
   return (
     <DataTableEditor
-      title="Spannweiten"
+      title={t.editors.precision.rangesTitle}
       rows={ranges}
       columns={columns}
       createRow={() => ({ name: "", range: 0, replicateCount: 2 })}
       getRowKey={(_, index) => `range-${index}`}
       onRowsChange={onChange}
-      addLabel="Spannweite hinzufuegen"
+      addLabel={t.editors.precision.addRange}
     />
   );
 }
 
 function StructuralNotes({ data }: { data: PrecisionDataSet }) {
+  const t = useT();
   const notes: string[] = [];
   if (data.mode === "Replicates" && (data.replicates ?? []).length === 0) {
-    notes.push("Keine Replikate erfasst.");
+    notes.push(t.editors.precision.noteNoReplicates);
   }
   if (data.mode === "PooledGroups" && (data.groups ?? []).some((group) => group.name.trim() === "")) {
-    notes.push("Gruppen ohne Namen sind strukturell unvollstaendig.");
+    notes.push(t.editors.precision.noteGroupsUnnamed);
   }
   if (data.mode === "Ranges" && (data.ranges ?? []).some((range) => range.replicateCount <= 0)) {
-    notes.push("Spannweiten brauchen eine positive Anzahl n.");
+    notes.push(t.editors.precision.noteRangesPositive);
   }
 
   if (notes.length === 0) return null;
 
   return (
     <div className={cn("rounded-md border border-warning/40 bg-warning/10 p-3 text-xs")}>
-      <p className="font-medium">Strukturelle Hinweise</p>
+      <p className="font-medium">{t.editors.structuralNotesTitle}</p>
       <ul className="mt-1 list-disc pl-4">
         {notes.map((note) => (
           <li key={note}>{note}</li>

@@ -17,10 +17,16 @@ export function useLoadProject() {
   return useMutation({
     mutationFn: (path: string) => loadProject(path),
     onSuccess: (res) => {
-      // uiMetadata (Beschreibung/Bemerkungen) aus der Datei wiederherstellen;
-      // aeltere Dateien ohne das Feld -> leere Stammdaten.
+      // uiMetadata (Beschreibung/Bemerkungen/Datenherkunft) aus der Datei
+      // wiederherstellen; aeltere Dateien ohne das Feld -> leere Stammdaten.
+      const provenance = res.uiMetadata?.dataProvenance;
       const uiMetadata = res.uiMetadata
-        ? { description: res.uiMetadata.description ?? "", remarks: res.uiMetadata.remarks ?? "" }
+        ? {
+            description: res.uiMetadata.description ?? "",
+            remarks: res.uiMetadata.remarks ?? "",
+            dataProvenance:
+              provenance === "synthetic" || provenance === "real" ? provenance : undefined,
+          }
         : null;
       setProject(res.project, res.path, uiMetadata);
       // Neues Projekt geladen → altes Ergebnis ist nicht mehr gueltig.

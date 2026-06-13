@@ -18,7 +18,12 @@ const SETTINGS_PERSISTENCE_VERSION = 0;
 
 export type SettingsPersistenceBackend = "localStorage" | "tauri-store";
 
+/** UI-Sprache (nur Oberflächentexte; strikt getrennt von der Anzeige-Locale). */
+export type AppLanguage = "de" | "en";
+
 export interface PersistedSettings {
+  /** UI-Sprache (de/en). Beeinflusst nur Oberflächentexte, nie Engine-Strings. */
+  language: AppLanguage;
   /** Anzeige-Locale (z. B. "de-DE"). Nur Darstellung. */
   locale: string;
   /** Referenzverzeichnis fuer die optionale Referenzvalidierung. */
@@ -41,6 +46,7 @@ interface SettingsState extends PersistedSettings {
   persistenceError: string | null;
   hydrate: () => Promise<void>;
   clearPersistenceError: () => void;
+  setLanguage: (language: AppLanguage) => void;
   setLocale: (locale: string) => void;
   setReferenceDir: (dir: string | null) => void;
   setEnginePort: (port: number) => void;
@@ -61,6 +67,7 @@ type SettingsStoreSet = (
 type SettingsStoreGet = () => SettingsState;
 
 const DEFAULT_SETTINGS: PersistedSettings = {
+  language: "de",
   locale: "de-DE",
   referenceDir: null,
   enginePort: 5217,
@@ -98,6 +105,7 @@ function extractPersistedSettings(value: unknown): PersistedSettings | null {
   if (!hasPersistedSettingsKeys(candidate)) return null;
 
   return {
+    language: candidate.language === "en" ? "en" : "de",
     locale: typeof candidate.locale === "string" ? candidate.locale : DEFAULT_SETTINGS.locale,
     referenceDir: nullableString(candidate.referenceDir),
     enginePort:
@@ -113,6 +121,7 @@ function extractPersistedSettings(value: unknown): PersistedSettings | null {
 
 function snapshotSettings(state: PersistedSettings): PersistedSettings {
   return {
+    language: state.language,
     locale: state.locale,
     referenceDir: state.referenceDir,
     enginePort: state.enginePort,
@@ -297,6 +306,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   persistenceError: null,
   hydrate: () => hydrateSettings(set),
   clearPersistenceError: () => set({ persistenceError: null }),
+  setLanguage: (language) => updateSetting({ language }, set, get),
   setLocale: (locale) => updateSetting({ locale }, set, get),
   setReferenceDir: (referenceDir) => updateSetting({ referenceDir }, set, get),
   setEnginePort: (enginePort) => updateSetting({ enginePort }, set, get),

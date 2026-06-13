@@ -6,6 +6,7 @@ import { EngineErrorAlert } from "@/components/EngineErrorAlert";
 import { useLoadProject } from "@/features/project";
 import { useRecentProjectsStore, type RecentProjectEntry } from "@/stores/mru-store";
 import { useSettingsStore } from "@/stores/settings-store";
+import { useT, type Messages } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 
 interface RecentProjectsListProps {
@@ -16,15 +17,18 @@ interface RecentProjectsListProps {
 }
 
 export function RecentProjectsList({
-  title = "Zuletzt geoeffnete Projekte",
-  description = "Schneller Zugriff auf kuerzlich geladene oder gespeicherte Projekte.",
+  title,
+  description,
   showRemoveActions = false,
   className,
 }: RecentProjectsListProps) {
+  const t = useT();
   const entries = useRecentProjectsStore((s) => s.entries);
   const remove = useRecentProjectsStore((s) => s.remove);
   const locale = useSettingsStore((s) => s.locale);
   const load = useLoadProject();
+  title ??= t.recent.title;
+  description ??= t.recent.description;
 
   return (
     <Card className={className}>
@@ -40,7 +44,7 @@ export function RecentProjectsList({
       <CardContent className="space-y-3">
         {entries.length === 0 ? (
           <p className="rounded-md border border-dashed border-border px-3 py-4 text-sm text-muted-foreground">
-            Noch keine zuletzt geoeffneten Projekte.
+            {t.recent.empty}
           </p>
         ) : (
           <ul className="space-y-2">
@@ -53,19 +57,23 @@ export function RecentProjectsList({
                     entry.exists ? "" : "border-warning/50 bg-warning/10",
                   )}
                   onClick={() => load.mutate(entry.path)}
-                  aria-label={`Projekt oeffnen ${entry.projectName}`}
+                  aria-label={t.recent.openProject(entry.projectName)}
                 >
                   <span className="flex min-w-0 items-start justify-between gap-3">
                     <span className="min-w-0">
-                      <span className="block truncate font-medium">{entry.projectName}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {entry.analyte || entry.matrix ? [entry.analyte, entry.matrix].filter(Boolean).join(" / ") : "Keine Analyt-/Matrixangabe"}
+                      <span className="block truncate font-medium" title={entry.projectName}>
+                        {entry.projectName}
                       </span>
-                      <span className="block truncate text-xs text-muted-foreground">{entry.path}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {entry.analyte || entry.matrix ? [entry.analyte, entry.matrix].filter(Boolean).join(" / ") : t.recent.noAnalyte}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground" title={entry.path}>
+                        {entry.path}
+                      </span>
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-1">
                       <RecentProjectStatus entry={entry} />
-                      <span className="text-xs text-muted-foreground">{formatDate(entry.lastUsedAt, locale)}</span>
+                      <span className="text-xs text-muted-foreground">{formatDate(entry.lastUsedAt, locale, t)}</span>
                     </span>
                   </span>
                 </button>
@@ -74,7 +82,7 @@ export function RecentProjectsList({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label={`Aus Liste entfernen ${entry.projectName}`}
+                    aria-label={t.recent.removeFromList(entry.projectName)}
                     onClick={() => remove(entry.path)}
                   >
                     <X className="size-4" aria-hidden />
@@ -89,7 +97,7 @@ export function RecentProjectsList({
           <div className="space-y-2">
             <EngineErrorAlert error={load.error} />
             <Button type="button" variant="outline" size="sm" onClick={() => load.reset()}>
-              Fehler ausblenden
+              {t.recent.hideError}
             </Button>
           </div>
         ) : null}
@@ -97,7 +105,7 @@ export function RecentProjectsList({
         {load.isPending ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <FolderOpen className="size-4" aria-hidden />
-            Projekt wird geladen...
+            {t.recent.loadingProject}
           </p>
         ) : null}
       </CardContent>
@@ -106,19 +114,20 @@ export function RecentProjectsList({
 }
 
 function RecentProjectStatus({ entry }: { entry: RecentProjectEntry }) {
+  const t = useT();
   if (!entry.exists) {
-    return <Badge variant="warning">Fehlt</Badge>;
+    return <Badge variant="warning">{t.recent.statusMissing}</Badge>;
   }
 
   return (
     <Badge variant={entry.lastAction === "saved" ? "success" : "secondary"}>
-      {entry.lastAction === "saved" ? "Gespeichert" : "Geoeffnet"}
+      {entry.lastAction === "saved" ? t.recent.statusSaved : t.recent.statusOpened}
     </Badge>
   );
 }
 
-function formatDate(value: string, locale: string): string {
+function formatDate(value: string, locale: string, t: Messages): string {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Zeitpunkt unbekannt";
+  if (Number.isNaN(date.getTime())) return t.recent.timeUnknown;
   return new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(date);
 }
