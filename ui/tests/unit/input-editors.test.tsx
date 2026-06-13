@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { AdditionalComponentsEditor } from "@/components/AdditionalComponentsEditor";
 import { PrecisionDataEditor } from "@/components/PrecisionDataEditor";
 import { BiasDataEditor } from "@/components/BiasDataEditor";
@@ -41,7 +42,7 @@ describe("PrecisionDataEditor", () => {
 
     expect(screen.getByText("n = 2")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Replikat hinzufuegen/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Replikat hinzufügen/ }));
     const third = screen.getByLabelText("Replikat 3");
     fireEvent.change(third, { target: { value: "9,8" } });
     fireEvent.blur(third);
@@ -64,9 +65,9 @@ describe("PrecisionDataEditor", () => {
   it("bearbeitet gepoolte Gruppen mit n pro Gruppe", () => {
     render(<PrecisionHarness initial={{ mode: "PooledGroups", groups: [], unit: "mg/L" }} />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Gruppe hinzufuegen/ }));
-    const name = screen.getByLabelText("Praezisionsgruppe 1");
-    const values = screen.getByLabelText("Praezisionsgruppe 1 Werte");
+    fireEvent.click(screen.getByRole("button", { name: /Gruppe hinzufügen/ }));
+    const name = screen.getByLabelText("Präzisionsgruppe 1");
+    const values = screen.getByLabelText("Präzisionsgruppe 1 Werte");
     fireEvent.change(name, { target: { value: "Serie 1" } });
     fireEvent.blur(name);
     fireEvent.change(values, { target: { value: "5,0; 5,2; 4,8" } });
@@ -91,7 +92,7 @@ describe("BiasDataEditor", () => {
     );
 
     fireEvent.click(screen.getByRole("radio", { name: "CorrectedResult" }));
-    fireEvent.click(screen.getByRole("button", { name: /Referenz hinzufuegen/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Referenz hinzufügen/ }));
 
     const observed = screen.getByLabelText("Referenz 1 beobachtete Werte");
     const refValue = screen.getByLabelText("Referenz 1 Referenzwert");
@@ -125,7 +126,7 @@ describe("AdditionalComponentsEditor", () => {
   it("legt Komponenten mit allen Vertragsfeldern an und bearbeitet sie", () => {
     render(<AdditionalComponentsHarness initial={[]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Komponente hinzufuegen/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Komponente hinzufügen/ }));
     fireEvent.change(screen.getByLabelText("Zusatzkomponente 1 Name"), {
       target: { value: "Probenvorbereitung" },
     });
@@ -160,6 +161,52 @@ describe("AdditionalComponentsEditor", () => {
     expect(screen.queryByText(/kombinierte/i)).not.toBeInTheDocument();
   });
 
+  it("setzt Fokus nach Hinzufügen per Tastatur in die neue erste Zelle", async () => {
+    const user = userEvent.setup();
+    render(<AdditionalComponentsHarness initial={[]} />);
+
+    const table = screen.getByRole("table", { name: "Komponenten" });
+    expect(within(table).getByRole("columnheader", { name: "Name" })).toBeInTheDocument();
+    expect(within(table).getByRole("columnheader", { name: "Standardunsicherheit" })).toBeInTheDocument();
+
+    const add = screen.getByRole("button", { name: /Komponente hinzufügen/ });
+    add.focus();
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByLabelText("Zusatzkomponente 1 Name")).toHaveFocus();
+  });
+
+  it("behaelt additive GUM-Vorphase-Felder beim Bearbeiten", () => {
+    render(
+      <AdditionalComponentsHarness
+        initial={[
+          {
+            name: "Kalibrierschein",
+            standardUncertainty: 0.02,
+            unit: "mg/L",
+            distribution: "rectangular",
+            divisor: 1.7320508075688772,
+            degreesOfFreedom: 20,
+            source: "SOP-42",
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Zusatzkomponente 1 Quelle"), {
+      target: { value: "SOP-43" },
+    });
+    fireEvent.blur(screen.getByLabelText("Zusatzkomponente 1 Quelle"));
+
+    const state = JSON.parse(screen.getByLabelText("Zusatzkomponenten JSON").textContent ?? "[]");
+    expect(state[0]).toMatchObject({
+      distribution: "rectangular",
+      divisor: 1.7320508075688772,
+      degreesOfFreedom: 20,
+      source: "SOP-43",
+    });
+  });
+
   it("loescht Komponenten und behaelt die Reihenfolge der restlichen Eintraege", () => {
     render(
       <AdditionalComponentsHarness
@@ -170,11 +217,29 @@ describe("AdditionalComponentsEditor", () => {
       />,
     );
 
-    fireEvent.click(screen.getByLabelText("Zeile 1 loeschen"));
+    fireEvent.click(screen.getByLabelText("Zeile 1 löschen"));
 
     const state = JSON.parse(screen.getByLabelText("Zusatzkomponenten JSON").textContent ?? "[]");
     expect(state).toEqual([
       { name: "B", standardUncertainty: 0.02, unit: "mg/L", distribution: "", source: "" },
     ]);
+  });
+
+  it("setzt Fokus nach Löschen auf die nächste bearbeitbare Zelle", async () => {
+    const user = userEvent.setup();
+    render(
+      <AdditionalComponentsHarness
+        initial={[
+          { name: "A", standardUncertainty: 0.01, unit: "mg/L", distribution: "", source: "" },
+          { name: "B", standardUncertainty: 0.02, unit: "mg/L", distribution: "", source: "" },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByLabelText("Zeile 1 löschen"));
+
+    const nextName = screen.getByLabelText("Zusatzkomponente 1 Name");
+    expect(nextName).toHaveFocus();
+    expect(nextName).toHaveValue("B");
   });
 });

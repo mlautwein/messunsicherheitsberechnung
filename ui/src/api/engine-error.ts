@@ -6,6 +6,7 @@
  * werden NIE geworfen (docs/15, Abschnitt 3.3).
  */
 import type { EngineErrorCode } from "@/schemas";
+import { de as deCatalog } from "@/shared/i18n/messages.de";
 import type { EngineMethod } from "./engine-client";
 
 /** Clientseitige Zusatzcodes, die der Server-Vertrag nicht kennt. */
@@ -35,56 +36,69 @@ export class EngineError extends Error {
   }
 }
 
+/** Aufbereiteter Fehler: Erklärung + Handlungsempfehlung (docs/17 §3.5). */
+export interface EngineErrorExplanation {
+  message: string;
+  recommendation?: string;
+  actionLabel?: string;
+  /** Routenziel des Aktions-Buttons (App-interne Route). */
+  actionRoute?: string;
+}
+
+/** Routenziele je Fehlercode für den Aktions-Button (Teil B6). */
+const ACTION_ROUTES: Record<string, string> = {
+  "project.not_found": "/projekt",
+  "project.invalid": "/projekt",
+  "calculation.failed": "/",
+  "profile.unknown": "/einstellungen",
+  "reference_dir.invalid": "/einstellungen",
+  "engine.unreachable": "/einstellungen",
+};
+
 /**
- * Kontextabhaengiger, nutzerlesbarer Text. Manche Vertragscodes sind ueberladen
- * (z. B. `profile.unknown` = unbekanntes Profil ODER fehlende Projektdatei),
- * daher wird (endpoint, code) gemeinsam gemappt (docs/13 Limitierungen).
- * Phase 2.1: bewusst knappe Defaults; Feinschliff je Feature spaeter.
+ * Kontextabhängige, nutzerlesbare Erklärung mit Handlungsempfehlung.
+ * Manche Vertragscodes älterer Engines sind überladen (z. B. `profile.unknown`
+ * = unbekanntes Profil ODER fehlende Projektdatei), daher wird (endpoint,
+ * code) gemeinsam gemappt (docs/13 Limitierungen). Texte kommen aus dem
+ * i18n-Katalog (`messages.errors.recommendations`).
+ */
+export function explainEngineError(
+  error: EngineError,
+  messages: {
+    errors: {
+      unknown: string;
+      recommendations: Record<
+        string,
+        { message: string; recommendation?: string; actionLabel?: string }
+      >;
+    };
+  },
+): EngineErrorExplanation {
+  const { code, endpoint } = error;
+
+  // Abwärtskompatibel: ältere Engines überladen Codes kontextabhängig.
+  let effectiveCode: string = code;
+  if (code === "profile.unknown" && endpoint === "load") effectiveCode = "project.not_found";
+  if (code === "reference_dir.invalid" && endpoint === "export-report") {
+    effectiveCode = "export_dir.invalid";
+  }
+
+  const entry = messages.errors.recommendations[effectiveCode];
+  if (!entry) {
+    return { message: error.message || messages.errors.unknown };
+  }
+  return {
+    message: entry.message,
+    recommendation: entry.recommendation,
+    actionLabel: entry.actionLabel,
+    actionRoute: entry.actionLabel ? ACTION_ROUTES[effectiveCode] : undefined,
+  };
+}
+
+/**
+ * Nur der Erklärungstext (Quellsprache Deutsch).
+ * @deprecated Komponenten nutzen `explainEngineError` mit dem aktiven Katalog.
  */
 export function describeEngineError(error: EngineError): string {
-  const { code, endpoint } = error;
-  // Eindeutige, kontextfreie Codes seit P1-Vertragsbereinigung.
-  if (code === "project.not_found") {
-    return "Projektdatei wurde nicht gefunden.";
-  }
-  if (code === "export_dir.invalid") {
-    return "Zielverzeichnis fuer den Export ist ungueltig.";
-  }
-  // Abwaertskompatibel: aeltere Engines ueberladen Codes kontextabhaengig.
-  if (code === "profile.unknown" && endpoint === "load") {
-    return "Projektdatei wurde nicht gefunden.";
-  }
-  if (code === "reference_dir.invalid" && endpoint === "export-report") {
-    return "Zielverzeichnis fuer den Export ist ungueltig.";
-  }
-  switch (code) {
-    case "request.invalid_json":
-      return "Anfrage ungueltig (fehlerhaftes JSON oder Pflichtfeld).";
-    case "project.invalid":
-      return "Projekt ist strukturell unbrauchbar.";
-    case "calculation.failed":
-      return "Berechnung fehlgeschlagen.";
-    case "profile.unknown":
-      return "Berechnungsprofil unbekannt.";
-    case "validation.failed":
-      return "Validierung meldet einen Fehler.";
-    case "export.unknown_format":
-      return "Unbekanntes Berichtsformat.";
-    case "reference_dir.invalid":
-      return "Referenzverzeichnis ungueltig.";
-    case "method.unknown":
-      return "Unbekannter Endpunkt.";
-    case "io.error":
-      return "Ein-/Ausgabefehler.";
-    case "engine.internal":
-      return "Interner Engine-Fehler.";
-    case "engine.unreachable":
-      return "Engine nicht erreichbar.";
-    case "engine.timeout":
-      return "Zeitueberschreitung bei der Engine.";
-    case "engine.version_mismatch":
-      return "Engine-Vertragsversion passt nicht (erwartet 1.0).";
-    default:
-      return error.message;
-  }
+  return explainEngineError(error, deCatalog).message;
 }

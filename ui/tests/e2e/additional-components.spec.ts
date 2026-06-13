@@ -14,11 +14,11 @@ test("Projekt laden -> Zusatzkomponente bearbeiten -> neu berechnen", async ({ p
 
   await page.getByRole("link", { name: /Berechnung/ }).click();
   await page.getByRole("button", { name: /^Berechnen$/ }).click();
-  const rail = page.getByRole("complementary", { name: "Ergebnisuebersicht" });
-  await expect(rail.getByText("0,2693")).toBeVisible({ timeout: 15_000 });
+  const rail = page.getByRole("complementary", { name: "Ergebnisübersicht" });
+  await expect(rail.getByText("0,2693", { exact: true })).toBeVisible({ timeout: 15_000 });
 
   await page.getByRole("link", { name: /Bias \/ Referenz/ }).click();
-  await page.getByRole("button", { name: /Komponente hinzufuegen/ }).click();
+  await page.getByRole("button", { name: /Komponente hinzufügen/ }).click();
   await page.getByLabel("Zusatzkomponente 1 Name").fill("Probenvorbereitung");
   await page.getByLabel("Zusatzkomponente 1 Standardunsicherheit").fill("0,1");
   await page.getByLabel("Zusatzkomponente 1 Standardunsicherheit").blur();
