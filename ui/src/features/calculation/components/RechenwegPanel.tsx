@@ -6,7 +6,7 @@ import { EngineErrorAlert } from "@/components/EngineErrorAlert";
 import { CalculationTraceViewer } from "@/components/CalculationTraceViewer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useExplainCalculation } from "@/features/calculation";
+import { useExplainCalculation } from "@/features/calculation/hooks/use-explain-calculation";
 import { useCalculationStore } from "@/stores/calculation-store";
 import { routes } from "@/app/routes";
 
@@ -53,5 +53,5 @@ export function RechenwegPanel() {
     );
   }
 
-  return <CalculationTraceViewer explanation={query.data.explanation} />;
+  return <CalculationTraceViewer explanation={query.data.explanation} trace={result.result.trace} />;
 }
