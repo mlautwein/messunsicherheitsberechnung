@@ -9,6 +9,7 @@
 import { create } from "zustand";
 import type { UncertaintyProject } from "@/schemas";
 import { useCalculationStore } from "@/stores/calculation-store";
+import { useSessionStore } from "@/stores/session-store";
 
 /** Datenherkunft (docs/17 §4.5): synthetisch = Demo-/Beispielwerte. */
 export type DataProvenance = "synthetic" | "real";
@@ -60,9 +61,14 @@ export const useProjectStore = create<ProjectState>((set) => ({
       isDirty: true,
     });
     useCalculationStore.getState().clear();
+    // Projektwechsel: Sitzungs-Status (Validierung/Export) gilt pro Projekt.
+    useSessionStore.getState().reset();
   },
-  setProject: (project, path = null, uiMetadata = null) =>
-    set({ project, uiMetadata: uiMetadata ?? emptyUiMetadata, path, isDirty: false }),
+  setProject: (project, path = null, uiMetadata = null) => {
+    set({ project, uiMetadata: uiMetadata ?? emptyUiMetadata, path, isDirty: false });
+    // Projektwechsel: Sitzungs-Status (Validierung/Export) gilt pro Projekt.
+    useSessionStore.getState().reset();
+  },
   patchProject: (patch) => {
     set((s) => (s.project ? { project: { ...s.project, ...patch }, isDirty: true } : s));
     useCalculationStore.getState().clear();
@@ -73,5 +79,9 @@ export const useProjectStore = create<ProjectState>((set) => ({
   },
   setPath: (path) => set({ path }),
   markSaved: (path) => set((s) => ({ isDirty: false, path: path ?? s.path })),
-  clear: () => set({ project: null, uiMetadata: emptyUiMetadata, path: null, isDirty: false }),
+  clear: () => {
+    set({ project: null, uiMetadata: emptyUiMetadata, path: null, isDirty: false });
+    // Kein Projekt mehr → Sitzungs-Status (Validierung/Export) zuruecksetzen.
+    useSessionStore.getState().reset();
+  },
 }));

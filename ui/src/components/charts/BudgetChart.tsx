@@ -29,11 +29,8 @@ export const BudgetChart = memo(function BudgetChart({
   compact?: boolean;
 }) {
   const t = useT();
-  if (entries.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t.charts.budgetEmpty}</p>;
-  }
-
-  const chartHeight = height ?? Math.max(150, entries.length * (compact ? 30 : 38));
+  // Alle Hooks unbedingt vor moeglichen early returns aufrufen (Rules of Hooks);
+  // bei leeren `entries` liefern die Memos harmlos leere Werte.
   const legendItems = useMemo(
     () => Array.from(new Map(entries.map((entry) => [entry.category, entry.categoryLabel])).entries()),
     [entries],
@@ -46,6 +43,12 @@ export const BudgetChart = memo(function BudgetChart({
         .join("; "),
     [entries],
   );
+
+  if (entries.length === 0) {
+    return <p className="text-sm text-muted-foreground">{t.charts.budgetEmpty}</p>;
+  }
+
+  const chartHeight = height ?? Math.max(150, entries.length * (compact ? 30 : 38));
   const dominantEntry = compact
     ? null
     : entries.find((entry) => entry.relativeContributionPercent > 50) ?? null;

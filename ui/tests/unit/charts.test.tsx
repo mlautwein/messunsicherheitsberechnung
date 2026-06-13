@@ -107,6 +107,21 @@ describe("BudgetChart / buildBudgetEntries (Budget 2.0)", () => {
     expect(screen.getByText(de.charts.budgetEmpty)).toBeInTheDocument();
   });
 
+  it("überlebt den Wechsel gefüllt ↔ leer ohne Hook-/Render-Fehler (R2)", () => {
+    // Rules of Hooks: alle Hooks laufen vor dem Leerzustand-return. Ein Wechsel
+    // gefüllt ↔ leer derselben Instanz darf die Hook-Reihenfolge nicht ändern
+    // (vorher: useMemo/useId nach dem early return → "Rendered fewer hooks").
+    const entries = buildBudgetEntries(fakeResult, de, "de-DE");
+    const { rerender } = render(<BudgetChart entries={[]} />);
+    expect(screen.getByText(de.charts.budgetEmpty)).toBeInTheDocument();
+    expect(() => {
+      rerender(<BudgetChart entries={entries} />);
+      rerender(<BudgetChart entries={[]} />);
+      rerender(<BudgetChart entries={entries} />);
+    }).not.toThrow();
+    expect(screen.getAllByText(de.charts.budgetCategories.precision).length).toBeGreaterThan(0);
+  });
+
   it("kapselt die Wertetabelle im Kompaktmodus in einen sr-only-Wrapper (kein Overflow)", () => {
     // Regression: `sr-only` direkt auf <table> klippt nicht (Tabellen-Layout
     // ignoriert width:1px) und erzeugt horizontalen Seiten-Overflow. Die Tabelle
