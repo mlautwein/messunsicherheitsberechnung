@@ -7,6 +7,7 @@ import type { EngineMethod } from "@/api/engine-client";
 export const ENGINE_TIMEOUTS: Record<EngineMethod, number> = {
   health: 2_000,
   version: 2_000,
+  "describe-profile": 5_000,
   calculate: 10_000,
   explain: 10_000,
   validate: 30_000,

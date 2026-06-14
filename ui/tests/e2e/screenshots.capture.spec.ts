@@ -1,5 +1,6 @@
 import path from "node:path";
 import { test, expect } from "@playwright/test";
+import { enableDemoData } from "./_support";
 
 /**
  * Aktualisiert die dokumentierten UI-Screenshots (ui/shell-*.png) gegen die
@@ -19,6 +20,7 @@ test("aktualisiert alle dokumentierten Shell-Screenshots", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
 
   // 1) Leerzustand (First-Run) hell + dunkel.
+  await enableDemoData(page);
   await page.goto("/");
   await expect(page.getByTestId("first-run-cards")).toBeVisible();
   await expect(page.getByText("Engine verbunden").first()).toBeVisible({ timeout: 15_000 });

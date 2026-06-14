@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { enableDemoData } from "./_support";
 
 test.describe("Accessibility & Keyboard Excellence", () => {
+  test.beforeEach(async ({ page }) => {
+    await enableDemoData(page);
+  });
+
   test("ResultRail Overlay: per Tastatur öffnen, Escape schließt und Fokus kehrt zurück", async ({
     page,
   }) => {

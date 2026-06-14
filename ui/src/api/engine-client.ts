@@ -22,6 +22,7 @@ import { httpSend } from "./transport/http";
 export type EngineMethod =
   | "health"
   | "version"
+  | "describe-profile"
   | "calculate"
   | "explain"
   | "validate"
@@ -38,6 +39,7 @@ interface MethodSpec {
 const METHODS: Record<EngineMethod, MethodSpec> = {
   health: { httpMethod: "GET", path: "/health" },
   version: { httpMethod: "GET", path: "/version" },
+  "describe-profile": { httpMethod: "POST", path: "/v1/profiles:describe" },
   calculate: { httpMethod: "POST", path: "/v1/calculate" },
   explain: { httpMethod: "POST", path: "/v1/calculate:explain" },
   validate: { httpMethod: "POST", path: "/v1/validate" },

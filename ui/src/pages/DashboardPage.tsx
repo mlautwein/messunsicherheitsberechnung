@@ -33,6 +33,7 @@ import { useProjectStore } from "@/stores/project-store";
 import { useCalculationStore } from "@/stores/calculation-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useSessionStore } from "@/stores/session-store";
+import { useUiStore } from "@/stores/ui-store";
 import { useT, tokenLabel, type Messages } from "@/shared/i18n";
 import type { ProjectStepStatus } from "@/features/project/project-status";
 import type { UncertaintyContribution } from "@/schemas";
@@ -71,6 +72,7 @@ export function DashboardPage() {
   const calculate = useCalculate();
   const projectStatus = useProjectStatus();
   const openDemo = useOpenDemoProject();
+  const showDemoData = useUiStore((s) => s.showDemoData);
 
   const connection: Record<ConnectionState, { label: string; tone: MetricTone }> = {
     connected: { label: t.shell.engineConnected, tone: "success" },
@@ -147,6 +149,7 @@ export function DashboardPage() {
         hasResult: result !== null,
         validationRan,
         exportedThisSession,
+        showDemoData,
         showPercent,
       }),
     [
@@ -155,6 +158,7 @@ export function DashboardPage() {
       project,
       projectStatus.nextStep,
       result,
+      showDemoData,
       showPercent,
       state,
       t,
@@ -370,10 +374,12 @@ export function DashboardPage() {
                     {t.dashboard.openExport}
                   </Link>
                 </Button>
-                <Button type="button" variant="outline" onClick={handleOpenDemo}>
-                  <FlaskConical className="size-4" />
-                  {t.dashboard.openDemo}
-                </Button>
+                {showDemoData ? (
+                  <Button type="button" variant="outline" onClick={handleOpenDemo}>
+                    <FlaskConical className="size-4" />
+                    {t.dashboard.openDemo}
+                  </Button>
+                ) : null}
               </div>
             </ChartCard>
 
@@ -431,6 +437,7 @@ function buildRecommendations({
   hasResult,
   validationRan,
   exportedThisSession,
+  showDemoData,
   showPercent,
 }: {
   t: Messages;
@@ -442,17 +449,11 @@ function buildRecommendations({
   hasResult: boolean;
   validationRan: boolean;
   exportedThisSession: boolean;
+  showDemoData: boolean;
   showPercent: (value: number) => string;
 }): RecommendationItem[] {
   if (!hasProject) {
     return [
-      {
-        id: "demo",
-        title: t.dashboard.recommendationDemoTitle,
-        detail: t.dashboard.recommendationDemoDetail,
-        action: "demo",
-        actionLabel: t.dashboard.recommendationStart,
-      },
       {
         id: "new-project",
         title: t.dashboard.recommendationNewProjectTitle,
@@ -467,6 +468,17 @@ function buildRecommendations({
         route: routes.projekt,
         actionLabel: t.dashboard.recommendationOpen,
       },
+      ...(showDemoData
+        ? [
+            {
+              id: "demo",
+              title: t.dashboard.recommendationDemoTitle,
+              detail: t.dashboard.recommendationDemoDetail,
+              action: "demo" as const,
+              actionLabel: t.dashboard.recommendationStart,
+            },
+          ]
+        : []),
     ];
   }
 

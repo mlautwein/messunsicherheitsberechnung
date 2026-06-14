@@ -20,10 +20,10 @@ test("Neues Projekt erstellen -> Wizard durchlaufen -> Berechnungsseite", async 
   await page.getByRole("radio", { name: "SingleReference" }).click();
 
   await page.getByRole("button", { name: /Weiter/ }).click();
-  await expect(page.getByRole("heading", { name: "Replikate" })).toBeVisible();
-  await page.getByRole("button", { name: /Replikat hinzufügen/ }).click();
-  await page.getByLabel("Replikat 1").fill("10,0");
-  await page.getByLabel("Replikat 1").blur();
+  await expect(page.getByRole("heading", { name: "Wiederholmessungen" })).toBeVisible();
+  await page.getByRole("button", { name: /Wiederholmessung hinzufügen/ }).click();
+  await page.getByLabel("Wiederholmessung 1").fill("10,0");
+  await page.getByLabel("Wiederholmessung 1").blur();
 
   await page.getByRole("button", { name: /Referenz hinzufügen/ }).click();
   await page.getByLabel("Referenz 1 Name").fill("CRM E2E");

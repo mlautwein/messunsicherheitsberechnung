@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent, WheelEvent } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { LocateFixed, ZoomIn, ZoomOut } from "lucide-react";
 import type { CalculationTraceEntry } from "@/schemas";
 import { Button } from "@/components/ui/button";
@@ -117,17 +117,28 @@ export function TraceFlow({ entries, selectedStepId, onSelectStep }: TraceFlowPr
     [viewport.height, viewport.width],
   );
 
-  const handleWheel = useCallback((event: WheelEvent<SVGSVGElement>) => {
-    event.preventDefault();
-    const rect = event.currentTarget.getBoundingClientRect();
-    setTransform((current) =>
-      zoomAt(
-        current,
-        event.clientX - rect.left,
-        event.clientY - rect.top,
-        current.scale * (event.deltaY < 0 ? 1.08 : 0.92),
-      ),
-    );
+  // Zoom über das Mausrad/Trackpad: Reacts synthetisches onWheel ist passiv,
+  // daher würde preventDefault() ignoriert und die ganze Seite scrollte mit.
+  // Ein nativer non-passiver Listener kapselt das Scrollen im Graphen.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+
+    const onWheel = (event: globalThis.WheelEvent) => {
+      event.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      setTransform((current) =>
+        zoomAt(
+          current,
+          event.clientX - rect.left,
+          event.clientY - rect.top,
+          current.scale * (event.deltaY < 0 ? 1.08 : 0.92),
+        ),
+      );
+    };
+
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", onWheel);
   }, []);
 
   const handlePointerDown = useCallback((event: PointerEvent<SVGSVGElement>) => {
@@ -243,7 +254,6 @@ export function TraceFlow({ entries, selectedStepId, onSelectStep }: TraceFlowPr
           aria-label={t.trace.flowAriaLabel}
           tabIndex={0}
           viewBox={`0 0 ${viewport.width} ${viewport.height}`}
-          onWheel={handleWheel}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}

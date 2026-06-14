@@ -28,6 +28,12 @@ interface UiState {
   firstRunSeen: boolean;
   /** Eingeklappte „Was muss ich hier eintragen?"-Boxen je Bereich. Persistiert. */
   helpBoxCollapsed: Record<string, boolean>;
+  /**
+   * Demodaten/Demo-Projekt im Einstieg anbieten. Standard: aus — das
+   * synthetische Demoprojekt ist Werkzeug für den Einstieg, nicht für den
+   * Produktivbetrieb. Über die Einstellungen einschaltbar. Persistiert.
+   */
+  showDemoData: boolean;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   setDensity: (density: Density) => void;
@@ -38,6 +44,7 @@ interface UiState {
   setResultRailOverlayOpen: (open: boolean) => void;
   markFirstRunSeen: () => void;
   setHelpBoxCollapsed: (id: string, collapsed: boolean) => void;
+  setShowDemoData: (show: boolean) => void;
 }
 
 export const useUiStore = create<UiState>()(
@@ -52,6 +59,7 @@ export const useUiStore = create<UiState>()(
       resultRailOverlayOpen: false,
       firstRunSeen: false,
       helpBoxCollapsed: {},
+      showDemoData: false,
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === "light" ? "dark" : "light" })),
       setDensity: (density) => set({ density }),
@@ -64,6 +72,7 @@ export const useUiStore = create<UiState>()(
       markFirstRunSeen: () => set({ firstRunSeen: true }),
       setHelpBoxCollapsed: (id, collapsed) =>
         set((s) => ({ helpBoxCollapsed: { ...s.helpBoxCollapsed, [id]: collapsed } })),
+      setShowDemoData: (showDemoData) => set({ showDemoData }),
     }),
     {
       name: "messunsicherheit.ui",
@@ -87,6 +96,7 @@ export const useUiStore = create<UiState>()(
         resultRailCollapsed: s.resultRailCollapsed,
         firstRunSeen: s.firstRunSeen,
         helpBoxCollapsed: s.helpBoxCollapsed,
+        showDemoData: s.showDemoData,
       }),
     },
   ),

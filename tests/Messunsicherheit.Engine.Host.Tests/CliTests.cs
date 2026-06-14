@@ -113,6 +113,25 @@ public sealed class CliTests
     }
 
     [Fact]
+    public async Task DescribeProfile_RoundtripsThroughCli()
+    {
+        var requestJson = JsonSerializer.Serialize(
+            new DescribeProfileRequest("iso-11352-2025"),
+            EngineSerialization.Options);
+
+        var responseJson = await RunOneShotAsync("describe", requestJson);
+        var response = JsonSerializer.Deserialize<EngineResponse<DescribeProfileResponse>>(responseJson, EngineSerialization.Options);
+
+        Assert.NotNull(response);
+        Assert.Null(response!.Error);
+        Assert.NotNull(response.Result);
+        Assert.Equal("iso-11352-2025", response.Result!.ProfileId);
+        Assert.Equal(UncertaintyMethodKind.TopDown, response.Result.MethodKind);
+        Assert.NotEmpty(response.Result.FormulaMetadata);
+        Assert.True(response.Result.WarningCodeDescriptions.ContainsKey("precision.too-few-values"));
+    }
+
+    [Fact]
     public async Task InvalidJson_ReturnsRequestInvalidJsonError()
     {
         var responseJson = await RunOneShotAsync("calculate", "{ this is not valid json");

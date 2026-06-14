@@ -42,8 +42,8 @@ describe("PrecisionDataEditor", () => {
 
     expect(screen.getByText("n = 2")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Replikat hinzufügen/ }));
-    const third = screen.getByLabelText("Replikat 3");
+    fireEvent.click(screen.getByRole("button", { name: /Wiederholmessung hinzufügen/ }));
+    const third = screen.getByLabelText("Wiederholmessung 3");
     fireEvent.change(third, { target: { value: "9,8" } });
     fireEvent.blur(third);
 
@@ -54,7 +54,7 @@ describe("PrecisionDataEditor", () => {
   it("uebernimmt Excel-Paste fuer Replikate", () => {
     render(<PrecisionHarness initial={{ mode: "Replicates", replicates: [10], unit: "mg/L" }} />);
 
-    const first = screen.getByLabelText("Replikat 1");
+    const first = screen.getByLabelText("Wiederholmessung 1");
     fireEvent.paste(first, {
       clipboardData: { getData: () => "10,1\n10,2\n10,3" },
     });

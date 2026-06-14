@@ -35,13 +35,17 @@ export function HelpBox({
   id,
   title,
   body,
-  defaultCollapsed = false,
+  defaultCollapsed = true,
   className,
 }: {
   /** Stabiler Bereichsschlüssel (z. B. "precision"). */
   id: string;
   title: string;
   body: HelpBoxBody;
+  /**
+   * Startzustand, solange der Nutzer die Box noch nie auf-/zugeklappt hat.
+   * Standard: eingeklappt — Hilfe wird bewusst aufgerufen, nicht aufgedrängt.
+   */
   defaultCollapsed?: boolean;
   className?: string;
 }) {

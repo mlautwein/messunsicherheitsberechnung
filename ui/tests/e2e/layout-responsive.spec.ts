@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { enableDemoData } from "./_support";
 
 /**
  * Regressionstest für den Shell-Layoutdefekt (docs/17 §2.1, Teil A1):
@@ -7,6 +8,10 @@ import { test, expect } from "@playwright/test";
  * Mini-Leiste präsent (nie ganz weg) und öffnet als Overlay (Teil A2).
  */
 test.describe("Responsive Shell-Layout", () => {
+  test.beforeEach(async ({ page }) => {
+    await enableDemoData(page);
+  });
+
   test("1100 px: Sidebar, Inhalt und Mini-Rail liegen nebeneinander", async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 800 });
     await page.goto("/");

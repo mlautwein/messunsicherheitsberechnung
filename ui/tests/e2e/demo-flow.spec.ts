@@ -1,6 +1,7 @@
 import os from "node:os";
 import path from "node:path";
 import { test, expect } from "@playwright/test";
+import { enableDemoData } from "./_support";
 
 /**
  * Demo-Flow gegen die ECHTE Engine (docs/17 §4, Teil C + Abschlussdurchgang):
@@ -9,6 +10,7 @@ import { test, expect } from "@playwright/test";
  * Rechenweg und Export.
  */
 test("Demo öffnen -> Berechnung -> Warnung -> Rechenweg -> Export", async ({ page }) => {
+  await enableDemoData(page);
   await page.goto("/");
 
   // First-Run-Einstieg: Demo öffnen.

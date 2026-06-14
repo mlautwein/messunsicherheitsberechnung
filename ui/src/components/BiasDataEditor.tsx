@@ -99,7 +99,6 @@ export function BiasDataEditor({ value, onChange }: BiasDataEditorProps) {
           id={`bias-mode-${value.mode}`}
           title={t.help.bias.modes[value.mode].title}
           body={t.help.bias.modes[value.mode].body}
-          defaultCollapsed
           className="bg-background/60"
         />
 
@@ -129,7 +128,6 @@ export function BiasDataEditor({ value, onChange }: BiasDataEditorProps) {
               id="bias-correction-mode"
               title={t.help.bias.correctionMode.title}
               body={t.help.bias.correctionMode.body}
-              defaultCollapsed
               className="mt-2 bg-background/60"
             />
           </div>

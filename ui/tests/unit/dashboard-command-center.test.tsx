@@ -27,7 +27,21 @@ describe("Dashboard als Kommandozentrale (docs/17 §9)", () => {
     useProjectStore.getState().clear();
     useCalculationStore.setState({ result: null, explanation: null, calculatedAt: null });
     useSessionStore.getState().reset();
-    useUiStore.setState({ firstRunSeen: false });
+    // Demo standardmäßig aus; für die Demo-Pfade hier explizit aktivieren.
+    useUiStore.setState({ firstRunSeen: false, showDemoData: true });
+  });
+
+  it("versteckt die Demo standardmäßig und zeigt nur Neu/Laden", () => {
+    useUiStore.setState({ showDemoData: false });
+    renderDashboard();
+    const firstRun = screen.getByTestId("first-run-cards");
+    expect(firstRun).toHaveTextContent(de.dashboard.welcomeTitle);
+    expect(screen.queryAllByRole("button", { name: de.dashboard.openDemo })).toHaveLength(0);
+    expect(screen.getByRole("link", { name: de.dashboard.newProject })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: de.dashboard.loadProject })).toBeInTheDocument();
+    expect(screen.getByTestId("dashboard-recommendations")).not.toHaveTextContent(
+      de.dashboard.recommendationDemoTitle,
+    );
   });
 
   it("zeigt ohne Projekt die drei Einstiege inklusive Demo und Erklärung", () => {

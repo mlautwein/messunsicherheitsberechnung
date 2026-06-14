@@ -57,6 +57,9 @@ public static class Program
             "calculate:explain" => await ExecuteOneShotAsync<ExplainRequest, ExplainResponse>(
                 requestJson,
                 request => ExplainAsync(engine, request)),
+            "profiles:describe" => await ExecuteOneShotAsync<DescribeProfileRequest, DescribeProfileResponse>(
+                requestJson,
+                request => engine.DescribeProfileAsync(request.ProfileId, CancellationToken.None)),
             "validate" => await ExecuteOneShotAsync<ValidateRequest, ValidateResponse>(
                 requestJson,
                 request => ValidateAsync(engine, request)),
@@ -185,6 +188,9 @@ public static class Program
         {
             "calculate" => "calculate",
             "explain" => "calculate:explain",
+            "describe" => "profiles:describe",
+            "describe-profile" => "profiles:describe",
+            "profiles:describe" => "profiles:describe",
             "validate" => "validate",
             "reports:render" => "reports:render",
             "reports:export" => "reports:export",

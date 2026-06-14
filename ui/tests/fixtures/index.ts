@@ -18,3 +18,5 @@ export const calculateRequestFixture = loadJson("calculate.request.json");
 export const calculateResponseFixture = loadJson("calculate.response.json");
 export const validateResponseFixture = loadJson("validate.response.json");
 export const explainResponseFixture = loadJson("explain.response.json");
+export const renderReportResponseFixture = loadJson("render-report.response.json");
+export const describeProfileResponseFixture = loadJson("profiles-describe.response.json");

@@ -22,7 +22,7 @@ test("Aenderung erzeugt einen Dirty-Hinweis im Header", async ({ page }) => {
 
   // Praezisionswert aendern -> Projekt wird "dirty".
   await page.getByRole("link", { name: /Präzision/ }).click();
-  const firstReplicate = page.getByLabel("Replikat 1");
+  const firstReplicate = page.getByLabel("Wiederholmessung 1");
   await firstReplicate.fill("11,0");
   await firstReplicate.blur();
 

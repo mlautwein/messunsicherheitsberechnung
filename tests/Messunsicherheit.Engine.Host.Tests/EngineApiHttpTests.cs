@@ -90,6 +90,51 @@ public sealed class EngineApiHttpTests : IClassFixture<EngineHttpFixture>
     }
 
     [Fact]
+    public async Task DescribeProfile_Contract()
+    {
+        var (status, body, raw) = await PostAsync("/v1/profiles:describe", ReadSample("profiles-describe.request.json"));
+        AssertOk(status, body);
+        AssertSchema(raw, "profiles-describe.response.schema.json");
+
+        var result = body!["result"]!;
+        Assert.Equal("iso-11352-2025", result["profileId"]!.GetValue<string>());
+        Assert.Equal("TopDown", result["methodKind"]!.GetValue<string>());
+        // Beschreibende Metadaten sind vorhanden und nicht leer.
+        Assert.True(result["formulaMetadata"]!.AsArray().Count > 0);
+        Assert.True(result["requiredInputs"]!.AsArray().Count > 0);
+        // Warncode-Bedeutungen decken die vom Rechenkern emittierten Codes ab.
+        var warningCodes = result["warningCodeDescriptions"]!.AsObject().Select(kv => kv.Key).ToList();
+        Assert.Contains("precision.too-few-values", warningCodes);
+        Assert.Contains("bias.too-few-values", warningCodes);
+    }
+
+    [Fact]
+    public async Task DescribeProfile_MatchesSnapshot()
+    {
+        var (_, _, raw) = await PostAsync("/v1/profiles:describe", ReadSample("profiles-describe.request.json"));
+        AssertSnapshot(raw, "profiles-describe.response.json");
+    }
+
+    [Fact]
+    public async Task DescribeProfile_EmptyBody_DescribesDefaultProfile()
+    {
+        // Body ist additiv/optional: ohne profileId wird das Default-Profil beschrieben.
+        var (status, body, _) = await PostAsync("/v1/profiles:describe", "{}");
+        AssertOk(status, body);
+        Assert.Equal("iso-11352-2025", body!["result"]!["profileId"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task DescribeProfile_UnknownProfile_ReturnsProfileUnknown()
+    {
+        var (status, body, raw) = await PostAsync(
+            "/v1/profiles:describe",
+            BuildJson(("profileId", "does-not-exist")));
+        AssertError(status, body, HttpStatusCode.NotFound, EngineErrorCodes.ProfileUnknown);
+        AssertSchema(raw, "error.response.schema.json");
+    }
+
+    [Fact]
     public async Task Explain_Contract()
     {
         var (status, body, raw) = await PostAsync("/v1/calculate:explain", ReadSample("explain.request.json"));

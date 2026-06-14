@@ -20,4 +20,14 @@ describe("Engine codegen contract", () => {
     expect(generatedTypes).toContain("divisor?: NullableNumber;");
     expect(generatedTypes).toContain("degreesOfFreedom?: NullableNumber;");
   });
+
+  it("enthaelt die additiven profiles:describe-Typen aus dem Schema", () => {
+    expect(generatedTypes).toContain("export interface DescribeProfileResponse {");
+    expect(generatedTypes).toContain("export interface ProfileFieldDescriptor {");
+    expect(generatedTypes).toContain("export interface ProfileFormulaMetadata {");
+    expect(generatedTypes).toContain("formulaMetadata: ProfileFormulaMetadata[];");
+    // String/String-Karte fuer Feldhilfen und Warncode-Bedeutungen.
+    expect(generatedTypes).toContain("fieldDescriptions: StringStringMap;");
+    expect(generatedTypes).toContain("warningCodeDescriptions: StringStringMap;");
+  });
 });

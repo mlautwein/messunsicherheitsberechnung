@@ -63,6 +63,24 @@ public sealed class EngineService
         return (result, profile);
     }
 
+    /// <summary>
+    /// Beschreibt ein Profil rein lesend (Endpunkt <c>profiles:describe</c>):
+    /// Metadaten, unterstuetzte Modi, Feld- und Warncode-Hilfen sowie
+    /// beschreibende Formel-Metadaten. Ohne <paramref name="profileId"/> wird
+    /// das Default-Profil eines neuen Projekts beschrieben. Fuehrt KEINE
+    /// Berechnung aus und interpretiert keine Formeln.
+    /// </summary>
+    public async Task<DescribeProfileResponse> DescribeProfileAsync(
+        string? profileId,
+        CancellationToken cancellationToken)
+    {
+        var id = string.IsNullOrWhiteSpace(profileId)
+            ? new UncertaintyProject().CalculationProfileId
+            : profileId.Trim();
+        var profile = await _profiles.Value.LoadAsync(id, cancellationToken);
+        return ProfileMetadataBuilder.Build(profile);
+    }
+
     public async Task<(CalculationExplanationDocument Explanation, CalculationProfile Profile)> ExplainAsync(
         UncertaintyProject project,
         IReadOnlyList<string>? formulaIds,

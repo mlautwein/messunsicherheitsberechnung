@@ -4,6 +4,7 @@
  * KEINE Fachlogik — nur Request-Aufbau und Typisierung.
  */
 import type {
+  DescribeProfileResponse,
   CalculateResponse,
   ExplainResponse,
   ValidateResponse,
@@ -40,6 +41,23 @@ export function getHealth(opts?: RequestOptions): Promise<HealthInfo> {
 
 export function getVersion(opts?: RequestOptions): Promise<VersionInfo> {
   return request<VersionInfo>("version", undefined, opts);
+}
+
+/**
+ * profiles:describe — rein beschreibende Profil-Metadaten (additiv).
+ * Ohne profileId beschreibt die Engine das Default-Profil. Liefert NUR
+ * beschreibende Daten; es wird nichts berechnet und keine Formel geparst.
+ */
+export function describeProfile(
+  profileId?: string,
+  opts?: RequestOptions,
+): Promise<DescribeProfileResponse> {
+  // profileId ist additiv/optional; bei undefined bleibt der Body leer ({}).
+  return request<DescribeProfileResponse>(
+    "describe-profile",
+    profileId ? { profileId } : {},
+    opts,
+  );
 }
 
 export function calculate(project: UncertaintyProject, opts?: RequestOptions): Promise<CalculateResponse> {

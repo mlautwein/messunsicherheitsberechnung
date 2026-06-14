@@ -6,6 +6,7 @@ import { routes } from "@/app/routes";
 import { useOpenDemoProject } from "@/features/project/use-open-demo";
 import { useUiStore } from "@/stores/ui-store";
 import { useT } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 
 /**
  * First-Run-/Leerzustand-Einstieg (docs/17 §3.3/§9, Teil B4):
@@ -17,6 +18,7 @@ export function FirstRunCards() {
   const t = useT();
   const firstRunSeen = useUiStore((s) => s.firstRunSeen);
   const markFirstRunSeen = useUiStore((s) => s.markFirstRunSeen);
+  const showDemoData = useUiStore((s) => s.showDemoData);
   const openDemo = useOpenDemoProject();
 
   return (
@@ -32,20 +34,13 @@ export function FirstRunCards() {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <EntryCard
-            icon={<Sparkles className="size-5 text-info" aria-hidden />}
-            title={t.dashboard.openDemo}
-            hint={t.dashboard.openDemoHint}
-          >
-            <Button onClick={openDemo}>{t.dashboard.openDemo}</Button>
-          </EntryCard>
+        <div className={cn("grid gap-3", showDemoData ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
           <EntryCard
             icon={<Wand2 className="size-5 text-primary" aria-hidden />}
             title={t.dashboard.newProject}
             hint={t.dashboard.newProjectHint}
           >
-            <Button asChild variant="outline" onClick={markFirstRunSeen}>
+            <Button asChild onClick={markFirstRunSeen}>
               <Link to={routes.projektWizard}>{t.dashboard.newProject}</Link>
             </Button>
           </EntryCard>
@@ -58,6 +53,17 @@ export function FirstRunCards() {
               <Link to={routes.projekt}>{t.dashboard.loadProject}</Link>
             </Button>
           </EntryCard>
+          {showDemoData ? (
+            <EntryCard
+              icon={<Sparkles className="size-5 text-info" aria-hidden />}
+              title={t.dashboard.openDemo}
+              hint={t.dashboard.openDemoHint}
+            >
+              <Button variant="outline" onClick={openDemo}>
+                {t.dashboard.openDemo}
+              </Button>
+            </EntryCard>
+          ) : null}
         </div>
       </CardContent>
     </Card>

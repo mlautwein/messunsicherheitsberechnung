@@ -17,6 +17,8 @@ public sealed class EngineApiSchemaTests
     {
         new object[] { "calculate.request.json", "calculate.request.schema.json" },
         new object[] { "calculate.response.json", "calculate.response.schema.json" },
+        new object[] { "profiles-describe.request.json", "profiles-describe.request.schema.json" },
+        new object[] { "profiles-describe.response.json", "profiles-describe.response.schema.json" },
         new object[] { "explain.request.json", "explain.request.schema.json" },
         new object[] { "explain.response.json", "explain.response.schema.json" },
         new object[] { "validate.request.json", "validate.request.schema.json" },

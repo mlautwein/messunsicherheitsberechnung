@@ -96,6 +96,18 @@ public static class HttpHost
             });
         });
 
+        app.MapPost("/v1/profiles:describe", async (HttpContext ctx, EngineService engine) =>
+        {
+            await RunAsync(ctx, async () =>
+            {
+                // Body ist additiv/optional: ohne Body (oder ohne profileId) wird
+                // das Default-Profil beschrieben.
+                var request = await ReadJsonAsync<DescribeProfileRequest>(ctx, ctx.RequestAborted);
+                var response = await engine.DescribeProfileAsync(request?.ProfileId, ctx.RequestAborted);
+                return EngineResponse<DescribeProfileResponse>.Ok(response);
+            });
+        });
+
         app.MapPost("/v1/calculate:explain", async (HttpContext ctx, EngineService engine) =>
         {
             await RunAsync(ctx, async () =>

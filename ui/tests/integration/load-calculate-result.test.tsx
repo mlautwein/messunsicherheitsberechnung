@@ -82,7 +82,7 @@ describe("End-to-End (UI): Laden -> Berechnen -> Ergebnis", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Berechnen$/ }));
     await waitFor(() => expect(screen.getByText("0,2693")).toBeInTheDocument());
 
-    const firstReplicate = screen.getByLabelText("Replikat 1");
+    const firstReplicate = screen.getByLabelText("Wiederholmessung 1");
     fireEvent.change(firstReplicate, { target: { value: "11,0" } });
     fireEvent.blur(firstReplicate);
 

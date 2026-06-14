@@ -1,6 +1,7 @@
 import { TriangleAlert, X } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { HelpBox } from "@/components/HelpBox";
+import { ActiveProfileCard } from "@/components/ActiveProfileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,16 +38,13 @@ export function EinstellungenPage() {
   const setTheme = useUiStore((s) => s.setTheme);
   const density = useUiStore((s) => s.density);
   const setDensity = useUiStore((s) => s.setDensity);
+  const showDemoData = useUiStore((s) => s.showDemoData);
+  const setShowDemoData = useUiStore((s) => s.setShowDemoData);
 
   return (
     <PageLayout variant="form" title={t.settings.title} subtitle={t.settings.subtitle}>
       <HelpBox id="settings" title={t.help.settings.title} body={t.help.settings.body} />
-      <HelpBox
-        id="glossary"
-        title={t.help.glossary.title}
-        body={t.help.glossary.body}
-        defaultCollapsed
-      />
+      <HelpBox id="glossary" title={t.help.glossary.title} body={t.help.glossary.body} />
 
       {persistenceError ? (
         <div
@@ -115,6 +113,13 @@ export function EinstellungenPage() {
               { value: "en-US", label: "en-US" },
             ]}
           />
+
+          <ToggleRow
+            label={t.settings.showDemoData}
+            hint={t.settings.showDemoDataHint}
+            checked={showDemoData}
+            onChange={setShowDemoData}
+          />
         </CardContent>
       </Card>
 
@@ -147,6 +152,8 @@ export function EinstellungenPage() {
           />
         </CardContent>
       </Card>
+
+      <ActiveProfileCard />
 
       <Card>
         <CardHeader>
@@ -207,6 +214,34 @@ function SelectRow({
           </option>
         ))}
       </select>
+    </label>
+  );
+}
+
+function ToggleRow({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex items-center justify-between gap-4">
+      <span className="text-sm">
+        {label}
+        {hint ? <span className="ml-2 text-xs text-muted-foreground">{hint}</span> : null}
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="size-5 shrink-0 cursor-pointer accent-primary"
+      />
     </label>
   );
 }

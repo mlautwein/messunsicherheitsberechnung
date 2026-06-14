@@ -1,0 +1,580 @@
+{
+  "schemaVersion": "1.0",
+  "engine": {
+    "name": "Messunsicherheit",
+    "version": "1.0.0"
+  },
+  "result": {
+    "profileId": "iso-11352-2025",
+    "profileName": "ISO 11352:2025-09 / DIN-konfigurierbares Profil",
+    "version": "2025.1",
+    "methodKind": "TopDown",
+    "supportedPrecisionModes": [
+      "Replicates",
+      "PooledGroups",
+      "Ranges"
+    ],
+    "supportedBiasModes": [
+      "None",
+      "SingleReference",
+      "MultipleReferences",
+      "Recovery",
+      "ExternalQualityControl"
+    ],
+    "supportedCorrectionModes": [
+      "NoCorrection",
+      "CorrectedResult",
+      "MethodCorrection"
+    ],
+    "requiredInputs": [
+      {
+        "key": "calculationProfileId",
+        "label": "Berechnungsprofil",
+        "description": "ID des aktiven Profils; legt Formeln, Mindestanzahlen und Erweiterungsfaktor fest."
+      },
+      {
+        "key": "method",
+        "label": "Messverfahren",
+        "description": "Verfahrensname, Parameter, Matrix und Ergebniseinheit der Methode."
+      },
+      {
+        "key": "method.unit",
+        "label": "Ergebniseinheit",
+        "description": "Einheit des Messergebnisses; alle Unsicherheitsanteile muessen in dieser Einheit vorliegen.",
+        "unitRole": "Ergebniseinheit"
+      },
+      {
+        "key": "precisionData",
+        "label": "Praezisionsdaten",
+        "description": "Wiederholdaten zur Schaetzung der Streuung. Das Profil empfiehlt mindestens 20 Werte.",
+        "unitRole": "Ergebniseinheit"
+      },
+      {
+        "key": "resultContext.measuredValue",
+        "label": "Messwert",
+        "description": "Gemessener Ergebniswert, auf den sich die Unsicherheit bezieht.",
+        "unitRole": "Ergebniseinheit"
+      }
+    ],
+    "optionalInputs": [
+      {
+        "key": "biasData",
+        "label": "Bias-/Richtigkeitsdaten",
+        "description": "Referenzmessungen zur Schaetzung der Richtigkeit. Bei aktiver Bias-Schaetzung empfiehlt das Profil mindestens 6 Werte.",
+        "unitRole": "Ergebniseinheit"
+      },
+      {
+        "key": "additionalComponents",
+        "label": "Zusaetzliche Unsicherheitsanteile",
+        "description": "Weitere Standardunsicherheiten, die quadratisch in die Kombination eingehen.",
+        "unitRole": "Ergebniseinheit"
+      },
+      {
+        "key": "method.calibrationRange",
+        "label": "Kalibrierbereich",
+        "description": "Optionaler Arbeitsbereich der Kalibrierfunktion fuer Bereichswarnungen."
+      },
+      {
+        "key": "method.concentrationRanges",
+        "label": "Konzentrationsbereiche",
+        "description": "Optionale Bereiche mit eigener Darstellungswahl (absolut/relativ)."
+      },
+      {
+        "key": "resultContext.correctedValue",
+        "label": "Korrigierter Wert",
+        "description": "Optionaler bias-korrigierter Ergebniswert.",
+        "unitRole": "Ergebniseinheit"
+      },
+      {
+        "key": "resultContext.reportingLimit",
+        "label": "Bestimmungsgrenze",
+        "description": "Optionale Berichtsgrenze fuer die Grenzwertbetrachtung.",
+        "unitRole": "Ergebniseinheit"
+      }
+    ],
+    "fieldDescriptions": {
+      "calculationProfileId": "ID des aktiven Profils; legt Formeln, Mindestanzahlen und Erweiterungsfaktor fest.",
+      "method": "Verfahrensname, Parameter, Matrix und Ergebniseinheit der Methode.",
+      "method.unit": "Einheit des Messergebnisses; alle Unsicherheitsanteile muessen in dieser Einheit vorliegen.",
+      "precisionData": "Wiederholdaten zur Schaetzung der Streuung. Das Profil empfiehlt mindestens 20 Werte.",
+      "resultContext.measuredValue": "Gemessener Ergebniswert, auf den sich die Unsicherheit bezieht.",
+      "biasData": "Referenzmessungen zur Schaetzung der Richtigkeit. Bei aktiver Bias-Schaetzung empfiehlt das Profil mindestens 6 Werte.",
+      "additionalComponents": "Weitere Standardunsicherheiten, die quadratisch in die Kombination eingehen.",
+      "method.calibrationRange": "Optionaler Arbeitsbereich der Kalibrierfunktion fuer Bereichswarnungen.",
+      "method.concentrationRanges": "Optionale Bereiche mit eigener Darstellungswahl (absolut/relativ).",
+      "resultContext.correctedValue": "Optionaler bias-korrigierter Ergebniswert.",
+      "resultContext.reportingLimit": "Optionale Berichtsgrenze fuer die Grenzwertbetrachtung.",
+      "coverageFactor": "Erweiterungsfaktor k = 2 aus dem Profil; skaliert die kombinierte Standardunsicherheit zur erweiterten Unsicherheit.",
+      "defaultPresentation": "Standard-Darstellung des Profils (Relative): absolute Einheit oder relative Prozentangabe.",
+      "minimumPrecisionReplicates": "Vom Profil empfohlene Mindestanzahl an Praezisionswerten (20).",
+      "minimumBiasReplicates": "Vom Profil empfohlene Mindestanzahl an Biaswerten (6)."
+    },
+    "warningCodeDescriptions": {
+      "precision.too-few-values": "Die Praezisionsdaten enthalten weniger Werte als das Profil empfiehlt; die Schaetzung bleibt gueltig, ist aber unsicherer.",
+      "precision.invalid-data": "Die Praezisionsdaten konnten nicht ausgewertet werden (z. B. zu wenige oder ungueltige Werte).",
+      "precision.range-factor-missing": "Fuer eine Wiederholzahl fehlt der d2-Spannweitenfaktor im Profil; diese Spannweite kann nicht beruecksichtigt werden.",
+      "bias.no-data": "Es liegen keine Bias-/Richtigkeitsdaten vor; die Bias-Komponente wird mit 0 angesetzt.",
+      "bias.too-few-values": "Die Biasdaten enthalten weniger Werte als das Profil empfiehlt; die Bias-Schaetzung ist unsicherer.",
+      "bias.invalid-data": "Die Biasdaten konnten nicht ausgewertet werden (z. B. fehlender Referenzwert oder ungueltige Messwerte).",
+      "additional.negative-uncertainty": "Ein zusaetzlicher Unsicherheitsanteil ist negativ; Standardunsicherheiten muessen groesser oder gleich 0 sein.",
+      "additional.unit-mismatch": "Ein zusaetzlicher Unsicherheitsanteil nutzt eine andere Einheit als das Ergebnis; die Anteile sind so nicht kombinierbar.",
+      "range.no-concentration-range": "Das Ergebnis liegt in keinem konfigurierten Konzentrationsbereich; der Profil-Default wird verwendet.",
+      "range.outside-calibration": "Das Ergebnis liegt ausserhalb des Kennlinien-/Funktionsbereichs der Methode.",
+      "range.near-edge": "Das Ergebnis liegt nahe am Rand eines Konzentrationsbereichs; die Bereichszuordnung ist grenzwertig.",
+      "limit.inside-uncertainty-interval": "Ein Grenzwert liegt innerhalb des erweiterten Unsicherheitsintervalls; eine Konformitaetsaussage ist nicht eindeutig.",
+      "relative.undefined-zero-result": "Die relative Unsicherheit ist fuer einen Ergebniswert von 0 nicht definiert."
+    },
+    "formulaMetadata": [
+      {
+        "id": "precision.sample-standard-deviation",
+        "version": "2025.1",
+        "name": "Stichprobenstandardabweichung der Praezisionsdaten",
+        "expression": "s = sqrt(sum((x_i - mean(x))^2) / (n - 1))",
+        "description": "Schaetzt die innerhalb des Labors beobachtete Streuung aus wiederholten Messwerten.",
+        "inputs": [
+          {
+            "name": "values",
+            "symbol": "x_i",
+            "unitRole": "Ergebniseinheit",
+            "description": "Wiederholte Einzelmesswerte der Praezisionsreihe."
+          }
+        ],
+        "intermediates": [
+          {
+            "name": "mean",
+            "symbol": "mean(x)",
+            "unitRole": "Ergebniseinheit",
+            "description": "Arithmetischer Mittelwert der Messwerte."
+          },
+          {
+            "name": "relativeStandardUncertaintyPercent",
+            "symbol": "s_rel",
+            "unitRole": "Prozent",
+            "description": "Relative Standardabweichung in Prozent, falls der Mittelwert ungleich 0 ist."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "precisionStandardUncertainty",
+            "symbol": "s",
+            "unitRole": "Ergebniseinheit",
+            "description": "Stichprobenstandardabweichung als Praezisionsstandardunsicherheit."
+          }
+        ],
+        "source": "ISO 11352:2025, Praezisionsanteil; exakter DIN-Abschnitt lokal eintragen.",
+        "conditions": [
+          "Mindestens zwei Messwerte fuer eine numerische Schaetzung.",
+          "Profilwarnung, wenn die konfigurierte Mindestanzahl unterschritten wird."
+        ],
+        "rounding": "Profil: standardUncertaintyDigits"
+      },
+      {
+        "id": "precision.pooled-standard-deviation",
+        "version": "2025.1",
+        "name": "Gepoolte Standardabweichung",
+        "expression": "s_p = sqrt(sum((n_j - 1) * s_j^2) / sum(n_j - 1))",
+        "description": "Kombiniert mehrere Wiederholgruppen zu einer Praezisionsschaetzung.",
+        "inputs": [
+          {
+            "name": "groups",
+            "symbol": "x_jk",
+            "unitRole": "Ergebniseinheit",
+            "description": "Messwerte je Wiederholgruppe j (Werte k); die Trace-Schluessel tragen die jeweiligen Gruppennamen."
+          }
+        ],
+        "intermediates": [
+          {
+            "name": "pooledDegreesOfFreedom",
+            "symbol": "sum(n_j - 1)",
+            "unitRole": "Anzahl",
+            "description": "Summe der Freiheitsgrade ueber alle beruecksichtigten Gruppen."
+          },
+          {
+            "name": "mean",
+            "symbol": "mean(x)",
+            "unitRole": "Ergebniseinheit",
+            "description": "Gesamtmittelwert aller Gruppenwerte."
+          },
+          {
+            "name": "relativeStandardUncertaintyPercent",
+            "symbol": "s_rel",
+            "unitRole": "Prozent",
+            "description": "Relative gepoolte Standardabweichung in Prozent, falls der Mittelwert ungleich 0 ist."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "pooledStandardUncertainty",
+            "symbol": "s_p",
+            "unitRole": "Ergebniseinheit",
+            "description": "Gepoolte Standardabweichung als Praezisionsstandardunsicherheit."
+          }
+        ],
+        "source": "ISO 11352:2025 Revision, oeffentlicher DIN-Entwurfshinweis zu gepoolten Standardabweichungen; exakter Abschnitt lokal eintragen.",
+        "conditions": [
+          "Jede beruecksichtigte Gruppe benoetigt mindestens zwei Werte."
+        ],
+        "rounding": "Profil: standardUncertaintyDigits"
+      },
+      {
+        "id": "precision.range-standard-deviation",
+        "version": "2025.1",
+        "name": "Standardabweichung aus Spannweiten",
+        "expression": "s_R = sqrt(mean((R_j / d2(n_j))^2))",
+        "description": "Leitet eine Standardabweichung aus Spannweiten und konfigurierten d2-Faktoren ab.",
+        "inputs": [
+          {
+            "name": "ranges",
+            "symbol": "R_j",
+            "unitRole": "Ergebniseinheit",
+            "description": "Spannweiten je Wiederholgruppe j (mit Wiederholzahl n_j); die Trace-Schluessel tragen die jeweiligen Bereichsnamen."
+          },
+          {
+            "name": "d2",
+            "symbol": "d2(n_j)",
+            "unitRole": "dimensionslos",
+            "description": "Spannweitenfaktor zur Wiederholzahl n_j aus dem Profil (rangeFactors)."
+          }
+        ],
+        "intermediates": [
+          {
+            "name": "componentStandardDeviations",
+            "symbol": "s_j",
+            "unitRole": "Ergebniseinheit",
+            "description": "Aus jeder Spannweite abgeleitete Einzelstandardabweichung R_j / d2(n_j)."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "rangeStandardUncertainty",
+            "symbol": "s_R",
+            "unitRole": "Ergebniseinheit",
+            "description": "Aus Spannweiten gepoolte Praezisionsstandardunsicherheit."
+          }
+        ],
+        "source": "Nordtest TR 537 / ISO-11352-kompatible Umsetzung; d2-Faktoren im Profil konfiguriert.",
+        "conditions": [
+          "Fuer jede Wiederholzahl muss ein d2-Faktor im Profil vorhanden sein."
+        ],
+        "rounding": "Profil: standardUncertaintyDigits"
+      },
+      {
+        "id": "bias.single-reference",
+        "version": "2025.1",
+        "name": "Bias-Komponente aus einer Referenz",
+        "expression": "u_bias = sqrt(bias^2 + (s / sqrt(n))^2 + u_ref^2)",
+        "description": "Kombiniert beobachteten Bias, Standardfehler der Messwerte und Standardunsicherheit des Referenzwerts.",
+        "inputs": [
+          {
+            "name": "observedValues",
+            "symbol": "y_i",
+            "unitRole": "Ergebniseinheit",
+            "description": "Wiederholte Messungen des Referenzmaterials."
+          },
+          {
+            "name": "referenceValue",
+            "symbol": "C_ref",
+            "unitRole": "Ergebniseinheit",
+            "description": "Zertifizierter bzw. zugewiesener Referenzwert."
+          },
+          {
+            "name": "u_reference",
+            "symbol": "u(C_ref)",
+            "unitRole": "Ergebniseinheit",
+            "description": "Standardunsicherheit des Referenzwerts."
+          }
+        ],
+        "intermediates": [
+          {
+            "name": "meanObserved",
+            "symbol": "mean(y)",
+            "unitRole": "Ergebniseinheit",
+            "description": "Mittelwert der beobachteten Messwerte."
+          },
+          {
+            "name": "bias",
+            "symbol": "bias",
+            "unitRole": "Ergebniseinheit",
+            "description": "Beobachteter Bias mean(y) - C_ref."
+          },
+          {
+            "name": "relativeBiasPercent",
+            "symbol": "bias_rel",
+            "unitRole": "Prozent",
+            "description": "Relativer Bias in Prozent, falls C_ref ungleich 0 ist."
+          },
+          {
+            "name": "standardError",
+            "symbol": "s / sqrt(n)",
+            "unitRole": "Ergebniseinheit",
+            "description": "Standardfehler des Mittelwerts der Messwerte."
+          },
+          {
+            "name": "correctionUncertainty",
+            "symbol": "u_korr",
+            "unitRole": "Ergebniseinheit",
+            "description": "Unsicherheit der Bias-/Korrekturschaetzung sqrt((s/sqrt(n))^2 + u(C_ref)^2)."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "biasStandardUncertainty",
+            "symbol": "u_bias",
+            "unitRole": "Ergebniseinheit",
+            "description": "Standardunsicherheit der Bias-/Richtigkeitskomponente."
+          }
+        ],
+        "source": "ISO 11352:2025 / Nordtest TR 537 Bias-Anteil; exakter DIN-Abschnitt lokal eintragen.",
+        "conditions": [
+          "Referenzwert und Standardunsicherheit des Referenzwerts muessen bekannt sein.",
+          "Bei Bias-Korrektur wird fuer die Restunsicherheit nur die Unsicherheit der Korrekturschaetzung (u_korr) verwendet."
+        ],
+        "rounding": "Profil: standardUncertaintyDigits"
+      },
+      {
+        "id": "bias.multiple-references",
+        "version": "2025.1",
+        "name": "Bias-Komponente aus mehreren Referenzen",
+        "expression": "u_bias = sqrt(RMS(bias_j)^2 + mean(u_corr_j^2))",
+        "description": "Top-down-Bias ueber mehrere Referenzniveaus nach Nordtest TR 537. Bewusste fachliche Festlegung: Der Unsicherheitsbeitrag u_bias nutzt den quadratischen Mittelwert RMS(bias_j) der Einzelbiaswerte (erfasst Streuung und systematische Lage ueber die Niveaus). Der berichtete beobachtete Bias ObservedBias = mean(bias_j) ist der zentrale Schaetzwert und wird ausschliesslich bei aktiver Korrektur vom Ergebnis abgezogen; die mittlere Korrekturunsicherheit mean(u_corr_j^2) verbleibt als Restanteil.",
+        "inputs": [
+          {
+            "name": "references",
+            "symbol": "(C_ref_j, u(C_ref_j))",
+            "unitRole": "Ergebniseinheit",
+            "description": "Referenzniveaus j mit Referenzwert und Standardunsicherheit; die Trace-Schluessel tragen die jeweiligen Referenznamen."
+          }
+        ],
+        "intermediates": [
+          {
+            "name": "rmsBias",
+            "symbol": "RMS(bias_j)",
+            "unitRole": "Ergebniseinheit",
+            "description": "Quadratischer Mittelwert der Einzelbiaswerte; bildet den Bias-Unsicherheitsbeitrag."
+          },
+          {
+            "name": "pooledCorrectionUncertainty",
+            "symbol": "sqrt(mean(u_corr_j^2))",
+            "unitRole": "Ergebniseinheit",
+            "description": "Quadratisch gemittelte Korrekturunsicherheit ueber die Niveaus; zugleich Restunsicherheit bei Korrektur."
+          },
+          {
+            "name": "meanBias",
+            "symbol": "mean(bias_j)",
+            "unitRole": "Ergebniseinheit",
+            "description": "Arithmetischer Mittelwert der Einzelbiaswerte; zentraler Schaetzwert (ObservedBias) und Korrekturbetrag."
+          },
+          {
+            "name": "relativeBiasPercent",
+            "symbol": "bias_rel",
+            "unitRole": "Prozent",
+            "description": "Mittlerer relativer Bias in Prozent, falls der mittlere Referenzwert ungleich 0 ist."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "biasStandardUncertainty",
+            "symbol": "u_bias",
+            "unitRole": "Ergebniseinheit",
+            "description": "Standardunsicherheit der Bias-/Richtigkeitskomponente ueber mehrere Referenzen."
+          }
+        ],
+        "source": "Nordtest TR 537 / ISO-11352-kompatibler Top-down-Ansatz; exakter DIN-Abschnitt lokal eintragen.",
+        "conditions": [
+          "Mehrere Referenzen sollen den relevanten Arbeitsbereich repraesentieren.",
+          "u_bias nutzt bewusst RMS(bias_j); ObservedBias nutzt bewusst mean(bias_j) (siehe description)."
+        ],
+        "rounding": "Profil: standardUncertaintyDigits"
+      },
+      {
+        "id": "bias.residual-standard-uncertainty",
+        "version": "2025.1",
+        "name": "Restunsicherheit nach Bias-Korrektur",
+        "expression": "u_rest = sqrt(u_precision^2 + u_bias_residual^2 + sum(u_additional^2))",
+        "description": "Berechnet die verbleibende kombinierte Standardunsicherheit, wenn der Biasbetrag korrigiert wurde.",
+        "inputs": [
+          {
+            "name": "u_precision",
+            "symbol": "u_precision",
+            "unitRole": "Ergebniseinheit",
+            "description": "Standardunsicherheit aus der Praezisionskomponente."
+          },
+          {
+            "name": "u_bias_residual",
+            "symbol": "u_bias_residual",
+            "unitRole": "Ergebniseinheit",
+            "description": "Verbleibende Unsicherheit der Korrekturschaetzung nach Biasabzug."
+          },
+          {
+            "name": "u_additional",
+            "symbol": "u_additional",
+            "unitRole": "Ergebniseinheit",
+            "description": "Weitere optionale Standardunsicherheitsanteile."
+          }
+        ],
+        "intermediates": [],
+        "outputs": [
+          {
+            "name": "residualStandardUncertainty",
+            "symbol": "u_rest",
+            "unitRole": "Ergebniseinheit",
+            "description": "Kombinierte Reststandardunsicherheit nach Bias-Korrektur."
+          }
+        ],
+        "source": "Korrekturlogik nach GUM-kompatibler Unsicherheitsfortpflanzung; DIN-Abschnitt lokal eintragen.",
+        "conditions": [
+          "Nur anwenden, wenn ein korrigiertes Ergebnis oder eine Methodenkorrektur dokumentiert ist."
+        ],
+        "rounding": "Profil: standardUncertaintyDigits"
+      },
+      {
+        "id": "combination.additional-components",
+        "version": "2025.1",
+        "name": "Zusaetzliche Standardunsicherheitsanteile",
+        "expression": "u_additional = [u_1, u_2, ...]",
+        "description": "Dokumentiert optionale weitere Standardunsicherheitsanteile, die in die Quadratsumme eingehen.",
+        "inputs": [
+          {
+            "name": "components",
+            "symbol": "u_i",
+            "unitRole": "Ergebniseinheit",
+            "description": "Einzelne zusaetzliche Standardunsicherheitsanteile; die Trace-Schluessel tragen die jeweiligen Komponentennamen."
+          }
+        ],
+        "intermediates": [],
+        "outputs": [
+          {
+            "name": "additionalComponents",
+            "symbol": "[u_i]",
+            "unitRole": "Ergebniseinheit",
+            "description": "Liste der uebernommenen Standardunsicherheitsanteile."
+          }
+        ],
+        "source": "Projekt-/Laborvorgabe; Quelle je Komponente dokumentieren.",
+        "conditions": [
+          "Komponenten muessen als Standardunsicherheiten in kompatibler Einheit vorliegen."
+        ],
+        "rounding": "Profil: standardUncertaintyDigits"
+      },
+      {
+        "id": "combination.combined-standard-uncertainty",
+        "version": "2025.1",
+        "name": "Kombinierte Standardunsicherheit",
+        "expression": "u_c = sqrt(u_precision^2 + u_bias^2 + sum(u_additional^2))",
+        "description": "Fasst kompatible Standardunsicherheitsanteile quadratisch zusammen.",
+        "inputs": [
+          {
+            "name": "u_precision",
+            "symbol": "u_precision",
+            "unitRole": "Ergebniseinheit",
+            "description": "Standardunsicherheit aus der Praezisionskomponente."
+          },
+          {
+            "name": "u_bias",
+            "symbol": "u_bias",
+            "unitRole": "Ergebniseinheit",
+            "description": "Standardunsicherheit aus Bias- bzw. Richtigkeitsdaten."
+          },
+          {
+            "name": "u_additional",
+            "symbol": "u_additional",
+            "unitRole": "Ergebniseinheit",
+            "description": "Weitere optionale Standardunsicherheitsanteile."
+          }
+        ],
+        "intermediates": [],
+        "outputs": [
+          {
+            "name": "combinedStandardUncertainty",
+            "symbol": "u_c",
+            "unitRole": "Ergebniseinheit",
+            "description": "Kombinierte Standardunsicherheit."
+          }
+        ],
+        "source": "GUM-kompatible Kombination; ISO 11352:2025 Top-down-Auswertung.",
+        "conditions": [
+          "Alle Komponenten muessen Standardunsicherheiten sein."
+        ],
+        "rounding": "Profil: standardUncertaintyDigits"
+      },
+      {
+        "id": "combination.expanded-uncertainty",
+        "version": "2025.1",
+        "name": "Erweiterte Unsicherheit",
+        "expression": "U = k * u_c",
+        "description": "Multipliziert die kombinierte Standardunsicherheit mit dem konfigurierten Erweiterungsfaktor.",
+        "inputs": [
+          {
+            "name": "k",
+            "symbol": "k",
+            "unitRole": "dimensionslos",
+            "description": "Erweiterungsfaktor aus dem Berechnungsprofil."
+          },
+          {
+            "name": "u_c",
+            "symbol": "u_c",
+            "unitRole": "Ergebniseinheit",
+            "description": "Kombinierte Standardunsicherheit, die erweitert wird."
+          }
+        ],
+        "intermediates": [],
+        "outputs": [
+          {
+            "name": "expandedUncertainty",
+            "symbol": "U",
+            "unitRole": "Ergebniseinheit",
+            "description": "Erweiterte Unsicherheit."
+          }
+        ],
+        "source": "GUM-kompatible Berichtsform; k im Profil konfiguriert.",
+        "conditions": [
+          "Erweiterungsfaktor muss im Profil dokumentiert sein."
+        ],
+        "rounding": "Profil: standardUncertaintyDigits"
+      },
+      {
+        "id": "presentation.relative-uncertainty",
+        "version": "2025.1",
+        "name": "Relative Unsicherheit",
+        "expression": "U_rel = 100 * U / abs(result)",
+        "description": "Berechnet die relative erweiterte Unsicherheit in Prozent.",
+        "inputs": [
+          {
+            "name": "U",
+            "symbol": "U",
+            "unitRole": "Ergebniseinheit",
+            "description": "Berichtete erweiterte Unsicherheit."
+          },
+          {
+            "name": "result",
+            "symbol": "y",
+            "unitRole": "Ergebniseinheit",
+            "description": "Berichteter (ggf. korrigierter) Ergebniswert."
+          }
+        ],
+        "intermediates": [
+          {
+            "name": "selectedPresentation",
+            "symbol": "Darstellung",
+            "unitRole": "dimensionslos",
+            "description": "Gewaehlte Darstellung (Absolute oder Relative)."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "relativeUncertaintyPercent",
+            "symbol": "U_rel",
+            "unitRole": "Prozent",
+            "description": "Relative erweiterte Unsicherheit in Prozent."
+          }
+        ],
+        "source": "Allgemeine relative Darstellung; Bereichswahl im Profil und Methodenbereich.",
+        "conditions": [
+          "Nicht definiert fuer Ergebniswert 0."
+        ],
+        "rounding": "Profil: relativePercentDigits"
+      }
+    ]
+  },
+  "error": null
+}

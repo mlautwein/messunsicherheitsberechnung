@@ -95,7 +95,6 @@ export function PrecisionDataEditor({ value, onChange }: PrecisionDataEditorProp
           id={`precision-mode-${mode}`}
           title={t.help.precision.modes[mode].title}
           body={t.help.precision.modes[mode].body}
-          defaultCollapsed
           className="bg-background/60"
         />
 

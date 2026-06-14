@@ -34,11 +34,18 @@ describe("HelpBox (Was muss ich hier eintragen?)", () => {
     useUiStore.setState({ helpBoxCollapsed: {} });
   });
 
-  it("zeigt den Hilfetext und merkt sich das Einklappen je Bereich", () => {
+  it("startet eingeklappt und merkt sich das Auf-/Einklappen je Bereich", () => {
     render(<HelpBox id="precision" title="Was muss ich hier eintragen?" body="Replikate erfassen." />);
 
-    expect(screen.getByText("Replikate erfassen.")).toBeInTheDocument();
+    // Standard: eingeklappt — Hilfe wird bewusst aufgerufen, nicht aufgedrängt.
+    expect(screen.queryByText("Replikate erfassen.")).not.toBeInTheDocument();
 
+    // Aufklappen zeigt den Text und merkt sich die Entscheidung je Bereich.
+    fireEvent.click(screen.getByRole("button", { name: /Was muss ich hier eintragen/ }));
+    expect(screen.getByText("Replikate erfassen.")).toBeInTheDocument();
+    expect(useUiStore.getState().helpBoxCollapsed.precision).toBe(false);
+
+    // Erneutes Klicken klappt wieder ein.
     fireEvent.click(screen.getByRole("button", { name: /Was muss ich hier eintragen/ }));
     expect(screen.queryByText("Replikate erfassen.")).not.toBeInTheDocument();
     expect(useUiStore.getState().helpBoxCollapsed.precision).toBe(true);
@@ -49,6 +56,7 @@ describe("HelpBox (Was muss ich hier eintragen?)", () => {
       <HelpBox
         id="calculation"
         title="Berechnung"
+        defaultCollapsed={false}
         body={{
           intro: "Die Engine berechnet.",
           sections: [
@@ -83,7 +91,14 @@ describe("HelpBox (Was muss ich hier eintragen?)", () => {
   });
 
   it("rendert strukturierte Abschnitte und Glossar-Einträge", () => {
-    render(<HelpBox id="glossary-test" title={de.help.glossary.title} body={de.help.glossary.body} />);
+    render(
+      <HelpBox
+        id="glossary-test"
+        title={de.help.glossary.title}
+        body={de.help.glossary.body}
+        defaultCollapsed={false}
+      />,
+    );
 
     expect(screen.getByText("Standardunsicherheit")).toBeInTheDocument();
     expect(screen.getByText("k-Faktor")).toBeInTheDocument();

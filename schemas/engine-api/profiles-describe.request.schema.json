@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/messunsicherheit/engine-api/profiles-describe.request.schema.json",
+  "title": "Engine API - profiles:describe request",
+  "description": "Additiv/optional: ohne profileId wird das Default-Profil beschrieben.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "profileId": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

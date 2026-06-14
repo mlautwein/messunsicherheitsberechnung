@@ -565,6 +565,98 @@
       }
     },
 
+    "stringStringMap": {
+      "type": "object",
+      "description": "Schluessel/Wert-Karte mit String-Werten (additiv). Wird fuer feldbezogene Hilfetexte und Warncode-Bedeutungen verwendet.",
+      "additionalProperties": { "type": "string" }
+    },
+    "profileFieldDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "description"],
+      "properties": {
+        "key": { "type": "string" },
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "unitRole": { "type": "string" }
+      }
+    },
+    "profileFormulaParameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "symbol", "unitRole", "description"],
+      "properties": {
+        "name": { "type": "string" },
+        "symbol": { "type": "string" },
+        "unitRole": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "profileFormulaMetadata": {
+      "type": "object",
+      "description": "Rein beschreibende Formel-Metadaten aus dem Profil. Enthaelt KEINE auswertbare Logik; das Frontend darf den Ausdruck nicht parsen.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "name",
+        "expression",
+        "description",
+        "inputs",
+        "intermediates",
+        "outputs",
+        "source",
+        "conditions",
+        "rounding"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "version": { "type": "string" },
+        "name": { "type": "string" },
+        "expression": { "type": "string" },
+        "description": { "type": "string" },
+        "inputs": { "type": "array", "items": { "$ref": "#/$defs/profileFormulaParameter" } },
+        "intermediates": { "type": "array", "items": { "$ref": "#/$defs/profileFormulaParameter" } },
+        "outputs": { "type": "array", "items": { "$ref": "#/$defs/profileFormulaParameter" } },
+        "source": { "type": "string" },
+        "conditions": { "type": "array", "items": { "type": "string" } },
+        "rounding": { "type": "string" }
+      }
+    },
+    "describeProfileResponse": {
+      "type": "object",
+      "description": "Rein beschreibende Profil-Metadaten (Endpunkt profiles:describe), abgeleitet aus den vorhandenen Profil-/Formelquellen. Keine Berechnung, keine Formelinterpretation. Additiv; die Engine bleibt alleinige Quelle.",
+      "additionalProperties": false,
+      "required": [
+        "profileId",
+        "profileName",
+        "version",
+        "methodKind",
+        "supportedPrecisionModes",
+        "supportedBiasModes",
+        "supportedCorrectionModes",
+        "requiredInputs",
+        "optionalInputs",
+        "fieldDescriptions",
+        "warningCodeDescriptions",
+        "formulaMetadata"
+      ],
+      "properties": {
+        "profileId": { "type": "string" },
+        "profileName": { "type": "string" },
+        "version": { "type": "string" },
+        "methodKind": { "$ref": "#/$defs/methodKind" },
+        "supportedPrecisionModes": { "type": "array", "items": { "$ref": "#/$defs/precisionDataMode" } },
+        "supportedBiasModes": { "type": "array", "items": { "$ref": "#/$defs/biasDataMode" } },
+        "supportedCorrectionModes": { "type": "array", "items": { "$ref": "#/$defs/biasCorrectionMode" } },
+        "requiredInputs": { "type": "array", "items": { "$ref": "#/$defs/profileFieldDescriptor" } },
+        "optionalInputs": { "type": "array", "items": { "$ref": "#/$defs/profileFieldDescriptor" } },
+        "fieldDescriptions": { "$ref": "#/$defs/stringStringMap" },
+        "warningCodeDescriptions": { "$ref": "#/$defs/stringStringMap" },
+        "formulaMetadata": { "type": "array", "items": { "$ref": "#/$defs/profileFormulaMetadata" } }
+      }
+    },
+
     "calculateResponse": {
       "type": "object",
       "additionalProperties": false,

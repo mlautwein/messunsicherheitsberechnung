@@ -523,6 +523,74 @@ export interface ReferenceValidationSuiteDetails {
   schemaErrors: string[];
 }
 /**
+ * Schluessel/Wert-Karte mit String-Werten (additiv). Wird fuer feldbezogene Hilfetexte und Warncode-Bedeutungen verwendet.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "stringStringMap".
+ */
+export interface StringStringMap {
+  [k: string]: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "profileFieldDescriptor".
+ */
+export interface ProfileFieldDescriptor {
+  key: string;
+  label: string;
+  description: string;
+  unitRole?: string;
+}
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "profileFormulaParameter".
+ */
+export interface ProfileFormulaParameter {
+  name: string;
+  symbol: string;
+  unitRole: string;
+  description: string;
+}
+/**
+ * Rein beschreibende Formel-Metadaten aus dem Profil. Enthaelt KEINE auswertbare Logik; das Frontend darf den Ausdruck nicht parsen.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "profileFormulaMetadata".
+ */
+export interface ProfileFormulaMetadata {
+  id: string;
+  version: string;
+  name: string;
+  expression: string;
+  description: string;
+  inputs: ProfileFormulaParameter[];
+  intermediates: ProfileFormulaParameter[];
+  outputs: ProfileFormulaParameter[];
+  source: string;
+  conditions: string[];
+  rounding: string;
+}
+/**
+ * Rein beschreibende Profil-Metadaten (Endpunkt profiles:describe), abgeleitet aus den vorhandenen Profil-/Formelquellen. Keine Berechnung, keine Formelinterpretation. Additiv; die Engine bleibt alleinige Quelle.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "describeProfileResponse".
+ */
+export interface DescribeProfileResponse {
+  profileId: string;
+  profileName: string;
+  version: string;
+  methodKind: MethodKind;
+  supportedPrecisionModes: PrecisionDataMode[];
+  supportedBiasModes: BiasDataMode[];
+  supportedCorrectionModes: BiasCorrectionMode[];
+  requiredInputs: ProfileFieldDescriptor[];
+  optionalInputs: ProfileFieldDescriptor[];
+  fieldDescriptions: StringStringMap;
+  warningCodeDescriptions: StringStringMap;
+  formulaMetadata: ProfileFormulaMetadata[];
+}
+/**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
  * via the `definition` "calculateResponse".
  */

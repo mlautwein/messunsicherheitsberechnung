@@ -85,6 +85,68 @@ public sealed record UiMetadata(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Remarks = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? DataProvenance = null);
 
+/// <summary>
+/// Request fuer <c>profiles:describe</c> (additiv, rein lesend). Optionaler
+/// <c>profileId</c>; ohne Angabe wird das Default-Profil eines neuen Projekts
+/// beschrieben. Aendert keine Berechnung.
+/// </summary>
+public sealed record DescribeProfileRequest(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ProfileId = null);
+
+/// <summary>
+/// Beschreibender Feldhinweis (Pflicht- bzw. Optionaleingabe) fuer die UI-Hilfe.
+/// <c>UnitRole</c> ist additiv/optional und wird nur bei Wert serialisiert.
+/// </summary>
+public sealed record ProfileFieldDescriptor(
+    string Key,
+    string Label,
+    string Description,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? UnitRole = null);
+
+/// <summary>Beschreibender Formelparameter (gespiegelt aus dem Profil, nur lesend).</summary>
+public sealed record ProfileFormulaParameter(
+    string Name,
+    string Symbol,
+    string UnitRole,
+    string Description);
+
+/// <summary>
+/// Rein beschreibende Formel-Metadaten aus dem Profil. Enthaelt KEINE
+/// auswertbare Logik; das Frontend darf den Ausdruck nicht parsen.
+/// </summary>
+public sealed record ProfileFormulaMetadata(
+    string Id,
+    string Version,
+    string Name,
+    string Expression,
+    string Description,
+    IReadOnlyList<ProfileFormulaParameter> Inputs,
+    IReadOnlyList<ProfileFormulaParameter> Intermediates,
+    IReadOnlyList<ProfileFormulaParameter> Outputs,
+    string Source,
+    IReadOnlyList<string> Conditions,
+    string Rounding);
+
+/// <summary>
+/// Antwort von <c>profiles:describe</c>: rein beschreibende Profil-Metadaten,
+/// abgeleitet aus den vorhandenen Profil-/Formelquellen. Keine Berechnung,
+/// keine Formelinterpretation. Die UI nutzt die Felder additiv mit statischem
+/// Fallback; die Engine bleibt alleinige Quelle der Profil-Metadaten.
+/// </summary>
+public sealed record DescribeProfileResponse(
+    string ProfileId,
+    string ProfileName,
+    string Version,
+    UncertaintyMethodKind MethodKind,
+    IReadOnlyList<string> SupportedPrecisionModes,
+    IReadOnlyList<string> SupportedBiasModes,
+    IReadOnlyList<string> SupportedCorrectionModes,
+    IReadOnlyList<ProfileFieldDescriptor> RequiredInputs,
+    IReadOnlyList<ProfileFieldDescriptor> OptionalInputs,
+    IReadOnlyDictionary<string, string> FieldDescriptions,
+    IReadOnlyDictionary<string, string> WarningCodeDescriptions,
+    IReadOnlyList<ProfileFormulaMetadata> FormulaMetadata);
+
 public sealed record CalculateRequest(UncertaintyProject Project);
 
 public sealed record CalculateResponse(

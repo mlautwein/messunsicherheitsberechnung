@@ -23,7 +23,7 @@ test("Projekt laden -> Praezisionswert aendern -> neu berechnen", async ({ page 
   await expect(rail.getByText("0,2693", { exact: true })).toBeVisible({ timeout: 15_000 });
 
   await page.getByRole("link", { name: /Präzision/ }).click();
-  const firstReplicate = page.getByLabel("Replikat 1");
+  const firstReplicate = page.getByLabel("Wiederholmessung 1");
   await firstReplicate.fill("11,0");
   await firstReplicate.blur();
 
