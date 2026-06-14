@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/EmptyState";
+import { PrerequisiteNotice } from "@/components/PrerequisiteNotice";
 import { EngineErrorAlert } from "@/components/EngineErrorAlert";
 import { InfoTip } from "@/components/InfoTip";
 import { useExportReport } from "@/features/reports/hooks/use-export-report";
@@ -56,10 +56,12 @@ export function ReportExportPanel() {
 
   if (!project || !result) {
     return (
-      <EmptyState
+      <PrerequisiteNotice
         icon={FileDown}
+        testId="no-result-notice"
         title={t.export.notPossibleTitle}
-        description={t.export.notPossibleHint}
+        reason={t.export.notPossibleReason}
+        hint={t.export.notPossibleHint}
         action={
           <Button asChild variant="outline">
             <Link to={routes.berechnung}>{t.export.toCalculation}</Link>

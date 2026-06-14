@@ -1,14 +1,10 @@
-import { FolderOpen } from "lucide-react";
-import { Link } from "react-router-dom";
 import { PageLayout } from "@/components/PageLayout";
 import { HelpBox } from "@/components/HelpBox";
 import { AdditionalComponentsEditor } from "@/components/AdditionalComponentsEditor";
 import { BiasDataEditor } from "@/components/BiasDataEditor";
 import { CalculationUpdateNotice } from "@/components/CalculationUpdateNotice";
-import { EmptyState } from "@/components/EmptyState";
-import { Button } from "@/components/ui/button";
+import { NoProjectNotice } from "@/components/PrerequisiteNotice";
 import { useProjectStore } from "@/stores/project-store";
-import { routes } from "@/app/routes";
 import { useT } from "@/shared/i18n";
 
 export function BiasPage() {
@@ -19,16 +15,7 @@ export function BiasPage() {
   if (!project) {
     return (
       <PageLayout variant="form" title={t.bias.title} subtitle={t.bias.subtitle}>
-        <EmptyState
-          icon={FolderOpen}
-          title={t.calculation.noProjectTitle}
-          description={t.calculation.noProjectHint}
-          action={
-            <Button asChild variant="outline">
-              <Link to={routes.projekt}>{t.calculation.toProject}</Link>
-            </Button>
-          }
-        />
+        <NoProjectNotice />
       </PageLayout>
     );
   }

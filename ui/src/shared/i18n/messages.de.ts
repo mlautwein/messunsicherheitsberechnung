@@ -25,6 +25,8 @@ export const de = {
     loading: "Lädt …",
     none: "Keins",
     dash: "—",
+    yes: "Ja",
+    no: "Nein",
     show: "Anzeigen",
     hide: "Ausblenden",
     showInFolder: "Im Ordner zeigen",
@@ -32,6 +34,14 @@ export const de = {
     collapse: "Einklappen",
     optional: "optional",
     recommendation: "Empfehlung",
+  },
+  prerequisite: {
+    noProjectReason: "Für diesen Schritt muss zuerst ein Projekt geladen oder angelegt sein.",
+    noResultTitle: "Noch kein Ergebnis",
+    noResultReason:
+      "Dieser Bereich zeigt Ergebnisse der Engine — sie liegen erst nach einer Berechnung vor.",
+    noResultHint: "Führe zuerst die Berechnung aus.",
+    toCalculation: "Zur Berechnung",
   },
   nav: {
     dashboard: "Dashboard",
@@ -61,6 +71,7 @@ export const de = {
     resultRailCollapse: "Ergebnisleiste einklappen",
     resultRailExpand: "Ergebnisleiste ausklappen",
     resultRailClose: "Ergebnisleiste schließen",
+    resultRailResize: "Breite der Ergebnisleiste anpassen (Pfeiltasten, Pos1/Ende)",
     resultRailHeaderCollapse: "Rail-Steuerung im Header einklappen",
     resultRailHeaderExpand: "Rail-Steuerung im Header ausklappen",
     resultRailHeaderClose: "Rail-Steuerung im Header schließen",
@@ -81,6 +92,15 @@ export const de = {
     warningHubLabel: "Warnungsdetails",
     headerControls: "Header",
     syntheticBadge: "Synthetische Daten",
+    statusBar: {
+      profile: "Profil",
+      language: "Sprache",
+      source: "Datenquelle",
+      sourceDemo: "Demo",
+      sourceReal: "Echt",
+      calculated: "Berechnet",
+      validated: "Validiert",
+    },
   },
   methodKind: {
     title: "Aktiver Unsicherheitsansatz",
@@ -489,6 +509,8 @@ export const de = {
     failureApi: "API-Fehler",
     failureGeneric: "Fehler",
     notPossibleTitle: "Export nicht möglich",
+    notPossibleReason:
+      "Der Bericht wird aus dem Engine-Ergebnis erzeugt — dafür muss ein Projekt berechnet sein.",
     notPossibleHint: "Erst ein Projekt laden und berechnen.",
     toCalculation: "Zur Berechnung",
     prerequisitesTitle: "Voraussetzungen",
@@ -1199,9 +1221,46 @@ export const de = {
   },
   onboarding: {
     title: "Erste Schritte",
-    intro:
-      "Drei Wege zum ersten Ergebnis — die Demo zeigt alle Funktionen mit synthetischen Daten.",
-    dismiss: "Hinweis ausblenden",
+    intro: "Sechs Schritte von der Projektanlage bis zum fertigen Bericht.",
+    dismiss: "Onboarding ausblenden",
+    progress: (done: number, total: number) => `${done} von ${total} Schritten`,
+    status: {
+      done: "erledigt",
+      active: "jetzt dran",
+      todo: "offen",
+    },
+    steps: {
+      projekt: {
+        title: "Projekt anlegen",
+        description: "Stammdaten und Methode erfassen.",
+        cta: "Projekt anlegen",
+      },
+      messdaten: {
+        title: "Messdaten eingeben",
+        description: "Präzisions- und – je nach Modus – Bias-/Referenzdaten erfassen.",
+        cta: "Daten erfassen",
+      },
+      berechnen: {
+        title: "Berechnen",
+        description: "Die Unsicherheit von der Engine berechnen lassen.",
+        cta: "Zur Berechnung",
+      },
+      ergebnis: {
+        title: "Ergebnis prüfen",
+        description: "Rechenweg und Beiträge nachvollziehen.",
+        cta: "Rechenweg öffnen",
+      },
+      validieren: {
+        title: "Validieren",
+        description: "Optional gegen Referenzfälle prüfen.",
+        cta: "Zur Validierung",
+      },
+      exportieren: {
+        title: "Exportieren",
+        description: "Den Bericht aus der Engine erzeugen.",
+        cta: "Zum Export",
+      },
+    },
   },
   demo: {
     openAction: "Demo öffnen",

@@ -1,14 +1,10 @@
 import { useEffect } from "react";
-import { Calculator } from "lucide-react";
-import { Link } from "react-router-dom";
-import { EmptyState } from "@/components/EmptyState";
+import { NoResultNotice } from "@/components/PrerequisiteNotice";
 import { EngineErrorAlert } from "@/components/EngineErrorAlert";
 import { CalculationTraceViewer } from "@/components/CalculationTraceViewer";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useExplainCalculation } from "@/features/calculation/hooks/use-explain-calculation";
 import { useCalculationStore } from "@/stores/calculation-store";
-import { routes } from "@/app/routes";
 
 /**
  * Rechenweg-Seite: laedt den Explain-Trace der Engine fuer das aktuelle Projekt
@@ -25,18 +21,7 @@ export function RechenwegPanel() {
   }, [query.data, setExplanation]);
 
   if (!result) {
-    return (
-      <EmptyState
-        icon={Calculator}
-        title="Noch keine Berechnung"
-        description="Berechne zuerst auf der Berechnung-Seite, dann erscheint hier der Rechenweg."
-        action={
-          <Button asChild variant="outline">
-            <Link to={routes.berechnung}>Zur Berechnung</Link>
-          </Button>
-        }
-      />
-    );
+    return <NoResultNotice />;
   }
 
   if (query.isError) {

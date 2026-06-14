@@ -1,9 +1,9 @@
 import { useMemo } from "react";
-import { Calculator, CheckCircle2, FolderOpen, GitBranch } from "lucide-react";
+import { Calculator, CheckCircle2, GitBranch } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/EmptyState";
+import { NoProjectNotice } from "@/components/PrerequisiteNotice";
 import { EngineErrorAlert } from "@/components/EngineErrorAlert";
 import { WarningPanel } from "@/components/WarningPanel";
 import { ChartCard } from "@/components/charts/ChartCard";
@@ -35,18 +35,7 @@ export function CalculationPanel() {
   );
 
   if (!project) {
-    return (
-      <EmptyState
-        icon={FolderOpen}
-        title={t.calculation.noProjectTitle}
-        description={t.calculation.noProjectHint}
-        action={
-          <Button asChild variant="outline">
-            <Link to={routes.projekt}>{t.calculation.toProject}</Link>
-          </Button>
-        }
-      />
-    );
+    return <NoProjectNotice />;
   }
 
   return (
