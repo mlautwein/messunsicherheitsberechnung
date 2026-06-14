@@ -46,7 +46,7 @@ test("Demo öffnen -> Berechnung -> Warnung -> Rechenweg -> Export", async ({ pa
   await expect(page.getByTestId("dashboard-top-components")).toBeVisible();
 
   // Rechenweg vorhanden (verbatim Engine-Trace).
-  await page.getByRole("link", { name: /Rechenweg/ }).click();
+  await page.getByRole("link", { name: "Rechenweg", exact: true }).click();
   await expect(page).toHaveURL(/\/rechenweg/);
   await expect(page.getByText("Formel-ID").first()).toBeVisible();
 
