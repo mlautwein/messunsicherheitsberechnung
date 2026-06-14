@@ -90,6 +90,53 @@ public sealed class EngineApiHttpTests : IClassFixture<EngineHttpFixture>
     }
 
     [Fact]
+    public async Task EvaluateCurve_Contract()
+    {
+        var (status, body, raw) = await PostAsync("/v1/uncertainty:evaluate-curve", ReadSample("uncertainty-curve.request.json"));
+        AssertOk(status, body);
+        AssertSchema(raw, "uncertainty-curve.response.schema.json");
+
+        var result = body!["result"]!;
+        Assert.Equal("iso-11352-2025", result["profileId"]!.GetValue<string>());
+        Assert.False(string.IsNullOrWhiteSpace(result["profileVersion"]!.GetValue<string>()));
+        Assert.Equal("mg/L", result["unit"]!.GetValue<string>());
+
+        var points = result["points"]!.AsArray();
+        Assert.Equal(10, points.Count);
+        Assert.Equal(1.0, points[0]!["x"]!.GetValue<double>(), 6);
+        Assert.Equal(100.0, points[^1]!["x"]!.GetValue<double>(), 6);
+
+        // Das Beispielprojekt konfiguriert switchConcentration=5 innerhalb [1,100]
+        // -> der Crossover ist fachlich bestimmbar und wird geliefert.
+        var crossover = result["crossoverPoint"]!.AsObject();
+        Assert.Equal(5.0, crossover["x"]!.GetValue<double>(), 6);
+        Assert.True(crossover["absoluteValue"]!.GetValue<double>() > 0);
+        Assert.True(crossover["relativeValue"]!.GetValue<double>() > 0);
+    }
+
+    [Fact]
+    public async Task EvaluateCurve_WithoutSwitchConcentration_OmitsCrossover()
+    {
+        var (status, body, raw) = await PostAsync("/v1/uncertainty:evaluate-curve", BuildCurveRequestWithoutSwitch());
+        AssertOk(status, body);
+        AssertSchema(raw, "uncertainty-curve.response.schema.json");
+
+        var result = body!["result"]!.AsObject();
+        // crossoverPoint ist additiv/optional und fehlt, wenn nicht bestimmbar.
+        Assert.False(result.ContainsKey("crossoverPoint"));
+        Assert.Contains(
+            "curve.crossover-undetermined",
+            result["warnings"]!.AsArray().Select(w => w!["code"]!.GetValue<string>()));
+    }
+
+    [Fact]
+    public async Task EvaluateCurve_InvalidRange_ReturnsInvalidJson()
+    {
+        var (status, body, _) = await PostAsync("/v1/uncertainty:evaluate-curve", BuildCurveRequestWithRange(min: 100.0, max: 1.0, points: 5));
+        AssertError(status, body, HttpStatusCode.BadRequest, EngineErrorCodes.RequestInvalidJson);
+    }
+
+    [Fact]
     public async Task DescribeProfile_Contract()
     {
         var (status, body, raw) = await PostAsync("/v1/profiles:describe", ReadSample("profiles-describe.request.json"));
@@ -477,6 +524,28 @@ public sealed class EngineApiHttpTests : IClassFixture<EngineHttpFixture>
         var project = JsonNode.Parse(File.ReadAllText(EngineApiPaths.ExampleProjectPath))!.AsObject();
         project["calculationProfileId"] = profileId;
         return new JsonObject { ["project"] = project }.ToJsonString();
+    }
+
+    private static string BuildCurveRequestWithoutSwitch()
+    {
+        // Das committete Beispielprojekt hat keinen switchConcentration -> der
+        // Crossover ist nicht bestimmbar und wird transparent weggelassen.
+        var obj = new JsonObject
+        {
+            ["project"] = JsonNode.Parse(File.ReadAllText(EngineApiPaths.ExampleProjectPath)),
+            ["range"] = new JsonObject { ["min"] = 1.0, ["max"] = 100.0, ["points"] = 5 }
+        };
+        return obj.ToJsonString();
+    }
+
+    private static string BuildCurveRequestWithRange(double min, double max, int points)
+    {
+        var obj = new JsonObject
+        {
+            ["project"] = JsonNode.Parse(File.ReadAllText(EngineApiPaths.ExampleProjectPath)),
+            ["range"] = new JsonObject { ["min"] = min, ["max"] = max, ["points"] = points }
+        };
+        return obj.ToJsonString();
     }
 
     private static string TempFile(string name) =>

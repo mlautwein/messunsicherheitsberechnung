@@ -25,6 +25,7 @@ import { LazyBudgetChartWithFallback } from "@/components/charts/lazy";
 import { buildBudgetEntries, summarizeBudget } from "@/components/charts/budget-data";
 import { WarningDistribution } from "@/components/charts/WarningDistribution";
 import { useCalculate } from "@/features/calculation/hooks/use-calculate";
+import { HistoryDashboardCard } from "@/features/history";
 import { useProjectStatus } from "@/features/project/use-project-status";
 import { useOpenDemoProject } from "@/features/project/use-open-demo";
 import { routes } from "@/app/routes";
@@ -348,6 +349,7 @@ export function DashboardPage() {
                   <WarningDistribution warnings={result.warnings} />
                 </ChartCard>
               ) : null}
+              <HistoryDashboardCard />
             </div>
           </section>
 

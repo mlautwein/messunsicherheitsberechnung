@@ -16,6 +16,8 @@ function loadJson(name: string): Record<string, unknown> {
 
 export const calculateRequestFixture = loadJson("calculate.request.json");
 export const calculateResponseFixture = loadJson("calculate.response.json");
+export const evaluateCurveRequestFixture = loadJson("uncertainty-curve.request.json");
+export const evaluateCurveResponseFixture = loadJson("uncertainty-curve.response.json");
 export const validateResponseFixture = loadJson("validate.response.json");
 export const explainResponseFixture = loadJson("explain.response.json");
 export const renderReportResponseFixture = loadJson("render-report.response.json");
