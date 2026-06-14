@@ -6,6 +6,8 @@
 import type {
   DescribeProfileResponse,
   CalculateResponse,
+  EvaluateCurveRange,
+  EvaluateCurveResponse,
   ExplainResponse,
   ValidateResponse,
   ExportReportResponse,
@@ -62,6 +64,20 @@ export function describeProfile(
 
 export function calculate(project: UncertaintyProject, opts?: RequestOptions): Promise<CalculateResponse> {
   return request<CalculateResponse>("calculate", { project }, opts);
+}
+
+/**
+ * uncertainty:evaluate-curve — u(c)-Kurve ueber einen Konzentrations-/Messbereich.
+ * Reine Top-down-Auswertung der Engine; die UI baut nur den Request und
+ * visualisiert die Antwort. Es wird im Frontend NICHTS berechnet und kein
+ * Crossover bestimmt.
+ */
+export function evaluateCurve(
+  project: UncertaintyProject,
+  range: EvaluateCurveRange,
+  opts?: RequestOptions,
+): Promise<EvaluateCurveResponse> {
+  return request<EvaluateCurveResponse>("evaluate-curve", { project, range }, opts);
 }
 
 export function explain(

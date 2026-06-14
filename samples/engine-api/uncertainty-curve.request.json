@@ -1,0 +1,74 @@
+{
+  "project": {
+    "id": "f3f59bc8-7ff6-42d4-9dd9-c0f2ee70ff91",
+    "name": "Synthetisches Beispielprojekt",
+    "createdAt": "2026-06-10T00:00:00+00:00",
+    "modifiedAt": "2026-06-10T00:00:00+00:00",
+    "laboratory": "Beispiellabor",
+    "analyst": "AQS",
+    "calculationProfileId": "iso-11352-2025",
+    "method": {
+      "methodName": "Synthetische Hausmethode",
+      "parameter": "Analyt P",
+      "matrix": "Wasser",
+      "unit": "mg/L",
+      "calibrationRange": {
+        "lower": 0.0,
+        "upper": 100.0,
+        "unit": "mg/L"
+      },
+      "concentrationRanges": [
+        {
+          "name": "Arbeitsbereich",
+          "lower": 0.0,
+          "upper": 100.0,
+          "unit": "mg/L",
+          "uncertaintyPresentation": "Relative",
+          "switchConcentration": 5.0,
+          "notes": "Synthetischer oeffentlicher Datensatz."
+        }
+      ],
+      "uncertaintyMode": "Auto"
+    },
+    "precisionData": {
+      "mode": "Replicates",
+      "replicates": [
+        10.0,
+        10.2,
+        9.8,
+        10.0
+      ],
+      "coversWholeAnalyticalProcess": true,
+      "unit": "mg/L"
+    },
+    "biasData": {
+      "mode": "SingleReference",
+      "correctionMode": "NoCorrection",
+      "references": [
+        {
+          "name": "CRM synthetisch",
+          "observedValues": [
+            10.2,
+            10.1,
+            10.3
+          ],
+          "referenceValue": 10.0,
+          "referenceStandardUncertainty": 0.05,
+          "unit": "mg/L"
+        }
+      ],
+      "unit": "mg/L"
+    },
+    "additionalComponents": [],
+    "resultContext": {
+      "measuredValue": 10.15,
+      "unit": "mg/L",
+      "decimalPlaces": 4
+    }
+  },
+  "range": {
+    "min": 1.0,
+    "max": 100.0,
+    "points": 10
+  }
+}

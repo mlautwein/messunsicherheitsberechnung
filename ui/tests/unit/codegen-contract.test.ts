@@ -30,4 +30,15 @@ describe("Engine codegen contract", () => {
     expect(generatedTypes).toContain("fieldDescriptions: StringStringMap;");
     expect(generatedTypes).toContain("warningCodeDescriptions: StringStringMap;");
   });
+
+  it("enthaelt die additiven u(c)-Kurven-Typen aus dem Schema", () => {
+    expect(generatedTypes).toContain("export interface EvaluateCurveRange {");
+    expect(generatedTypes).toContain("export interface UncertaintyCurvePoint {");
+    expect(generatedTypes).toContain("export interface UncertaintyCurveCrossover {");
+    expect(generatedTypes).toContain("export interface EvaluateCurveResponse {");
+    expect(generatedTypes).toContain("points: UncertaintyCurvePoint[];");
+    // crossoverPoint ist additiv/optional.
+    expect(generatedTypes).toContain("crossoverPoint?: UncertaintyCurveCrossover;");
+    expect(generatedTypes).toContain("relativeUncertaintyPercent: NullableNumber;");
+  });
 });

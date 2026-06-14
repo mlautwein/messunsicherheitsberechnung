@@ -96,6 +96,25 @@ public static class HttpHost
             });
         });
 
+        app.MapPost("/v1/uncertainty:evaluate-curve", async (HttpContext ctx, EngineService engine) =>
+        {
+            await RunAsync(ctx, async () =>
+            {
+                var request = await ReadJsonAsync<EvaluateCurveRequest>(ctx, ctx.RequestAborted)
+                    ?? throw new ArgumentException("Body ist erforderlich (EvaluateCurveRequest).");
+                if (request.Range is null)
+                {
+                    throw new ArgumentException("Feld 'range' ist erforderlich (min, max, points).");
+                }
+                var curve = await engine.EvaluateCurveAsync(
+                    request.Project,
+                    new Messunsicherheit.Application.Analysis.UncertaintyCurveRange(
+                        request.Range.Min, request.Range.Max, request.Range.Points),
+                    ctx.RequestAborted);
+                return EngineResponse<EvaluateCurveResponse>.Ok(ToCurveResponse(curve));
+            });
+        });
+
         app.MapPost("/v1/profiles:describe", async (HttpContext ctx, EngineService engine) =>
         {
             await RunAsync(ctx, async () =>
@@ -189,6 +208,23 @@ public static class HttpHost
 
     private static ProfileHeader ToHeader(Messunsicherheit.Domain.Formulas.CalculationProfile profile) =>
         new(profile.Id, profile.DisplayName, profile.Basis);
+
+    private static EvaluateCurveResponse ToCurveResponse(Messunsicherheit.Application.Analysis.UncertaintyCurveResult curve) =>
+        new(
+            curve.ProfileId,
+            curve.ProfileVersion,
+            curve.Unit,
+            curve.Points
+                .Select(p => new CurvePointDto(
+                    p.X,
+                    p.CombinedStandardUncertainty,
+                    p.ExpandedUncertainty,
+                    p.RelativeUncertaintyPercent))
+                .ToList(),
+            curve.Crossover is null
+                ? null
+                : new CurveCrossoverDto(curve.Crossover.X, curve.Crossover.AbsoluteValue, curve.Crossover.RelativeValue),
+            curve.Warnings);
 
     /// <summary>
     /// Liest den Request-Body und deserialisiert ihn mit <see cref="EngineSerialization.Options"/>.

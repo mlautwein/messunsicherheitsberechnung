@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/messunsicherheit/engine-api/uncertainty-curve.request.schema.json",
+  "title": "Engine API - uncertainty:evaluate-curve request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "project",
+    "range"
+  ],
+  "properties": {
+    "project": {
+      "$ref": "common.schema.json#/$defs/uncertaintyProject"
+    },
+    "range": {
+      "$ref": "common.schema.json#/$defs/evaluateCurveRange"
+    }
+  }
+}

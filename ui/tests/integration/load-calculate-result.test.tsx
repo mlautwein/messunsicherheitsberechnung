@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { calculateRequestFixture } from "../fixtures";
 import type { UncertaintyProject, CalculateResponse } from "@/schemas";
@@ -57,8 +57,11 @@ describe("End-to-End (UI): Laden -> Berechnen -> Ergebnis", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Berechnen$/ }));
 
     // 3. Ergebnis aus der Engine erscheint (de-DE: Dezimalkomma), nichts gerechnet.
-    await waitFor(() => expect(screen.getByText("0,2693")).toBeInTheDocument());
-    expect(screen.getByText("0,5385")).toBeInTheDocument();
+    //    Auf die Result-Rail eingegrenzt: die lokale Historie auf der
+    //    Berechnungsseite zeigt denselben Wert zusaetzlich an.
+    const rail = screen.getByRole("complementary", { name: "Ergebnisübersicht" });
+    await waitFor(() => expect(within(rail).getByText("0,2693")).toBeInTheDocument());
+    expect(within(rail).getByText("0,5385")).toBeInTheDocument();
   });
 
   it("invalidiert ein Engine-Ergebnis nach Eingabeaenderung und berechnet neu", async () => {
@@ -79,17 +82,21 @@ describe("End-to-End (UI): Laden -> Berechnen -> Ergebnis", () => {
       expect(screen.getAllByText(project.name as string).length).toBeGreaterThan(0),
     );
 
+    // Eingrenzung auf die Result-Rail: die lokale Historie behaelt vergangene
+    // Werte bewusst (Komfortfunktion) und wird durch eine Eingabeaenderung nicht
+    // invalidiert — der invalidierte AKTUELLE Wert betrifft nur die Rail.
+    const rail = screen.getByRole("complementary", { name: "Ergebnisübersicht" });
     fireEvent.click(screen.getByRole("button", { name: /^Berechnen$/ }));
-    await waitFor(() => expect(screen.getByText("0,2693")).toBeInTheDocument());
+    await waitFor(() => expect(within(rail).getByText("0,2693")).toBeInTheDocument());
 
     const firstReplicate = screen.getByLabelText("Wiederholmessung 1");
     fireEvent.change(firstReplicate, { target: { value: "11,0" } });
     fireEvent.blur(firstReplicate);
 
-    expect(screen.queryByText("0,2693")).not.toBeInTheDocument();
+    expect(within(rail).queryByText("0,2693")).not.toBeInTheDocument();
     expect(screen.getAllByText("Noch nicht berechnet").length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole("button", { name: /Berechnung aktualisieren/ }));
-    await waitFor(() => expect(screen.getByText("0,2693")).toBeInTheDocument());
+    await waitFor(() => expect(within(rail).getByText("0,2693")).toBeInTheDocument());
   });
 });

@@ -754,6 +754,63 @@
         "path": { "type": "string" },
         "bytes": { "type": "integer" }
       }
+    },
+
+    "evaluateCurveRange": {
+      "type": "object",
+      "description": "Konzentrations-/Messbereich fuer die u(c)-Kurve (additiv). Die Stuetzstellen werden zwischen min und max (inklusive) gleichmaessig verteilt; points ist die Anzahl der Stuetzstellen.",
+      "additionalProperties": false,
+      "required": ["min", "max", "points"],
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "points": { "type": "integer", "minimum": 2 }
+      }
+    },
+    "uncertaintyCurvePoint": {
+      "type": "object",
+      "description": "Eine Stuetzstelle der u(c)-Kurve. Alle Werte stammen aus der Top-down-Auswertung der Engine an der Stuetzstelle x (= measuredValue). Keine GUM-/Monte-Carlo-Auswertung.",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "combinedStandardUncertainty",
+        "expandedUncertainty",
+        "relativeUncertaintyPercent"
+      ],
+      "properties": {
+        "x": { "type": "number" },
+        "combinedStandardUncertainty": { "type": "number" },
+        "expandedUncertainty": { "type": "number" },
+        "relativeUncertaintyPercent": { "$ref": "#/$defs/nullableNumber" }
+      }
+    },
+    "uncertaintyCurveCrossover": {
+      "type": "object",
+      "description": "Fachlich bestimmter Umschaltpunkt (Crossover) der Darstellung absolut/relativ, abgeleitet aus dem konfigurierten switchConcentration des aktiven Konzentrationsbereichs. Wird nur geliefert, wenn fachlich eindeutig bestimmbar.",
+      "additionalProperties": false,
+      "required": ["x", "absoluteValue", "relativeValue"],
+      "properties": {
+        "x": { "type": "number" },
+        "absoluteValue": { "type": "number" },
+        "relativeValue": { "type": "number" }
+      }
+    },
+    "evaluateCurveResponse": {
+      "type": "object",
+      "description": "Antwort von uncertainty:evaluate-curve. Reine Top-down-Auswertung ueber Stuetzstellen; die Engine berechnet, die UI visualisiert nur. crossoverPoint ist additiv/optional und fehlt, wenn kein fachlich eindeutiger Crossover bestimmbar ist (transparent via warnings).",
+      "additionalProperties": false,
+      "required": ["profileId", "profileVersion", "unit", "points", "warnings"],
+      "properties": {
+        "profileId": { "type": "string" },
+        "profileVersion": { "type": "string" },
+        "unit": { "type": "string" },
+        "points": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/uncertaintyCurvePoint" }
+        },
+        "crossoverPoint": { "$ref": "#/$defs/uncertaintyCurveCrossover" },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } }
+      }
     }
   }
 }

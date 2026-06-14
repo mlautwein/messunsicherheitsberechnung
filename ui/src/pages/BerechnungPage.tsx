@@ -2,6 +2,8 @@ import { PageLayout } from "@/components/PageLayout";
 import { HelpBox } from "@/components/HelpBox";
 import { MethodKindBadge } from "@/components/MethodKindBadge";
 import { CalculationPanel } from "@/features/calculation/components/CalculationPanel";
+import { UncertaintyCurvePanel } from "@/features/analysis";
+import { HistoryTrendPanel } from "@/features/history";
 import { useT } from "@/shared/i18n";
 import { useProjectStore } from "@/stores/project-store";
 
@@ -17,6 +19,8 @@ export function BerechnungPage() {
     >
       <HelpBox id="calculation" title={t.help.calculation.title} body={t.help.calculation.body} />
       <CalculationPanel />
+      {project ? <HistoryTrendPanel /> : null}
+      {project ? <UncertaintyCurvePanel /> : null}
     </PageLayout>
   );
 }

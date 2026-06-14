@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Messunsicherheit.Application.Analysis;
 using Messunsicherheit.Application.Explanation;
 using Messunsicherheit.Application.Ports;
 using Messunsicherheit.Application.Reports;
@@ -27,6 +28,7 @@ public sealed class EngineService
     private readonly Lazy<FileCalculationProfileRepository> _profiles;
     private readonly Lazy<UncertaintyCalculator> _calculator;
     private readonly Lazy<CalculateUncertaintyUseCase> _calculate;
+    private readonly Lazy<EvaluateUncertaintyCurveUseCase> _evaluateCurve;
     private readonly Lazy<ValidationRunner> _validationRunner;
     private readonly Lazy<ReferenceValidationRepository> _referenceRepository;
     private readonly Lazy<ReferenceValidationRunner> _referenceRunner;
@@ -40,6 +42,7 @@ public sealed class EngineService
         _profiles = new Lazy<FileCalculationProfileRepository>(() => new FileCalculationProfileRepository(_formulaDirectory));
         _calculator = new Lazy<UncertaintyCalculator>(() => new UncertaintyCalculator());
         _calculate = new Lazy<CalculateUncertaintyUseCase>(() => new CalculateUncertaintyUseCase(_profiles.Value, _calculator.Value));
+        _evaluateCurve = new Lazy<EvaluateUncertaintyCurveUseCase>(() => new EvaluateUncertaintyCurveUseCase(_profiles.Value, _calculator.Value));
         _validationRunner = new Lazy<ValidationRunner>(() => new ValidationRunner(_calculate.Value));
         _referenceRepository = new Lazy<ReferenceValidationRepository>(() => new ReferenceValidationRepository());
         _referenceRunner = new Lazy<ReferenceValidationRunner>(() => new ReferenceValidationRunner(_validationRunner.Value));
@@ -61,6 +64,21 @@ public sealed class EngineService
         var profile = await _profiles.Value.LoadAsync(project.CalculationProfileId, cancellationToken);
         var result = await _calculate.Value.ExecuteAsync(project, cancellationToken);
         return (result, profile);
+    }
+
+    /// <summary>
+    /// Wertet die u(c)-Kurve ueber den angegebenen Bereich aus (Endpunkt
+    /// <c>uncertainty:evaluate-curve</c>). Reine Top-down-Auswertung ueber
+    /// Stuetzstellen; aendert die bestehende <c>calculate</c>-Semantik nicht.
+    /// </summary>
+    public Task<UncertaintyCurveResult> EvaluateCurveAsync(
+        UncertaintyProject project,
+        UncertaintyCurveRange range,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(range);
+        return _evaluateCurve.Value.ExecuteAsync(project, range, cancellationToken);
     }
 
     /// <summary>

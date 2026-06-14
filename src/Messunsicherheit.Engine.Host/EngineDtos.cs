@@ -174,6 +174,40 @@ public sealed record ExportReportResponse(
     long Bytes,
     ExportMetadata? Metadata = null);
 
+/// <summary>
+/// Request fuer <c>uncertainty:evaluate-curve</c> (additiv). Beschreibt das
+/// Projekt und den abzufahrenden Bereich. <c>Mode</c> bewusst nicht enthalten:
+/// die Kurve liefert pro Stuetzstelle immer absolute und relative Werte, ein
+/// Darstellungsmodus ist fachlich aktuell nicht erforderlich.
+/// </summary>
+public sealed record EvaluateCurveRequest(UncertaintyProject Project, EvaluateCurveRange Range);
+
+/// <summary>Konzentrations-/Messbereich der u(c)-Kurve.</summary>
+public sealed record EvaluateCurveRange(double Min, double Max, int Points);
+
+/// <summary>
+/// Antwort von <c>uncertainty:evaluate-curve</c>. Reine Top-down-Auswertung; die
+/// Engine ist alleinige Quelle der Werte. <c>CrossoverPoint</c> ist additiv und
+/// wird nur serialisiert, wenn fachlich eindeutig bestimmbar.
+/// </summary>
+public sealed record EvaluateCurveResponse(
+    string ProfileId,
+    string ProfileVersion,
+    string Unit,
+    IReadOnlyList<CurvePointDto> Points,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CurveCrossoverDto? CrossoverPoint,
+    IReadOnlyList<DomainWarning> Warnings);
+
+public sealed record CurvePointDto(
+    double X,
+    double CombinedStandardUncertainty,
+    double ExpandedUncertainty,
+    // Bewusst immer serialisiert (auch null): das Schema fuehrt das Feld als
+    // Pflichtfeld (nullableNumber). Der Standardserializer schreibt null mit.
+    double? RelativeUncertaintyPercent);
+
+public sealed record CurveCrossoverDto(double X, double AbsoluteValue, double RelativeValue);
+
 public sealed record RenderReportRequest(UncertaintyProject Project, string Format, string? Variant = null);
 
 public sealed record RenderReportResponse(

@@ -5,6 +5,14 @@ export const LazyBudgetChart = lazy(() =>
   import("./BudgetChart").then((module) => ({ default: module.BudgetChart })),
 );
 
+export const LazyUncertaintyCurveChart = lazy(() =>
+  import("./UncertaintyCurveChart").then((module) => ({ default: module.UncertaintyCurveChart })),
+);
+
+export const LazyHistoryTrendChart = lazy(() =>
+  import("./HistoryTrendChart").then((module) => ({ default: module.HistoryTrendChart })),
+);
+
 export const LazyValidationSummaryChart = lazy(() =>
   import("./ValidationAnalysis").then((module) => ({ default: module.ValidationSummaryChart })),
 );

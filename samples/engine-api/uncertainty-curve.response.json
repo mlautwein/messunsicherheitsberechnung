@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "engine": {
+    "name": "Messunsicherheit",
+    "version": "1.0.0"
+  },
+  "result": {
+    "profileId": "iso-11352-2025",
+    "profileVersion": "2025.1",
+    "unit": "mg/L",
+    "points": [
+      { "x": 1.0, "combinedStandardUncertainty": 0.2693, "expandedUncertainty": 0.5385, "relativeUncertaintyPercent": 53.85 },
+      { "x": 12.0, "combinedStandardUncertainty": 0.2693, "expandedUncertainty": 0.5385, "relativeUncertaintyPercent": 4.49 },
+      { "x": 23.0, "combinedStandardUncertainty": 0.2693, "expandedUncertainty": 0.5385, "relativeUncertaintyPercent": 2.34 },
+      { "x": 34.0, "combinedStandardUncertainty": 0.2693, "expandedUncertainty": 0.5385, "relativeUncertaintyPercent": 1.58 },
+      { "x": 45.0, "combinedStandardUncertainty": 0.2693, "expandedUncertainty": 0.5385, "relativeUncertaintyPercent": 1.20 },
+      { "x": 56.0, "combinedStandardUncertainty": 0.2693, "expandedUncertainty": 0.5385, "relativeUncertaintyPercent": 0.96 },
+      { "x": 67.0, "combinedStandardUncertainty": 0.2693, "expandedUncertainty": 0.5385, "relativeUncertaintyPercent": 0.80 },
+      { "x": 78.0, "combinedStandardUncertainty": 0.2693, "expandedUncertainty": 0.5385, "relativeUncertaintyPercent": 0.69 },
+      { "x": 89.0, "combinedStandardUncertainty": 0.2693, "expandedUncertainty": 0.5385, "relativeUncertaintyPercent": 0.61 },
+      { "x": 100.0, "combinedStandardUncertainty": 0.2693, "expandedUncertainty": 0.5385, "relativeUncertaintyPercent": 0.54 }
+    ],
+    "crossoverPoint": {
+      "x": 5.0,
+      "absoluteValue": 0.5385,
+      "relativeValue": 10.77
+    },
+    "warnings": [
+      {
+        "code": "precision.too-few-values",
+        "severity": "Warning",
+        "message": "Praezisionsdaten enthalten 4 Werte; Profil fordert mindestens 20."
+      },
+      {
+        "code": "bias.too-few-values",
+        "severity": "Warning",
+        "message": "Biasdaten enthalten 3 Werte; Profil fordert mindestens 6."
+      }
+    ]
+  },
+  "error": null
+}

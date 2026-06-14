@@ -658,3 +658,51 @@ export interface SaveResponse {
   path: string;
   bytes: number;
 }
+/**
+ * Konzentrations-/Messbereich fuer die u(c)-Kurve (additiv). Die Stuetzstellen werden zwischen min und max (inklusive) gleichmaessig verteilt; points ist die Anzahl der Stuetzstellen.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "evaluateCurveRange".
+ */
+export interface EvaluateCurveRange {
+  min: number;
+  max: number;
+  points: number;
+}
+/**
+ * Eine Stuetzstelle der u(c)-Kurve. Alle Werte stammen aus der Top-down-Auswertung der Engine an der Stuetzstelle x (= measuredValue). Keine GUM-/Monte-Carlo-Auswertung.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "uncertaintyCurvePoint".
+ */
+export interface UncertaintyCurvePoint {
+  x: number;
+  combinedStandardUncertainty: number;
+  expandedUncertainty: number;
+  relativeUncertaintyPercent: NullableNumber;
+}
+/**
+ * Fachlich bestimmter Umschaltpunkt (Crossover) der Darstellung absolut/relativ, abgeleitet aus dem konfigurierten switchConcentration des aktiven Konzentrationsbereichs. Wird nur geliefert, wenn fachlich eindeutig bestimmbar.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "uncertaintyCurveCrossover".
+ */
+export interface UncertaintyCurveCrossover {
+  x: number;
+  absoluteValue: number;
+  relativeValue: number;
+}
+/**
+ * Antwort von uncertainty:evaluate-curve. Reine Top-down-Auswertung ueber Stuetzstellen; die Engine berechnet, die UI visualisiert nur. crossoverPoint ist additiv/optional und fehlt, wenn kein fachlich eindeutiger Crossover bestimmbar ist (transparent via warnings).
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "evaluateCurveResponse".
+ */
+export interface EvaluateCurveResponse {
+  profileId: string;
+  profileVersion: string;
+  unit: string;
+  points: UncertaintyCurvePoint[];
+  crossoverPoint?: UncertaintyCurveCrossover;
+  warnings: DomainWarning[];
+}
