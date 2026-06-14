@@ -1,5 +1,6 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
+import { renderWithQuery } from "../test-utils";
 import { EinstellungenPage } from "@/pages/EinstellungenPage";
 import {
   SETTINGS_STORAGE_KEY,
@@ -29,7 +30,8 @@ describe("settings persistence integration", () => {
   });
 
   it("persistiert geaenderte Einstellungen nach Neuinitialisierung", async () => {
-    render(<EinstellungenPage />);
+    // EinstellungenPage konsumiert profiles:describe (Diagnose-Karte) → QueryClient noetig.
+    renderWithQuery(<EinstellungenPage />);
 
     const enginePort = screen.getByLabelText("Engine-Port");
     fireEvent.change(enginePort, { target: { value: "5333" } });
