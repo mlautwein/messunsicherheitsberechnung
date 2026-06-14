@@ -29,7 +29,7 @@ test("Exportvorschau: Demo -> Berechnung -> Vorschau (PDF/JSON/CSV)", async ({ p
   // Vorschau laden (Default-Format PDF) -> strukturierter Inhalt + PDF-Hinweis.
   await page.getByTestId("report-preview-load").click();
   await expect(page.getByTestId("report-preview-content")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Strukturierte Vorschau")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Strukturierte Vorschau" })).toBeVisible();
   await expect(page.getByText("Ergebnis").first()).toBeVisible();
   await expect(page.getByTestId("report-preview-pdf-notice")).toBeVisible();
   // Bei PDF kein Roh-JSON/CSV im Client.
