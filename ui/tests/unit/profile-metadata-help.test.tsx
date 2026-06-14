@@ -52,10 +52,13 @@ describe("Profil-Metadaten ergaenzen die UI-Hilfe (mit Endpunkt)", () => {
       wrapper,
     });
 
-    await waitFor(() => expect(describeMock).toHaveBeenCalled());
     fireEvent.click(screen.getByRole("button", { name: "Einheit" }));
 
-    expect(screen.getByRole("tooltip")).toHaveTextContent(meta.fieldDescriptions["method.unit"]);
+    // Der Popover bleibt offen; sobald die Metadaten ankommen, ersetzt der
+    // Engine-Text den Fallback.
+    await waitFor(() =>
+      expect(screen.getByRole("tooltip")).toHaveTextContent(meta.fieldDescriptions["method.unit"]),
+    );
     expect(screen.queryByText("STATIC FALLBACK")).not.toBeInTheDocument();
   });
 
