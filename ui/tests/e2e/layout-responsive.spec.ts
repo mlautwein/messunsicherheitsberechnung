@@ -124,4 +124,30 @@ test.describe("Responsive Shell-Layout", () => {
     await page.reload();
     await expect(page.getByRole("button", { name: "Ergebnisleiste ausklappen", exact: true })).toBeVisible();
   });
+
+  // UX-P2: Auch die auf Maximalbreite (520 px) gezogene Rail darf das Dokument
+  // nicht horizontal überlaufen lassen (docs/17 §2.3).
+  for (const width of [1280, 1440, 1600]) {
+    test(`${width} px: maximierte Rail-Breite erzeugt keinen horizontalen Overflow`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+
+      const handle = page.getByRole("separator", { name: /Breite der Ergebnisleiste/ });
+      await expect(handle).toBeVisible();
+      await handle.focus();
+      await page.keyboard.press("End"); // maximale Breite
+      await expect(handle).toHaveAttribute("aria-valuenow", "520");
+
+      const overflow = await page.evaluate(() => ({
+        scrollW: document.documentElement.scrollWidth,
+        clientW: document.documentElement.clientWidth,
+      }));
+      expect(
+        overflow.scrollW,
+        `Bei ${width} px darf die maximierte Rail nicht überlaufen (war ${overflow.scrollW} > ${overflow.clientW})`,
+      ).toBeLessThanOrEqual(overflow.clientW + 2);
+    });
+  }
 });

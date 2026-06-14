@@ -1,10 +1,9 @@
-import { ShieldCheck, FolderOpen, Play } from "lucide-react";
-import { Link } from "react-router-dom";
+import { FolderOpen, Play } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
-import { EmptyState } from "@/components/EmptyState";
+import { NoProjectNotice } from "@/components/PrerequisiteNotice";
 import { EngineErrorAlert } from "@/components/EngineErrorAlert";
 import { InfoTip } from "@/components/InfoTip";
 import { ValidationRunView } from "@/components/ValidationRunView";
@@ -23,7 +22,6 @@ import { useRunValidation } from "@/features/validation/hooks/use-run-validation
 import { useProjectStore } from "@/stores/project-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { pickDirectory, isTauri } from "@/shared/lib/file-dialog";
-import { routes } from "@/app/routes";
 import { useT, tokenLabel } from "@/shared/i18n";
 
 const STATUS_VARIANT: Record<string, NonNullable<BadgeProps["variant"]>> = {
@@ -47,18 +45,7 @@ export function ValidationPanel() {
   const run = useRunValidation();
 
   if (!project) {
-    return (
-      <EmptyState
-        icon={ShieldCheck}
-        title={t.calculation.noProjectTitle}
-        description={t.calculation.noProjectHint}
-        action={
-          <Button asChild variant="outline">
-            <Link to={routes.projekt}>{t.calculation.toProject}</Link>
-          </Button>
-        }
-      />
-    );
+    return <NoProjectNotice />;
   }
 
   const data = run.data;

@@ -4,7 +4,12 @@ import userEvent from "@testing-library/user-event";
 import type { CalculateResponse } from "@/schemas";
 import { ResultRail } from "@/app/layout/ResultRail";
 import { useCalculationStore } from "@/stores/calculation-store";
-import { useUiStore } from "@/stores/ui-store";
+import {
+  useUiStore,
+  RESULT_RAIL_DEFAULT_WIDTH,
+  RESULT_RAIL_MIN_WIDTH,
+  RESULT_RAIL_MAX_WIDTH,
+} from "@/stores/ui-store";
 import { de } from "@/shared/i18n/messages.de";
 
 const fakeResult = {
@@ -112,5 +117,78 @@ describe("ResultRail (drei Zustände, docs/17 §2.3)", () => {
     useCalculationStore.setState({ result: null, explanation: null, calculatedAt: null });
     render(<ResultRail />);
     expect(screen.getByText(de.shell.resultRailEmpty)).toBeInTheDocument();
+  });
+});
+
+describe("ResultRail Resize (docs/17 §2.3, UX-P2)", () => {
+  beforeEach(() => {
+    setWideLayout(true);
+    useUiStore.setState({
+      resultRailCollapsed: false,
+      resultRailOverlayOpen: false,
+      resultRailWidth: RESULT_RAIL_DEFAULT_WIDTH,
+    });
+    useCalculationStore.setState({ result: fakeResult, explanation: null, calculatedAt: null });
+  });
+
+  const getHandle = () => screen.getByRole("separator", { name: de.shell.resultRailResize });
+
+  it("zeigt im ausgeklappten Inline-Zustand einen Resize-Handle mit ARIA-Werten", () => {
+    render(<ResultRail />);
+    const handle = getHandle();
+    expect(handle).toHaveAttribute("aria-orientation", "vertical");
+    expect(handle).toHaveAttribute("aria-valuemin", String(RESULT_RAIL_MIN_WIDTH));
+    expect(handle).toHaveAttribute("aria-valuemax", String(RESULT_RAIL_MAX_WIDTH));
+    expect(handle).toHaveAttribute("aria-valuenow", String(RESULT_RAIL_DEFAULT_WIDTH));
+  });
+
+  it("ändert die Breite per Tastatur (ArrowLeft/Right, Home, End) und persistiert sie", () => {
+    render(<ResultRail />);
+    const handle = getHandle();
+    fireEvent.keyDown(handle, { key: "ArrowLeft" }); // breiter
+    expect(useUiStore.getState().resultRailWidth).toBe(RESULT_RAIL_DEFAULT_WIDTH + 16);
+    fireEvent.keyDown(handle, { key: "ArrowRight" }); // schmaler
+    expect(useUiStore.getState().resultRailWidth).toBe(RESULT_RAIL_DEFAULT_WIDTH);
+    fireEvent.keyDown(handle, { key: "Home" });
+    expect(useUiStore.getState().resultRailWidth).toBe(RESULT_RAIL_MIN_WIDTH);
+    fireEvent.keyDown(handle, { key: "End" });
+    expect(useUiStore.getState().resultRailWidth).toBe(RESULT_RAIL_MAX_WIDTH);
+    expect(getHandle()).toHaveAttribute("aria-valuenow", String(RESULT_RAIL_MAX_WIDTH));
+  });
+
+  it("hält die untere Grenze 280 ein (Clamp)", () => {
+    useUiStore.setState({ resultRailWidth: RESULT_RAIL_MIN_WIDTH });
+    render(<ResultRail />);
+    fireEvent.keyDown(getHandle(), { key: "ArrowRight" }); // würde verschmälern
+    expect(useUiStore.getState().resultRailWidth).toBe(RESULT_RAIL_MIN_WIDTH);
+  });
+
+  it("hält die obere Grenze 520 ein (Clamp)", () => {
+    useUiStore.setState({ resultRailWidth: RESULT_RAIL_MAX_WIDTH });
+    render(<ResultRail />);
+    fireEvent.keyDown(getHandle(), { key: "ArrowLeft" }); // würde verbreitern
+    expect(useUiStore.getState().resultRailWidth).toBe(RESULT_RAIL_MAX_WIDTH);
+  });
+
+  it("ändert die Breite per Pointer-Drag und persistiert beim Loslassen", () => {
+    render(<ResultRail />);
+    const handle = getHandle();
+    fireEvent.pointerDown(handle, { button: 0, pointerId: 1, clientX: 1000 });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 960 }); // 40 px nach links → breiter
+    expect(getHandle()).toHaveAttribute("aria-valuenow", String(RESULT_RAIL_DEFAULT_WIDTH + 40));
+    fireEvent.pointerUp(handle, { pointerId: 1, clientX: 960 });
+    expect(useUiStore.getState().resultRailWidth).toBe(RESULT_RAIL_DEFAULT_WIDTH + 40);
+  });
+
+  it("zeigt im eingeklappten und im Overlay-Zustand keinen Resize-Handle", () => {
+    useUiStore.setState({ resultRailCollapsed: true });
+    const { unmount } = render(<ResultRail />);
+    expect(screen.queryByRole("separator")).not.toBeInTheDocument();
+    unmount();
+
+    setWideLayout(false);
+    useUiStore.setState({ resultRailCollapsed: false, resultRailOverlayOpen: true });
+    render(<ResultRail />);
+    expect(screen.queryByRole("separator")).not.toBeInTheDocument();
   });
 });

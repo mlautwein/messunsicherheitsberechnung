@@ -15,6 +15,7 @@ import { MetricCard, type MetricTone } from "@/components/MetricCard";
 import { RecentProjectsList } from "@/components/RecentProjectsList";
 import { FirstRunCards } from "@/components/FirstRunCards";
 import { NextStepCard, nextStepLabel } from "@/components/NextStepCard";
+import { OnboardingCardSystem } from "@/components/OnboardingCardSystem";
 import { ProjectChecklist, STEP_ROUTES } from "@/components/ProjectChecklist";
 import { MethodKindBadge } from "@/components/MethodKindBadge";
 import { Badge } from "@/components/ui/badge";
@@ -196,6 +197,8 @@ export function DashboardPage() {
         ) : undefined
       }
     >
+      <OnboardingCardSystem />
+
       {!project ? <FirstRunCards /> : null}
 
       <section className="space-y-3" aria-labelledby="dashboard-status" data-testid="dashboard-status">

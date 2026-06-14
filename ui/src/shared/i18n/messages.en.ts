@@ -24,6 +24,8 @@ export const en: Messages = {
     loading: "Loading …",
     none: "None",
     dash: "—",
+    yes: "Yes",
+    no: "No",
     show: "Show",
     hide: "Hide",
     showInFolder: "Show in folder",
@@ -31,6 +33,14 @@ export const en: Messages = {
     collapse: "Collapse",
     optional: "optional",
     recommendation: "Recommendation",
+  },
+  prerequisite: {
+    noProjectReason: "This step requires a project to be loaded or created first.",
+    noResultTitle: "No result yet",
+    noResultReason:
+      "This area shows engine results — they are available only after a calculation.",
+    noResultHint: "Run the calculation first.",
+    toCalculation: "Go to calculation",
   },
   nav: {
     dashboard: "Dashboard",
@@ -60,6 +70,7 @@ export const en: Messages = {
     resultRailCollapse: "Collapse result rail",
     resultRailExpand: "Expand result rail",
     resultRailClose: "Close result rail",
+    resultRailResize: "Resize result rail (arrow keys, Home/End)",
     resultRailHeaderCollapse: "Collapse header rail control",
     resultRailHeaderExpand: "Expand header rail control",
     resultRailHeaderClose: "Close header rail control",
@@ -80,6 +91,15 @@ export const en: Messages = {
     warningHubLabel: "Warning details",
     headerControls: "Header",
     syntheticBadge: "Synthetic data",
+    statusBar: {
+      profile: "Profile",
+      language: "Language",
+      source: "Data source",
+      sourceDemo: "Demo",
+      sourceReal: "Real",
+      calculated: "Calculated",
+      validated: "Validated",
+    },
   },
   methodKind: {
     title: "Active uncertainty approach",
@@ -487,6 +507,8 @@ export const en: Messages = {
     failureApi: "API error",
     failureGeneric: "Error",
     notPossibleTitle: "Export not possible",
+    notPossibleReason:
+      "The report is generated from the engine result — a project must be calculated first.",
     notPossibleHint: "Load and calculate a project first.",
     toCalculation: "To the calculation",
     prerequisitesTitle: "Prerequisites",
@@ -1194,8 +1216,46 @@ export const en: Messages = {
   },
   onboarding: {
     title: "Getting started",
-    intro: "Three ways to a first result — the demo shows every feature with synthetic data.",
-    dismiss: "Dismiss hint",
+    intro: "Six steps from creating a project to a finished report.",
+    dismiss: "Dismiss onboarding",
+    progress: (done: number, total: number) => `${done} of ${total} steps`,
+    status: {
+      done: "done",
+      active: "current",
+      todo: "to do",
+    },
+    steps: {
+      projekt: {
+        title: "Create a project",
+        description: "Enter master data and method.",
+        cta: "Create project",
+      },
+      messdaten: {
+        title: "Enter measurement data",
+        description: "Capture precision and — depending on the mode — bias/reference data.",
+        cta: "Enter data",
+      },
+      berechnen: {
+        title: "Calculate",
+        description: "Let the engine compute the uncertainty.",
+        cta: "Go to calculation",
+      },
+      ergebnis: {
+        title: "Review the result",
+        description: "Trace the calculation path and contributions.",
+        cta: "Open calculation path",
+      },
+      validieren: {
+        title: "Validate",
+        description: "Optionally check against reference cases.",
+        cta: "Go to validation",
+      },
+      exportieren: {
+        title: "Export",
+        description: "Generate the report from the engine.",
+        cta: "Go to export",
+      },
+    },
   },
   demo: {
     openAction: "Open demo",

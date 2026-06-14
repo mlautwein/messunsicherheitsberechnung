@@ -1,4 +1,14 @@
-import { memo, useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { useShallow } from "zustand/react/shallow";
 import { PanelRightClose, PanelRightOpen, Sigma } from "lucide-react";
 import { MetricCard } from "@/components/MetricCard";
@@ -9,10 +19,19 @@ import { LazyBudgetChartWithFallback } from "@/components/charts/lazy";
 import { buildBudgetEntries, summarizeBudget } from "@/components/charts/budget-data";
 import { useCalculationStore } from "@/stores/calculation-store";
 import { useSettingsStore } from "@/stores/settings-store";
-import { useUiStore, effectiveCollapsed } from "@/stores/ui-store";
+import {
+  useUiStore,
+  effectiveCollapsed,
+  clampResultRailWidth,
+  RESULT_RAIL_MIN_WIDTH,
+  RESULT_RAIL_MAX_WIDTH,
+} from "@/stores/ui-store";
 import { useIsWideLayout } from "@/shared/hooks/use-media-query";
 import { formatNumber } from "@/shared/lib/number-format";
 import { useT } from "@/shared/i18n";
+
+/** Schrittweite der Tastatur-Breitenänderung des Resize-Handles (px). */
+const RAIL_RESIZE_STEP = 16;
 
 /**
  * Rechte Ergebnis-Rail mit drei Zuständen (docs/17 §2.3):
@@ -25,17 +44,31 @@ import { useT } from "@/shared/i18n";
  */
 export function ResultRail() {
   const t = useT();
-  const { stored, overlayOpen, setRailCollapsed, setOverlayOpen } = useUiStore(
-    useShallow((s) => ({
-      stored: s.resultRailCollapsed,
-      overlayOpen: s.resultRailOverlayOpen,
-      setRailCollapsed: s.setResultRailCollapsed,
-      setOverlayOpen: s.setResultRailOverlayOpen,
-    })),
-  );
+  const { stored, overlayOpen, railWidth, setRailCollapsed, setOverlayOpen, setRailWidth } =
+    useUiStore(
+      useShallow((s) => ({
+        stored: s.resultRailCollapsed,
+        overlayOpen: s.resultRailOverlayOpen,
+        railWidth: s.resultRailWidth,
+        setRailCollapsed: s.setResultRailCollapsed,
+        setOverlayOpen: s.setResultRailOverlayOpen,
+        setRailWidth: s.setResultRailWidth,
+      })),
+    );
   const isWide = useIsWideLayout();
   // Stufe S (<1280 px): initial eingeklappt; Nutzerentscheidung übersteuert.
   const collapsed = effectiveCollapsed(stored, isWide);
+
+  // Live-Breite während des Ziehens; commit (Persistenz) erst beim Loslassen.
+  const [dragWidth, setDragWidth] = useState<number | null>(null);
+  const width = clampResultRailWidth(dragWidth ?? railWidth);
+  const commitWidth = useCallback(
+    (next: number) => {
+      setRailWidth(next);
+      setDragWidth(null);
+    },
+    [setRailWidth],
+  );
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const miniOpenRef = useRef<HTMLButtonElement>(null);
@@ -74,8 +107,15 @@ export function ResultRail() {
       <aside
         id="result-rail-panel"
         aria-label={t.shell.resultRailLabel}
-        className="flex h-full w-80 shrink-0 flex-col border-l border-border bg-background"
+        style={{ width }}
+        className="relative flex h-full shrink-0 flex-col border-l border-border bg-background"
       >
+        <RailResizeHandle
+          width={width}
+          label={t.shell.resultRailResize}
+          onPreview={setDragWidth}
+          onCommit={commitWidth}
+        />
         <div className="flex items-center justify-between px-4 pt-4">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t.shell.resultRailTitle}
@@ -137,6 +177,126 @@ export function ResultRail() {
         </div>
       ) : null}
     </>
+  );
+}
+
+/**
+ * Drag-/Tastatur-Griff an der linken Innenkante der Rail (docs/17 §2.3).
+ * Reiner Layout-Helfer — verändert nur die Anzeigebreite, keine Daten.
+ *
+ * Richtung: die Rail ist rechts angedockt, der Griff sitzt an ihrer linken
+ * Kante. Nach links ziehen (kleineres clientX) verbreitert die Rail; ArrowLeft
+ * verbreitert, ArrowRight verschmälert, Home/End springen auf Min/Max.
+ * `aria-valuenow` ist die aktuelle Breite in px.
+ */
+function RailResizeHandle({
+  width,
+  label,
+  onPreview,
+  onCommit,
+}: {
+  width: number;
+  label: string;
+  onPreview: (width: number) => void;
+  onCommit: (width: number) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  // jsdom kennt Pointer-Capture nicht — defensiv kapseln, damit Tests laufen.
+  const capture = (pointerId: number) => {
+    try {
+      ref.current?.setPointerCapture(pointerId);
+    } catch {
+      /* Pointer-Capture nicht verfügbar (Testumgebung) */
+    }
+  };
+  const release = (pointerId: number) => {
+    try {
+      if (ref.current?.hasPointerCapture(pointerId)) ref.current.releasePointerCapture(pointerId);
+    } catch {
+      /* siehe capture() */
+    }
+  };
+
+  const onPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (event.button !== 0) return; // nur primäre Taste
+      event.preventDefault();
+      capture(event.pointerId);
+      drag.current = { startX: event.clientX, startWidth: width };
+      onPreview(width);
+    },
+    [onPreview, width],
+  );
+
+  const onPointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (!drag.current) return;
+      const next = clampResultRailWidth(
+        drag.current.startWidth + (drag.current.startX - event.clientX),
+      );
+      onPreview(next);
+    },
+    [onPreview],
+  );
+
+  const endDrag = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (!drag.current) return;
+      const next = clampResultRailWidth(
+        drag.current.startWidth + (drag.current.startX - event.clientX),
+      );
+      drag.current = null;
+      release(event.pointerId);
+      onCommit(next);
+    },
+    [onCommit],
+  );
+
+  const onKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      let next: number | null = null;
+      switch (event.key) {
+        case "ArrowLeft":
+          next = width + RAIL_RESIZE_STEP;
+          break;
+        case "ArrowRight":
+          next = width - RAIL_RESIZE_STEP;
+          break;
+        case "Home":
+          next = RESULT_RAIL_MIN_WIDTH;
+          break;
+        case "End":
+          next = RESULT_RAIL_MAX_WIDTH;
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+      onCommit(clampResultRailWidth(next));
+    },
+    [onCommit, width],
+  );
+
+  return (
+    <div
+      ref={ref}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={label}
+      aria-valuemin={RESULT_RAIL_MIN_WIDTH}
+      aria-valuemax={RESULT_RAIL_MAX_WIDTH}
+      aria-valuenow={width}
+      tabIndex={0}
+      data-testid="result-rail-resize"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onKeyDown={onKeyDown}
+      className="absolute left-0 top-0 z-10 h-full w-2 -translate-x-1/2 cursor-col-resize touch-none select-none bg-transparent transition-colors hover:bg-primary/30 focus-visible:bg-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    />
   );
 }
 
