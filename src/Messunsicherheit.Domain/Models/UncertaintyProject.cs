@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Messunsicherheit.Domain.Models;
 
 public sealed record UncertaintyProject
@@ -14,5 +16,14 @@ public sealed record UncertaintyProject
     public PrecisionDataSet PrecisionData { get; init; } = new();
     public BiasDataSet BiasData { get; init; } = new();
     public IReadOnlyList<AdditionalUncertaintyComponent> AdditionalComponents { get; init; } = [];
+
+    /// <summary>
+    /// Optionales GUM-Messmodell (additiv, GUM-Welle 1). Wird nur serialisiert,
+    /// wenn vorhanden — bestehende TopDown-Projekte bleiben byte-identisch und
+    /// ohne <c>measurementModel</c>-Feld. Aendert die Berechnung nicht.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MeasurementModel? MeasurementModel { get; init; }
+
     public ResultContext ResultContext { get; init; } = new();
 }

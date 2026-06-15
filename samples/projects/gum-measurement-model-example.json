@@ -1,0 +1,84 @@
+{
+  "id": "b2c1d0e9-1111-4aaa-9bbb-0123456789ab",
+  "name": "GUM-Messmodell Beispiel (vorbereitet)",
+  "createdAt": "2026-06-15T00:00:00+00:00",
+  "modifiedAt": "2026-06-15T00:00:00+00:00",
+  "laboratory": "Beispiellabor",
+  "analyst": "AQS",
+  "calculationProfileId": "iso-11352-2025",
+  "methodKind": "GumGuf",
+  "method": {
+    "methodName": "Massenkonzentration rho = m / V",
+    "parameter": "Analyt P",
+    "matrix": "Wasser",
+    "unit": "mg/L",
+    "uncertaintyMode": "Auto"
+  },
+  "precisionData": {
+    "mode": "Replicates",
+    "replicates": [10.0, 10.2, 9.8, 10.0],
+    "coversWholeAnalyticalProcess": true,
+    "unit": "mg/L"
+  },
+  "biasData": {
+    "mode": "None",
+    "correctionMode": "NoCorrection",
+    "references": [],
+    "unit": "mg/L"
+  },
+  "additionalComponents": [],
+  "measurementModel": {
+    "id": "mm-rho",
+    "name": "Massenkonzentration",
+    "quantitySymbol": "rho",
+    "quantityName": "Massenkonzentration",
+    "outputUnit": "mg/L",
+    "equation": "rho = m / V",
+    "inputQuantities": [
+      {
+        "id": "x-m",
+        "symbol": "m",
+        "name": "Masse Analyt",
+        "unit": "mg",
+        "estimate": 100.5,
+        "standardUncertainty": 0.12,
+        "uncertaintyType": "TypeB",
+        "distribution": "Normal",
+        "divisor": 2.0,
+        "degreesOfFreedom": null,
+        "sensitivityCoefficient": null,
+        "source": "Kalibrierschein Waage",
+        "description": "Eingewogene Masse des Analyten."
+      },
+      {
+        "id": "x-v",
+        "symbol": "V",
+        "name": "Volumen",
+        "unit": "L",
+        "estimate": 10.0,
+        "standardUncertainty": 0.02,
+        "uncertaintyType": "TypeB",
+        "distribution": "Rectangular",
+        "divisor": 1.7320508075688772,
+        "degreesOfFreedom": null,
+        "sensitivityCoefficient": null,
+        "source": "Messkolben Toleranzangabe",
+        "description": "Volumen der Messloesung."
+      }
+    ],
+    "correlations": [],
+    "monteCarloSettings": {
+      "runs": 1000000,
+      "seed": 12345,
+      "coverageProbability": 0.95,
+      "intervalType": "Symmetric",
+      "convergenceTolerance": null,
+      "maxRuns": null
+    }
+  },
+  "resultContext": {
+    "measuredValue": 10.05,
+    "unit": "mg/L",
+    "decimalPlaces": 4
+  }
+}

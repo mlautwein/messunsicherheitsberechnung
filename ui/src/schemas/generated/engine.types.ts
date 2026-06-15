@@ -17,6 +17,11 @@ export type NullableNumber = number | null;
 export type NullableString = string | null;
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "nullableInteger".
+ */
+export type NullableInteger = number | null;
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
  * via the `definition` "uncertaintyMode".
  */
 export type UncertaintyMode = "Absolute" | "Relative" | "Auto";
@@ -45,6 +50,16 @@ export type BiasCorrectionMode = "NoCorrection" | "CorrectedResult" | "MethodCor
  * via the `definition` "methodKind".
  */
 export type MethodKind = "TopDown" | "GumGuf" | "GumMonteCarlo" | "Hybrid";
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "uncertaintyType".
+ */
+export type UncertaintyType = "TypeA" | "TypeB" | "Hybrid";
+/**
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "mcIntervalType".
+ */
+export type McIntervalType = "Symmetric" | "Shortest";
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
  * via the `definition` "warningSeverity".
@@ -228,6 +243,69 @@ export interface ResultContext {
   decimalPlaces: number;
 }
 /**
+ * Eingangsgroesse Xi eines GUM-Messmodells (Welle 1: rein beschreibend/erfassend; KEINE GUF-/Monte-Carlo-Berechnung). Verteilung/Divisor/Freiheitsgrade/Sensitivitaet werden nur gespeichert, nicht ausgewertet.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "inputQuantity".
+ */
+export interface InputQuantity {
+  id: string;
+  symbol: string;
+  name: string;
+  unit: string;
+  estimate: number;
+  standardUncertainty: number;
+  uncertaintyType: UncertaintyType;
+  distribution: string;
+  divisor?: NullableNumber;
+  degreesOfFreedom?: NullableNumber;
+  sensitivityCoefficient?: NullableNumber;
+  source?: string;
+  description?: string;
+}
+/**
+ * Optionale Korrelation r(Xi, Xj) zwischen zwei Eingangsgroessen. Default-Zustand unkorreliert (keine Eintraege). Welle 1 erfasst nur; es findet KEINE Korrelationsrechnung statt.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "correlation".
+ */
+export interface Correlation {
+  leftInputId: string;
+  rightInputId: string;
+  coefficient: number;
+}
+/**
+ * Monte-Carlo-Laufparameter (JCGM 101). Welle 1: rein beschreibend/erfassend; es wird KEINE Simulation ausgefuehrt. Seed wird gefuehrt, damit spaetere Laeufe reproduzierbar sind.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "monteCarloSettings".
+ */
+export interface MonteCarloSettings {
+  runs: number;
+  seed: number;
+  coverageProbability: number;
+  intervalType: McIntervalType;
+  convergenceTolerance?: NullableNumber;
+  maxRuns?: NullableInteger;
+}
+/**
+ * Explizites GUM-Messmodell Y = f(X1..Xn) (additiv, optional). Welle 1 (Vorbereitung): Datenmodell + Vertrag + passive UI. Die Engine fuehrt damit KEINE GUF-/Monte-Carlo-Berechnung aus; ein Projekt mit measurementModel bleibt rechnerisch TopDown, bis das GUM-Modul (Welle 2+) aktiv ist. equation ist ein rein beschreibender Ausdruck und wird NICHT geparst.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "measurementModel".
+ */
+export interface MeasurementModel {
+  id: string;
+  name: string;
+  quantitySymbol: string;
+  quantityName: string;
+  outputUnit: string;
+  equation: string;
+  inputQuantities: InputQuantity[];
+  correlations: Correlation[];
+  monteCarloSettings?: MonteCarloSettings | null;
+}
+/**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
  * via the `definition` "uncertaintyProject".
  */
@@ -244,6 +322,7 @@ export interface UncertaintyProject {
   precisionData: PrecisionDataSet;
   biasData: BiasDataSet;
   additionalComponents?: AdditionalComponent[];
+  measurementModel?: MeasurementModel | null;
   resultContext: ResultContext;
 }
 /**
@@ -571,7 +650,7 @@ export interface ProfileFormulaMetadata {
   rounding: string;
 }
 /**
- * Rein beschreibende Profil-Metadaten (Endpunkt profiles:describe), abgeleitet aus den vorhandenen Profil-/Formelquellen. Keine Berechnung, keine Formelinterpretation. Additiv; die Engine bleibt alleinige Quelle.
+ * Rein beschreibende Profil-Metadaten (Endpunkt profiles:describe), abgeleitet aus den vorhandenen Profil-/Formelquellen. Keine Berechnung, keine Formelinterpretation. Additiv; die Engine bleibt alleinige Quelle. Die GUM-Felder (supportedMethodKinds ... measurementModelFieldDescriptions) sind statische Vorbereitungs-Metadaten (Welle 1) und beschreiben, was das Datenmodell erfassen kann — sie loesen KEINE GUF-/Monte-Carlo-Berechnung aus.
  *
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
  * via the `definition` "describeProfileResponse".
@@ -589,6 +668,20 @@ export interface DescribeProfileResponse {
   fieldDescriptions: StringStringMap;
   warningCodeDescriptions: StringStringMap;
   formulaMetadata: ProfileFormulaMetadata[];
+  /**
+   * Methodenarten, die das Datenmodell/die UI erfassen kann (GUM-Welle 1: Auswahl/Erfassung, keine Berechnung ausser TopDown).
+   */
+  supportedMethodKinds: MethodKind[];
+  /**
+   * Verteilungskatalog, den das Messmodell erfassen kann (rein deklarativ; in Welle 1 wird daraus nicht gerechnet).
+   */
+  supportedDistributions: string[];
+  supportsMeasurementModel: boolean;
+  supportsCorrelations: boolean;
+  supportsMonteCarlo: boolean;
+  defaultMonteCarloSettings: MonteCarloSettings;
+  distributionDescriptions: StringStringMap;
+  measurementModelFieldDescriptions: StringStringMap;
 }
 /**
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema

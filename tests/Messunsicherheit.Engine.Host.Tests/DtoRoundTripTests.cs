@@ -14,6 +14,9 @@ public sealed class DtoRoundTripTests
     private static string ExampleProjectPath => Path.GetFullPath(Path.Combine(
         AppContext.BaseDirectory, "..", "..", "..", "..", "..", "samples", "projects", "example-project.json"));
 
+    private static string GumExampleProjectPath => Path.GetFullPath(Path.Combine(
+        AppContext.BaseDirectory, "..", "..", "..", "..", "..", "samples", "projects", "gum-measurement-model-example.json"));
+
     [Fact]
     public void UncertaintyProject_RoundtripsThroughEngineSerialization()
     {
@@ -70,6 +73,91 @@ public sealed class DtoRoundTripTests
         Assert.Equal("rectangular", component.Distribution);
         Assert.Equal(Math.Sqrt(3.0), component.Divisor);
         Assert.Equal(20, component.DegreesOfFreedom);
+    }
+
+    [Fact]
+    public void ProjectWithoutMeasurementModel_OmitsFieldEntirely()
+    {
+        // Additiv & rueckwaertskompatibel: ein TopDown-Projekt ohne Messmodell
+        // bleibt byte-identisch und schreibt KEIN measurementModel-Feld.
+        var json = File.ReadAllText(ExampleProjectPath);
+        var project = JsonSerializer.Deserialize<UncertaintyProject>(json, JsonSerialization.Options)!;
+
+        Assert.Null(project.MeasurementModel);
+        var serialized = JsonSerializer.Serialize(project, EngineSerialization.Options);
+        Assert.DoesNotContain("measurementModel", serialized);
+
+        using var doc = JsonDocument.Parse(serialized);
+        Assert.False(doc.RootElement.TryGetProperty("measurementModel", out _));
+    }
+
+    [Fact]
+    public void MeasurementModel_RoundtripsFullyWithoutCalculation()
+    {
+        var json = File.ReadAllText(GumExampleProjectPath);
+        var project = JsonSerializer.Deserialize<UncertaintyProject>(json, JsonSerialization.Options)!;
+
+        // Methodenwahl bleibt erhalten, der Rechenkern ist NICHT involviert.
+        Assert.Equal(UncertaintyMethodKind.GumGuf, project.MethodKind);
+        var model = project.MeasurementModel;
+        Assert.NotNull(model);
+        Assert.Equal("rho = m / V", model!.Equation);
+        Assert.Equal("rho", model.QuantitySymbol);
+        Assert.Equal("mg/L", model.OutputUnit);
+        Assert.Equal(2, model.InputQuantities.Count);
+
+        // Voller Round-Trip ueber die Engine-Serialisierung.
+        var serialized = JsonSerializer.Serialize(project, EngineSerialization.Options);
+        var roundtripped = JsonSerializer.Deserialize<UncertaintyProject>(serialized, EngineSerialization.Options)!;
+
+        var rmodel = roundtripped.MeasurementModel!;
+        Assert.Equal(model.Id, rmodel.Id);
+        Assert.Equal(model.InputQuantities.Count, rmodel.InputQuantities.Count);
+
+        var mass = rmodel.InputQuantities[0];
+        Assert.Equal("m", mass.Symbol);
+        Assert.Equal(UncertaintyType.TypeB, mass.UncertaintyType);
+        Assert.Equal("Normal", mass.Distribution);
+        Assert.Equal(2.0, mass.Divisor);
+        Assert.Null(mass.SensitivityCoefficient);
+
+        var mc = rmodel.MonteCarloSettings!;
+        Assert.Equal(1_000_000, mc.Runs);
+        Assert.Equal(12345, mc.Seed);
+        Assert.Equal(0.95, mc.CoverageProbability);
+        Assert.Equal(McIntervalType.Symmetric, mc.IntervalType);
+    }
+
+    [Fact]
+    public void MeasurementModel_WithCorrelations_Roundtrips()
+    {
+        var model = new MeasurementModel
+        {
+            Id = "mm-1",
+            Name = "Test",
+            QuantitySymbol = "Y",
+            QuantityName = "Ergebnis",
+            OutputUnit = "mg/L",
+            Equation = "Y = a + b",
+            InputQuantities =
+            [
+                new InputQuantity { Id = "a", Symbol = "a", Name = "A", Unit = "mg/L", Estimate = 1.0, StandardUncertainty = 0.1, UncertaintyType = UncertaintyType.TypeA, Distribution = "Normal", DegreesOfFreedom = 9 },
+                new InputQuantity { Id = "b", Symbol = "b", Name = "B", Unit = "mg/L", Estimate = 2.0, StandardUncertainty = 0.2, UncertaintyType = UncertaintyType.TypeB, Distribution = "Triangular" }
+            ],
+            Correlations =
+            [
+                new Correlation { LeftInputId = "a", RightInputId = "b", Coefficient = -0.5 }
+            ]
+        };
+
+        var serialized = JsonSerializer.Serialize(model, EngineSerialization.Options);
+        var roundtripped = JsonSerializer.Deserialize<MeasurementModel>(serialized, EngineSerialization.Options)!;
+
+        var corr = Assert.Single(roundtripped.Correlations);
+        Assert.Equal("a", corr.LeftInputId);
+        Assert.Equal("b", corr.RightInputId);
+        Assert.Equal(-0.5, corr.Coefficient);
+        Assert.Null(roundtripped.MonteCarloSettings);
     }
 
     [Fact]

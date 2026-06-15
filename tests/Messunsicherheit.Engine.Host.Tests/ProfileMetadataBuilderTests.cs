@@ -73,6 +73,33 @@ public sealed class ProfileMetadataBuilderTests
     }
 
     [Fact]
+    public async Task Build_ExposesGumPreparationMetadata_AsDescriptiveOnly()
+    {
+        var profile = await LoadProfileAsync();
+
+        var meta = ProfileMetadataBuilder.Build(profile);
+
+        // Methodenarten und Verteilungskatalog werden additiv beschrieben.
+        Assert.Equal(Enum.GetValues<UncertaintyMethodKind>(), meta.SupportedMethodKinds);
+        Assert.Contains("Normal", meta.SupportedDistributions);
+        Assert.Contains("Rectangular", meta.SupportedDistributions);
+
+        // GUM-Welle 1: Erfassung/Vertrag wird beschrieben (keine Berechnung).
+        Assert.True(meta.SupportsMeasurementModel);
+        Assert.True(meta.SupportsCorrelations);
+        Assert.True(meta.SupportsMonteCarlo);
+
+        // Sinnvolle MC-Default-Startwerte als reine Metadaten.
+        Assert.True(meta.DefaultMonteCarloSettings.Runs > 0);
+        Assert.InRange(meta.DefaultMonteCarloSettings.CoverageProbability, 0.0, 1.0);
+
+        // Inline-Hilfe deckt zentrale Messmodell-Felder ab.
+        Assert.True(meta.DistributionDescriptions.ContainsKey("Normal"));
+        Assert.True(meta.MeasurementModelFieldDescriptions.ContainsKey("equation"));
+        Assert.True(meta.MeasurementModelFieldDescriptions.ContainsKey("uncertaintyType"));
+    }
+
+    [Fact]
     public async Task Build_ResultSerializesWithinEnvelope()
     {
         var profile = await LoadProfileAsync();
