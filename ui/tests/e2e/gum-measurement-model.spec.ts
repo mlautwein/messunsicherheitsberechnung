@@ -24,7 +24,9 @@ test("GUM-Messmodell erfassen -> speichern/laden -> keine GUF/MC-Berechnung", as
 
   // 2. Auf der Berechnungsseite die GUM/GUF-Methode wählen.
   await page.getByRole("link", { name: /Berechnung/ }).click();
-  await page.getByLabel("Unsicherheitsmethode").selectOption("GumGuf");
+  // exact: true — sonst kollidiert das Label mit dem MethodKindBadge
+  // (aria-label "Unsicherheitsmethode TopDown") im Seitenkopf.
+  await page.getByLabel("Unsicherheitsmethode", { exact: true }).selectOption("GumGuf");
 
   // 3. Transparenz: vorbereitet, aber Berechnung noch nicht aktiv.
   await expect(page.getByText("GUM vorbereitet — Berechnung noch nicht aktiv")).toBeVisible();
@@ -57,7 +59,7 @@ test("GUM-Messmodell erfassen -> speichern/laden -> keine GUF/MC-Berechnung", as
   await page.getByLabel("Projektpfad").fill(savePath);
   await page.getByRole("button", { name: /^Laden$/ }).click();
   await page.getByRole("link", { name: /Berechnung/ }).click();
-  await expect(page.getByLabel("Unsicherheitsmethode")).toHaveValue("GumGuf");
+  await expect(page.getByLabel("Unsicherheitsmethode", { exact: true })).toHaveValue("GumGuf");
   await expect(page.getByLabel("Messgleichung")).toHaveValue("rho = m / V");
   await expect(page.getByText("GUM vorbereitet — Berechnung noch nicht aktiv")).toBeVisible();
 
