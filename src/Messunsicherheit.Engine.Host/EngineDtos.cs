@@ -145,7 +145,18 @@ public sealed record DescribeProfileResponse(
     IReadOnlyList<ProfileFieldDescriptor> OptionalInputs,
     IReadOnlyDictionary<string, string> FieldDescriptions,
     IReadOnlyDictionary<string, string> WarningCodeDescriptions,
-    IReadOnlyList<ProfileFormulaMetadata> FormulaMetadata);
+    IReadOnlyList<ProfileFormulaMetadata> FormulaMetadata,
+    // --- GUM-Welle-1-Vorbereitungsmetadaten (additiv, rein beschreibend) ---
+    // Beschreiben, was das Datenmodell/die UI erfassen kann. Sie loesen KEINE
+    // GUF-/Monte-Carlo-Berechnung aus; der Rechenkern bleibt TopDown.
+    IReadOnlyList<UncertaintyMethodKind> SupportedMethodKinds,
+    IReadOnlyList<string> SupportedDistributions,
+    bool SupportsMeasurementModel,
+    bool SupportsCorrelations,
+    bool SupportsMonteCarlo,
+    MonteCarloSettings DefaultMonteCarloSettings,
+    IReadOnlyDictionary<string, string> DistributionDescriptions,
+    IReadOnlyDictionary<string, string> MeasurementModelFieldDescriptions);
 
 public sealed record CalculateRequest(UncertaintyProject Project);
 

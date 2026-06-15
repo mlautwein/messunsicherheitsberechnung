@@ -96,4 +96,73 @@ public sealed class EngineApiSchemaTests
 
         Assert.True(errors.Count == 0, $"GUM-Vorphase-Felder verletzen calculate.request.schema.json:\n{string.Join("\n", errors)}");
     }
+
+    [Fact]
+    public void CalculateRequestSchema_AllowsMeasurementModelAdditively()
+    {
+        // GUM-Welle 1: ein optionales measurementModel (mit Eingangsgroessen,
+        // Korrelation und MC-Einstellungen) muss additiv schema-konform sein.
+        var root = JsonNode.Parse(File.ReadAllText(EngineApiPaths.Sample("calculate.request.json")))!.AsObject();
+        var project = root["project"]!.AsObject();
+        project["methodKind"] = "GumGuf";
+        project["measurementModel"] = new JsonObject
+        {
+            ["id"] = "mm-1",
+            ["name"] = "Massenkonzentration",
+            ["quantitySymbol"] = "rho",
+            ["quantityName"] = "Massenkonzentration",
+            ["outputUnit"] = "mg/L",
+            ["equation"] = "rho = m / V",
+            ["inputQuantities"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "x-m",
+                    ["symbol"] = "m",
+                    ["name"] = "Masse",
+                    ["unit"] = "mg",
+                    ["estimate"] = 100.5,
+                    ["standardUncertainty"] = 0.12,
+                    ["uncertaintyType"] = "TypeB",
+                    ["distribution"] = "Normal",
+                    ["divisor"] = 2.0
+                },
+                new JsonObject
+                {
+                    ["id"] = "x-v",
+                    ["symbol"] = "V",
+                    ["name"] = "Volumen",
+                    ["unit"] = "L",
+                    ["estimate"] = 10.0,
+                    ["standardUncertainty"] = 0.02,
+                    ["uncertaintyType"] = "TypeA",
+                    ["distribution"] = "Rectangular",
+                    ["degreesOfFreedom"] = 9
+                }
+            },
+            ["correlations"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["leftInputId"] = "x-m",
+                    ["rightInputId"] = "x-v",
+                    ["coefficient"] = -0.3
+                }
+            },
+            ["monteCarloSettings"] = new JsonObject
+            {
+                ["runs"] = 1000000,
+                ["seed"] = 12345,
+                ["coverageProbability"] = 0.95,
+                ["intervalType"] = "Symmetric"
+            }
+        };
+        var bundledSchema = SchemaBundler.Bundle(
+            EngineApiPaths.Schema("calculate.request.schema.json"),
+            EngineApiPaths.CommonSchema);
+
+        var errors = ValidationSchemaValidator.Validate(root.ToJsonString(), bundledSchema);
+
+        Assert.True(errors.Count == 0, $"measurementModel verletzt calculate.request.schema.json:\n{string.Join("\n", errors)}");
+    }
 }

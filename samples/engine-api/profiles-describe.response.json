@@ -574,7 +574,57 @@
         ],
         "rounding": "Profil: relativePercentDigits"
       }
-    ]
+    ],
+    "supportedMethodKinds": [
+      "TopDown",
+      "GumGuf",
+      "GumMonteCarlo",
+      "Hybrid"
+    ],
+    "supportedDistributions": [
+      "Normal",
+      "Rectangular",
+      "Triangular",
+      "UShaped",
+      "StudentT",
+      "Empirical"
+    ],
+    "supportsMeasurementModel": true,
+    "supportsCorrelations": true,
+    "supportsMonteCarlo": true,
+    "defaultMonteCarloSettings": {
+      "runs": 1000000,
+      "seed": 12345,
+      "coverageProbability": 0.95,
+      "intervalType": "Shortest",
+      "convergenceTolerance": null,
+      "maxRuns": 10000000
+    },
+    "distributionDescriptions": {
+      "Normal": "Normalverteilung, z. B. aus einem Kalibrierschein (U, k). Standardunsicherheit u = U / k.",
+      "Rectangular": "Gleiche Wahrscheinlichkeit innerhalb der Grenzen (z. B. Aufloesung, Toleranz). u = a / √3.",
+      "Triangular": "Werte zur Mitte hin wahrscheinlicher. u = a / √6.",
+      "UShaped": "Werte an den Raendern wahrscheinlicher (z. B. periodische Effekte). u = a / √2.",
+      "StudentT": "Schwerere Raender bei kleinen Typ-A-Stichproben; ueber die Freiheitsgrade charakterisiert.",
+      "Empirical": "Direkt aus gemessenen Werten (nur Monte-Carlo sinnvoll). Spaetere Welle; in Welle 1 nur erfassbar."
+    },
+    "measurementModelFieldDescriptions": {
+      "measurementModel": "Explizites Messmodell Y = f(X1..Xn) (GUM/JCGM 100). Additiv und optional; in Welle 1 wird es nur erfasst und gespeichert, NICHT berechnet.",
+      "equation": "Messgleichung als beschreibender Ausdruck. In Welle 1 wird sie weder geparst noch ausgewertet.",
+      "quantitySymbol": "Symbol der Ergebnisgroesse Y (z. B. rho, c).",
+      "quantityName": "Klartextname der Ergebnisgroesse.",
+      "outputUnit": "Einheit der Ergebnisgroesse; rein deklarativ, keine Auto-Umrechnung.",
+      "inputQuantities": "Eingangsgroessen Xi mit Schaetzwert, Standardunsicherheit, Typ (A/B/Hybrid), Verteilung und optional Freiheitsgraden/Sensitivitaet.",
+      "estimate": "Schaetzwert (Bestwert) xi der Eingangsgroesse.",
+      "standardUncertainty": "Standardunsicherheit u(xi) der Eingangsgroesse.",
+      "uncertaintyType": "Ermittlungsart: Typ A (statistisch aus Wiederholungen), Typ B (sonstige Information) oder Hybrid (uebernommener TopDown-Anteil).",
+      "distribution": "Verteilung der Eingangsgroesse aus dem geschlossenen Katalog (rein deklarativ in Welle 1).",
+      "divisor": "Divisor zur Standardunsicherheit je Verteilung (optional; z. B. √3 fuer Rechteck).",
+      "degreesOfFreedom": "Freiheitsgrade νi (optional; Typ A meist n−1, Typ B i. d. R. unendlich).",
+      "sensitivityCoefficient": "Optionaler vorgegebener Sensitivitaetskoeffizient ci = ∂f/∂Xi.",
+      "correlations": "Optionale Korrelationen r(Xi, Xj) ∈ [−1, +1]. Default unkorreliert; in Welle 1 nur erfasst, nicht gerechnet.",
+      "monteCarloSettings": "Monte-Carlo-Laufparameter (Laeufe, Seed, Ueberdeckung, Intervalltyp, Toleranz). In Welle 1 nur erfasst; es laeuft keine Simulation."
+    }
   },
   "error": null
 }

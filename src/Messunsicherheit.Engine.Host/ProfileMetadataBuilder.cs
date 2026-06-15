@@ -38,8 +38,90 @@ public static class ProfileMetadataBuilder
             OptionalInputs: BuildOptionalInputs(profile),
             FieldDescriptions: BuildFieldDescriptions(profile),
             WarningCodeDescriptions: WarningCodeDescriptions,
-            FormulaMetadata: profile.Formulas.Select(ToFormulaMetadata).ToList());
+            FormulaMetadata: profile.Formulas.Select(ToFormulaMetadata).ToList(),
+            // GUM-Welle-1-Vorbereitungsmetadaten: statisch, rein beschreibend.
+            // supports* = "das Datenmodell/die UI kann das erfassen" — NICHT
+            // "die Engine rechnet das bereits". Der Rechenkern bleibt TopDown.
+            SupportedMethodKinds: Enum.GetValues<UncertaintyMethodKind>(),
+            SupportedDistributions: GumDistributionCatalog,
+            SupportsMeasurementModel: true,
+            SupportsCorrelations: true,
+            SupportsMonteCarlo: true,
+            DefaultMonteCarloSettings: DefaultMonteCarloSettings,
+            DistributionDescriptions: DistributionDescriptions,
+            MeasurementModelFieldDescriptions: MeasurementModelFieldDescriptions);
     }
+
+    /// <summary>
+    /// Geschlossener Verteilungskatalog der GUM-Welle 1 (vgl. docs/19, §5).
+    /// Rein deklarativ; die Tokens sind die erlaubten Werte des
+    /// <c>distribution</c>-Feldes einer Eingangsgroesse. In Welle 1 wird daraus
+    /// NICHT gerechnet (kein Divisor, kein Sampling).
+    /// </summary>
+    public static readonly IReadOnlyList<string> GumDistributionCatalog = new[]
+    {
+        "Normal", "Rectangular", "Triangular", "UShaped", "StudentT", "Empirical"
+    };
+
+    /// <summary>
+    /// Vorbelegung der Monte-Carlo-Laufparameter fuer die UI (rein statische
+    /// Default-Metadaten, JCGM 101). In Welle 1 wird damit KEINE Simulation
+    /// ausgefuehrt; die Werte dienen nur als sinnvolle Startwerte im Editor.
+    /// </summary>
+    public static readonly MonteCarloSettings DefaultMonteCarloSettings = new()
+    {
+        Runs = 1_000_000,
+        Seed = 12345,
+        CoverageProbability = 0.95,
+        IntervalType = McIntervalType.Shortest,
+        ConvergenceTolerance = null,
+        MaxRuns = 10_000_000
+    };
+
+    /// <summary>
+    /// Beschreibende Erklaerungen je Verteilung (Inline-Hilfe der UI, §5).
+    /// Reine Anzeigehilfe; ohne Einfluss auf eine Berechnung.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> DistributionDescriptions =
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["Normal"] = "Normalverteilung, z. B. aus einem Kalibrierschein (U, k). Standardunsicherheit u = U / k.",
+            ["Rectangular"] = "Gleiche Wahrscheinlichkeit innerhalb der Grenzen (z. B. Aufloesung, Toleranz). u = a / √3.",
+            ["Triangular"] = "Werte zur Mitte hin wahrscheinlicher. u = a / √6.",
+            ["UShaped"] = "Werte an den Raendern wahrscheinlicher (z. B. periodische Effekte). u = a / √2.",
+            ["StudentT"] = "Schwerere Raender bei kleinen Typ-A-Stichproben; ueber die Freiheitsgrade charakterisiert.",
+            ["Empirical"] = "Direkt aus gemessenen Werten (nur Monte-Carlo sinnvoll). Spaetere Welle; in Welle 1 nur erfassbar.",
+        };
+
+    /// <summary>
+    /// Feldbezogene Hilfetexte fuer den Messmodell-Editor (UI-Hilfe, GUM-Welle 1).
+    /// Reine Anzeigehilfe; die Engine wertet das Messmodell in Welle 1 nicht aus.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> MeasurementModelFieldDescriptions =
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["measurementModel"] =
+                "Explizites Messmodell Y = f(X1..Xn) (GUM/JCGM 100). Additiv und optional; in Welle 1 wird es nur erfasst und gespeichert, NICHT berechnet.",
+            ["equation"] =
+                "Messgleichung als beschreibender Ausdruck. In Welle 1 wird sie weder geparst noch ausgewertet.",
+            ["quantitySymbol"] = "Symbol der Ergebnisgroesse Y (z. B. rho, c).",
+            ["quantityName"] = "Klartextname der Ergebnisgroesse.",
+            ["outputUnit"] = "Einheit der Ergebnisgroesse; rein deklarativ, keine Auto-Umrechnung.",
+            ["inputQuantities"] =
+                "Eingangsgroessen Xi mit Schaetzwert, Standardunsicherheit, Typ (A/B/Hybrid), Verteilung und optional Freiheitsgraden/Sensitivitaet.",
+            ["estimate"] = "Schaetzwert (Bestwert) xi der Eingangsgroesse.",
+            ["standardUncertainty"] = "Standardunsicherheit u(xi) der Eingangsgroesse.",
+            ["uncertaintyType"] =
+                "Ermittlungsart: Typ A (statistisch aus Wiederholungen), Typ B (sonstige Information) oder Hybrid (uebernommener TopDown-Anteil).",
+            ["distribution"] = "Verteilung der Eingangsgroesse aus dem geschlossenen Katalog (rein deklarativ in Welle 1).",
+            ["divisor"] = "Divisor zur Standardunsicherheit je Verteilung (optional; z. B. √3 fuer Rechteck).",
+            ["degreesOfFreedom"] = "Freiheitsgrade νi (optional; Typ A meist n−1, Typ B i. d. R. unendlich).",
+            ["sensitivityCoefficient"] = "Optionaler vorgegebener Sensitivitaetskoeffizient ci = ∂f/∂Xi.",
+            ["correlations"] =
+                "Optionale Korrelationen r(Xi, Xj) ∈ [−1, +1]. Default unkorreliert; in Welle 1 nur erfasst, nicht gerechnet.",
+            ["monteCarloSettings"] =
+                "Monte-Carlo-Laufparameter (Laeufe, Seed, Ueberdeckung, Intervalltyp, Toleranz). In Welle 1 nur erfasst; es laeuft keine Simulation.",
+        };
 
     /// <summary>
     /// Profilversion, abgeleitet aus den Formelversionen (eine einheitliche

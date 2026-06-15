@@ -41,6 +41,7 @@
     },
     "nullableNumber": { "anyOf": [{ "type": "number" }, { "type": "null" }] },
     "nullableString": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+    "nullableInteger": { "anyOf": [{ "type": "integer" }, { "type": "null" }] },
 
     "uiMetadata": {
       "type": "object",
@@ -63,6 +64,8 @@
     "biasDataMode": { "type": "string", "enum": ["None", "SingleReference", "MultipleReferences", "Recovery", "ExternalQualityControl"] },
     "biasCorrectionMode": { "type": "string", "enum": ["NoCorrection", "CorrectedResult", "MethodCorrection"] },
     "methodKind": { "type": "string", "enum": ["TopDown", "GumGuf", "GumMonteCarlo", "Hybrid"] },
+    "uncertaintyType": { "type": "string", "enum": ["TypeA", "TypeB", "Hybrid"] },
+    "mcIntervalType": { "type": "string", "enum": ["Symmetric", "Shortest"] },
     "warningSeverity": { "type": "string", "enum": ["Info", "Warning", "Error"] },
     "validationStatus": { "type": "string", "enum": ["Passed", "Failed", "Invalid"] },
 
@@ -187,6 +190,69 @@
         "decimalPlaces": { "type": "integer", "minimum": 0 }
       }
     },
+    "inputQuantity": {
+      "type": "object",
+      "description": "Eingangsgroesse Xi eines GUM-Messmodells (Welle 1: rein beschreibend/erfassend; KEINE GUF-/Monte-Carlo-Berechnung). Verteilung/Divisor/Freiheitsgrade/Sensitivitaet werden nur gespeichert, nicht ausgewertet.",
+      "additionalProperties": false,
+      "required": ["id", "symbol", "name", "unit", "estimate", "standardUncertainty", "uncertaintyType", "distribution"],
+      "properties": {
+        "id": { "type": "string" },
+        "symbol": { "type": "string" },
+        "name": { "type": "string" },
+        "unit": { "type": "string" },
+        "estimate": { "type": "number" },
+        "standardUncertainty": { "type": "number" },
+        "uncertaintyType": { "$ref": "#/$defs/uncertaintyType" },
+        "distribution": { "type": "string" },
+        "divisor": { "$ref": "#/$defs/nullableNumber" },
+        "degreesOfFreedom": { "$ref": "#/$defs/nullableNumber" },
+        "sensitivityCoefficient": { "$ref": "#/$defs/nullableNumber" },
+        "source": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "correlation": {
+      "type": "object",
+      "description": "Optionale Korrelation r(Xi, Xj) zwischen zwei Eingangsgroessen. Default-Zustand unkorreliert (keine Eintraege). Welle 1 erfasst nur; es findet KEINE Korrelationsrechnung statt.",
+      "additionalProperties": false,
+      "required": ["leftInputId", "rightInputId", "coefficient"],
+      "properties": {
+        "leftInputId": { "type": "string" },
+        "rightInputId": { "type": "string" },
+        "coefficient": { "type": "number", "minimum": -1, "maximum": 1 }
+      }
+    },
+    "monteCarloSettings": {
+      "type": "object",
+      "description": "Monte-Carlo-Laufparameter (JCGM 101). Welle 1: rein beschreibend/erfassend; es wird KEINE Simulation ausgefuehrt. Seed wird gefuehrt, damit spaetere Laeufe reproduzierbar sind.",
+      "additionalProperties": false,
+      "required": ["runs", "seed", "coverageProbability", "intervalType"],
+      "properties": {
+        "runs": { "type": "integer", "minimum": 1 },
+        "seed": { "type": "integer" },
+        "coverageProbability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "intervalType": { "$ref": "#/$defs/mcIntervalType" },
+        "convergenceTolerance": { "$ref": "#/$defs/nullableNumber" },
+        "maxRuns": { "$ref": "#/$defs/nullableInteger" }
+      }
+    },
+    "measurementModel": {
+      "type": "object",
+      "description": "Explizites GUM-Messmodell Y = f(X1..Xn) (additiv, optional). Welle 1 (Vorbereitung): Datenmodell + Vertrag + passive UI. Die Engine fuehrt damit KEINE GUF-/Monte-Carlo-Berechnung aus; ein Projekt mit measurementModel bleibt rechnerisch TopDown, bis das GUM-Modul (Welle 2+) aktiv ist. equation ist ein rein beschreibender Ausdruck und wird NICHT geparst.",
+      "additionalProperties": false,
+      "required": ["id", "name", "quantitySymbol", "quantityName", "outputUnit", "equation", "inputQuantities", "correlations"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "quantitySymbol": { "type": "string" },
+        "quantityName": { "type": "string" },
+        "outputUnit": { "type": "string" },
+        "equation": { "type": "string" },
+        "inputQuantities": { "type": "array", "items": { "$ref": "#/$defs/inputQuantity" } },
+        "correlations": { "type": "array", "items": { "$ref": "#/$defs/correlation" } },
+        "monteCarloSettings": { "anyOf": [{ "$ref": "#/$defs/monteCarloSettings" }, { "type": "null" }] }
+      }
+    },
     "uncertaintyProject": {
       "type": "object",
       "additionalProperties": false,
@@ -204,6 +270,7 @@
         "precisionData": { "$ref": "#/$defs/precisionDataSet" },
         "biasData": { "$ref": "#/$defs/biasDataSet" },
         "additionalComponents": { "type": "array", "items": { "$ref": "#/$defs/additionalComponent" } },
+        "measurementModel": { "anyOf": [{ "$ref": "#/$defs/measurementModel" }, { "type": "null" }] },
         "resultContext": { "$ref": "#/$defs/resultContext" }
       }
     },
@@ -625,7 +692,7 @@
     },
     "describeProfileResponse": {
       "type": "object",
-      "description": "Rein beschreibende Profil-Metadaten (Endpunkt profiles:describe), abgeleitet aus den vorhandenen Profil-/Formelquellen. Keine Berechnung, keine Formelinterpretation. Additiv; die Engine bleibt alleinige Quelle.",
+      "description": "Rein beschreibende Profil-Metadaten (Endpunkt profiles:describe), abgeleitet aus den vorhandenen Profil-/Formelquellen. Keine Berechnung, keine Formelinterpretation. Additiv; die Engine bleibt alleinige Quelle. Die GUM-Felder (supportedMethodKinds ... measurementModelFieldDescriptions) sind statische Vorbereitungs-Metadaten (Welle 1) und beschreiben, was das Datenmodell erfassen kann — sie loesen KEINE GUF-/Monte-Carlo-Berechnung aus.",
       "additionalProperties": false,
       "required": [
         "profileId",
@@ -639,7 +706,15 @@
         "optionalInputs",
         "fieldDescriptions",
         "warningCodeDescriptions",
-        "formulaMetadata"
+        "formulaMetadata",
+        "supportedMethodKinds",
+        "supportedDistributions",
+        "supportsMeasurementModel",
+        "supportsCorrelations",
+        "supportsMonteCarlo",
+        "defaultMonteCarloSettings",
+        "distributionDescriptions",
+        "measurementModelFieldDescriptions"
       ],
       "properties": {
         "profileId": { "type": "string" },
@@ -653,7 +728,23 @@
         "optionalInputs": { "type": "array", "items": { "$ref": "#/$defs/profileFieldDescriptor" } },
         "fieldDescriptions": { "$ref": "#/$defs/stringStringMap" },
         "warningCodeDescriptions": { "$ref": "#/$defs/stringStringMap" },
-        "formulaMetadata": { "type": "array", "items": { "$ref": "#/$defs/profileFormulaMetadata" } }
+        "formulaMetadata": { "type": "array", "items": { "$ref": "#/$defs/profileFormulaMetadata" } },
+        "supportedMethodKinds": {
+          "type": "array",
+          "description": "Methodenarten, die das Datenmodell/die UI erfassen kann (GUM-Welle 1: Auswahl/Erfassung, keine Berechnung ausser TopDown).",
+          "items": { "$ref": "#/$defs/methodKind" }
+        },
+        "supportedDistributions": {
+          "type": "array",
+          "description": "Verteilungskatalog, den das Messmodell erfassen kann (rein deklarativ; in Welle 1 wird daraus nicht gerechnet).",
+          "items": { "type": "string" }
+        },
+        "supportsMeasurementModel": { "type": "boolean" },
+        "supportsCorrelations": { "type": "boolean" },
+        "supportsMonteCarlo": { "type": "boolean" },
+        "defaultMonteCarloSettings": { "$ref": "#/$defs/monteCarloSettings" },
+        "distributionDescriptions": { "$ref": "#/$defs/stringStringMap" },
+        "measurementModelFieldDescriptions": { "$ref": "#/$defs/stringStringMap" }
       }
     },
 

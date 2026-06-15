@@ -41,4 +41,31 @@ describe("Engine codegen contract", () => {
     expect(generatedTypes).toContain("crossoverPoint?: UncertaintyCurveCrossover;");
     expect(generatedTypes).toContain("relativeUncertaintyPercent: NullableNumber;");
   });
+
+  it("enthaelt die additiven GUM-Messmodell-Typen (Welle 1) aus dem Schema", () => {
+    expect(generatedTypes).toContain('export type UncertaintyType = "TypeA" | "TypeB" | "Hybrid";');
+    expect(generatedTypes).toContain('export type McIntervalType = "Symmetric" | "Shortest";');
+    expect(generatedTypes).toContain("export interface MeasurementModel {");
+    expect(generatedTypes).toContain("export interface InputQuantity {");
+    expect(generatedTypes).toContain("export interface Correlation {");
+    expect(generatedTypes).toContain("export interface MonteCarloSettings {");
+    // Messmodell traegt Eingangsgroessen, Korrelationen und optionale MC-Settings.
+    expect(generatedTypes).toContain("inputQuantities: InputQuantity[];");
+    expect(generatedTypes).toContain("correlations: Correlation[];");
+    expect(generatedTypes).toContain("monteCarloSettings?: MonteCarloSettings | null;");
+    // measurementModel ist am Projekt additiv/optional (TopDown bleibt kompatibel).
+    expect(generatedTypes).toContain("measurementModel?: MeasurementModel | null;");
+    expect(generatedTypes).toContain("uncertaintyType: UncertaintyType;");
+  });
+
+  it("enthaelt die additiven profiles:describe-GUM-Metadaten aus dem Schema", () => {
+    expect(generatedTypes).toContain("supportedMethodKinds: MethodKind[];");
+    expect(generatedTypes).toContain("supportedDistributions: string[];");
+    expect(generatedTypes).toContain("supportsMeasurementModel: boolean;");
+    expect(generatedTypes).toContain("supportsCorrelations: boolean;");
+    expect(generatedTypes).toContain("supportsMonteCarlo: boolean;");
+    expect(generatedTypes).toContain("defaultMonteCarloSettings: MonteCarloSettings;");
+    expect(generatedTypes).toContain("distributionDescriptions: StringStringMap;");
+    expect(generatedTypes).toContain("measurementModelFieldDescriptions: StringStringMap;");
+  });
 });
