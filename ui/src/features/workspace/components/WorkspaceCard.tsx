@@ -1,20 +1,20 @@
-import { FilePlus2, FolderOpen, FlaskConical, Save, SaveAll, X } from "lucide-react";
+import { Save, SaveAll, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EngineErrorAlert } from "@/components/EngineErrorAlert";
 import { useProjectStore } from "@/stores/project-store";
-import { useUiStore } from "@/stores/ui-store";
 import { useT } from "@/shared/i18n";
 import { useWorkspaceStatus } from "../use-workspace-status";
 import { useWorkspaceActions } from "../use-workspace-actions";
 import { WorkspaceStatusBadge } from "./WorkspaceStatusBadge";
 
 /**
- * Dashboard-Arbeitsbereichskarte (docs/20): einziger sichtbarer Ort für den
- * Projektlebenszyklus und den Workspace-Status. Im projektlosen Zustand bietet
- * sie Neu/Öffnen/Demo (echter „Kein Projekt geöffnet"-Zustand); mit aktivem
- * Projekt Speichern/Speichern unter/Schließen. Keine Berechnung, keine
+ * Dashboard-Arbeitsbereichskarte (docs/20): sichtbarer Ort für den
+ * Workspace-Status und den Projektlebenszyklus mit aktivem Projekt
+ * (Speichern/Speichern unter/Schließen). Im projektlosen Zustand zeigt sie nur
+ * den Status; die Einstiege Neu/Öffnen/Demo bleiben bei den FirstRunCards, um
+ * doppelte Einstiegsknöpfe zu vermeiden. Keine Berechnung, keine
  * Engine-/Formel-Änderung.
  */
 export function WorkspaceCard() {
@@ -23,7 +23,6 @@ export function WorkspaceCard() {
   const { hasProject, projectName } = useProjectStore(
     useShallow((s) => ({ hasProject: s.project !== null, projectName: s.project?.name ?? null })),
   );
-  const showDemoData = useUiStore((s) => s.showDemoData);
   const actions = useWorkspaceActions();
 
   return (
@@ -67,27 +66,9 @@ export function WorkspaceCard() {
             <EngineErrorAlert error={actions.save.error} />
           </>
         ) : (
-          <>
-            <p className="text-sm text-muted-foreground" data-testid="workspace-empty">
-              {t.workspace.noProjectHint}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={actions.newProject}>
-                <FilePlus2 className="size-4" />
-                {t.workspace.actions.new}
-              </Button>
-              <Button size="sm" variant="outline" onClick={actions.openProject}>
-                <FolderOpen className="size-4" />
-                {t.workspace.actions.open}
-              </Button>
-              {showDemoData ? (
-                <Button size="sm" variant="outline" onClick={actions.startDemo}>
-                  <FlaskConical className="size-4" />
-                  {t.workspace.actions.demo}
-                </Button>
-              ) : null}
-            </div>
-          </>
+          <p className="text-sm text-muted-foreground" data-testid="workspace-empty">
+            {t.workspace.noProjectHint}
+          </p>
         )}
       </CardContent>
     </Card>

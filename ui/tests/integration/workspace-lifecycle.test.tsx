@@ -39,20 +39,14 @@ describe("Workspace-Projektlebenszyklus (docs/20)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("zeigt im projektlosen Zustand 'Kein Projekt' und Neu/Öffnen", () => {
+  it("zeigt im projektlosen Zustand nur den Status (Einstiege via FirstRunCards)", () => {
     renderCard();
     expect(screen.getByTestId("workspace-status-badge")).toHaveTextContent(de.workspace.status.none);
-    expect(screen.getByRole("button", { name: de.workspace.actions.new })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: de.workspace.actions.open })).toBeInTheDocument();
     expect(screen.getByTestId("workspace-empty")).toBeInTheDocument();
-    // Demo-Einstieg nur bei aktivierter Einstellung.
+    // Keine doppelten Einstiegsknöpfe in der Karte (die liegen bei den FirstRunCards).
+    expect(screen.queryByRole("button", { name: de.workspace.actions.new })).toBeNull();
+    expect(screen.queryByRole("button", { name: de.workspace.actions.open })).toBeNull();
     expect(screen.queryByRole("button", { name: de.workspace.actions.demo })).toBeNull();
-  });
-
-  it("blendet den Demo-Einstieg ein, wenn showDemoData aktiv ist", () => {
-    useUiStore.setState({ showDemoData: true });
-    renderCard();
-    expect(screen.getByRole("button", { name: de.workspace.actions.demo })).toBeInTheDocument();
   });
 
   it("kennzeichnet ein Demo-Projekt als 'Demo' und bietet Speichern/Schließen", () => {

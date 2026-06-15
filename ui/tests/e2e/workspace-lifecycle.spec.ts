@@ -24,20 +24,17 @@ test.describe("Workspace-Projektlebenszyklus", () => {
     await expect(page.getByText("Engine verbunden").first()).toBeVisible({ timeout: 15_000 });
 
     const card = page.getByTestId("workspace-card");
-    // Startzustand: kein Projekt geladen.
+    // Startzustand: kein Projekt geladen (Einstiege liegen in den FirstRunCards).
     await expect(card.getByTestId("workspace-status-badge")).toHaveText("Kein Projekt");
-    await expect(card.getByRole("button", { name: "Neues Projekt" })).toBeVisible();
-    await expect(card.getByRole("button", { name: "Projekt öffnen" })).toBeVisible();
 
-    // Projekt öffnen → aktiver Workspace (synthetisches Beispiel → 'Demo').
+    // Projekt laden → aktiver Workspace; das gespeicherte Beispiel ist „Gespeichert".
     await loadSampleProject(page);
-    await expect(card.getByTestId("workspace-status-badge")).toHaveText("Demo");
+    await expect(card.getByTestId("workspace-status-badge")).toHaveText("Gespeichert");
     await expect(card.getByRole("button", { name: "Projekt schließen" })).toBeVisible();
 
     // Schließen (sauber, keine Rückfrage) → zurück in den projektlosen Zustand.
     await card.getByRole("button", { name: "Projekt schließen" }).click();
     await expect(card.getByTestId("workspace-status-badge")).toHaveText("Kein Projekt");
-    await expect(card.getByRole("button", { name: "Neues Projekt" })).toBeVisible();
   });
 
   test("fragt bei ungespeicherten Änderungen vor dem Schließen nach", async ({ page }) => {
