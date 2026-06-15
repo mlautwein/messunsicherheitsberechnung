@@ -11,6 +11,12 @@
 import { create } from "zustand";
 import type { Store } from "@tauri-apps/plugin-store";
 import { isTauriRuntime } from "@/shared/lib/tauri";
+import {
+  type RoundingMode,
+  DEFAULT_ROUNDING_MODE,
+  DEFAULT_ROUNDING_DECIMALS,
+  clampDecimals,
+} from "@/shared/lib/rounding";
 
 export const SETTINGS_STORAGE_KEY = "messunsicherheit.settings";
 export const SETTINGS_TAURI_STORE_FILE = "settings.json";
@@ -38,6 +44,10 @@ export interface PersistedSettings {
   defaultExportDir: string | null;
   /** Vorbelegtes Berechnungsprofil fuer neue Projekte. */
   defaultProfileId: string | null;
+  /** Rundungsmodus der Anzeige (auto = GUM-Engine-Stellen; manual = feste Stellen). */
+  roundingMode: RoundingMode;
+  /** Nachkommastellen im Manuellmodus (nur Darstellung). */
+  roundingDecimals: number;
 }
 
 interface SettingsState extends PersistedSettings {
@@ -54,6 +64,8 @@ interface SettingsState extends PersistedSettings {
   setDefaultProjectDir: (dir: string | null) => void;
   setDefaultExportDir: (dir: string | null) => void;
   setDefaultProfileId: (id: string | null) => void;
+  setRoundingMode: (mode: RoundingMode) => void;
+  setRoundingDecimals: (decimals: number) => void;
 }
 
 type SettingsStoreSet = (
@@ -75,6 +87,8 @@ const DEFAULT_SETTINGS: PersistedSettings = {
   defaultProjectDir: null,
   defaultExportDir: null,
   defaultProfileId: null,
+  roundingMode: DEFAULT_ROUNDING_MODE,
+  roundingDecimals: DEFAULT_ROUNDING_DECIMALS,
 };
 
 const persistedSettingKeys = Object.keys(DEFAULT_SETTINGS) as Array<keyof PersistedSettings>;
@@ -116,6 +130,11 @@ function extractPersistedSettings(value: unknown): PersistedSettings | null {
     defaultProjectDir: nullableString(candidate.defaultProjectDir),
     defaultExportDir: nullableString(candidate.defaultExportDir),
     defaultProfileId: nullableString(candidate.defaultProfileId),
+    roundingMode: candidate.roundingMode === "manual" ? "manual" : DEFAULT_ROUNDING_MODE,
+    roundingDecimals:
+      typeof candidate.roundingDecimals === "number"
+        ? clampDecimals(candidate.roundingDecimals)
+        : DEFAULT_ROUNDING_DECIMALS,
   };
 }
 
@@ -129,6 +148,8 @@ function snapshotSettings(state: PersistedSettings): PersistedSettings {
     defaultProjectDir: state.defaultProjectDir,
     defaultExportDir: state.defaultExportDir,
     defaultProfileId: state.defaultProfileId,
+    roundingMode: state.roundingMode,
+    roundingDecimals: state.roundingDecimals,
   };
 }
 
@@ -314,6 +335,9 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   setDefaultProjectDir: (defaultProjectDir) => updateSetting({ defaultProjectDir }, set, get),
   setDefaultExportDir: (defaultExportDir) => updateSetting({ defaultExportDir }, set, get),
   setDefaultProfileId: (defaultProfileId) => updateSetting({ defaultProfileId }, set, get),
+  setRoundingMode: (roundingMode) => updateSetting({ roundingMode }, set, get),
+  setRoundingDecimals: (roundingDecimals) =>
+    updateSetting({ roundingDecimals: clampDecimals(roundingDecimals) }, set, get),
 }));
 
 export async function waitForSettingsPersistence(): Promise<void> {

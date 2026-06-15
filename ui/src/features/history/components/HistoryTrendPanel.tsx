@@ -14,6 +14,8 @@ import {
   type CalculationHistoryEntry,
 } from "@/stores/history-store";
 import { formatNumber } from "@/shared/lib/number-format";
+import { formatRounded, plainDecimals } from "@/shared/lib/rounding";
+import { useRoundingPreferences } from "@/shared/hooks/use-rounding-preferences";
 import { useT, type Messages } from "@/shared/i18n";
 
 const EMPTY: CalculationHistoryEntry[] = [];
@@ -102,6 +104,9 @@ function HistoryTable({
   t: Messages;
   onRemove: (id: string) => void;
 }) {
+  // Lokale Historie führt keinen Engine-Deskriptor → einheitliche Stellen aus
+  // den Einstellungen (Fallback in Automatik, feste Stellen in Manuell).
+  const dec = plainDecimals(useRoundingPreferences());
   return (
     <div className="w-full overflow-x-auto">
       <table className="w-full text-xs">
@@ -140,18 +145,18 @@ function HistoryTable({
                 </span>
               </th>
               <td className="py-1 pr-2 text-right font-mono tabular-nums">
-                {formatNumber(entry.measuredValue, locale, { maximumFractionDigits: 4 })}
+                {formatRounded(entry.measuredValue, dec.absolute, locale)}
               </td>
               <td className="py-1 pr-2 text-right font-mono tabular-nums">
-                {formatNumber(entry.combinedStandardUncertainty, locale, { maximumFractionDigits: 4 })}
+                {formatRounded(entry.combinedStandardUncertainty, dec.absolute, locale)}
               </td>
               <td className="py-1 pr-2 text-right font-mono tabular-nums">
-                {formatNumber(entry.expandedUncertainty, locale, { maximumFractionDigits: 4 })}
+                {formatRounded(entry.expandedUncertainty, dec.absolute, locale)}
               </td>
               <td className="py-1 pr-2 text-right font-mono tabular-nums">
                 {entry.relativeUncertaintyPercent === null
                   ? t.common.dash
-                  : `${formatNumber(entry.relativeUncertaintyPercent, locale, { maximumFractionDigits: 2 })} %`}
+                  : `${formatRounded(entry.relativeUncertaintyPercent, dec.relative, locale)} %`}
               </td>
               <td className="py-1 pr-2 text-right font-mono tabular-nums">
                 {formatNumber(entry.coverageFactor, locale, { maximumFractionDigits: 2 })}

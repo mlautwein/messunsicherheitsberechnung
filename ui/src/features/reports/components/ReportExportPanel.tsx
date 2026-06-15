@@ -14,7 +14,8 @@ import { useExplainCalculation } from "@/features/calculation/hooks/use-explain-
 import { useProjectStore } from "@/stores/project-store";
 import { useCalculationStore } from "@/stores/calculation-store";
 import { useSettingsStore } from "@/stores/settings-store";
-import { formatNumber } from "@/shared/lib/number-format";
+import { formatMeasurement } from "@/shared/lib/rounding";
+import { useRoundingPreferences } from "@/shared/hooks/use-rounding-preferences";
 import { pickReportToSave, isTauri } from "@/shared/lib/file-dialog";
 import { routes } from "@/app/routes";
 import { useT, type Messages } from "@/shared/i18n";
@@ -42,6 +43,7 @@ export function ReportExportPanel() {
   const explanation = useCalculationStore((s) => s.explanation);
   const setExplanation = useCalculationStore((s) => s.setExplanation);
   const locale = useSettingsStore((s) => s.locale);
+  const prefs = useRoundingPreferences();
   const defaultExportDir = useSettingsStore((s) => s.defaultExportDir);
 
   // Erklärung automatisch nachladen (Export-Voraussetzung).
@@ -72,7 +74,7 @@ export function ReportExportPanel() {
   }
 
   const r = result.result;
-  const show = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 20 });
+  const display = formatMeasurement(r, prefs, locale);
   const explanationReady = explanation !== null || explainQuery.data !== undefined;
   const explainStatus = getExplainStatus(explanationReady, explainQuery);
   const exportBlockReason = getExportBlockReason(t, {
@@ -97,11 +99,11 @@ export function ReportExportPanel() {
           />
           <Row
             label={t.calculation.combined}
-            value={`${show(r.combinedStandardUncertainty)} ${r.unit}`}
+            value={`${display.combinedStandardUncertainty} ${r.unit}`}
           />
           <Row
             label={t.calculation.expanded}
-            value={`${show(r.expandedUncertainty)} ${r.unit} (k=${show(r.coverageFactor)})`}
+            value={`${display.expandedUncertainty} ${r.unit} (k=${display.coverageFactor})`}
           />
           <Row label={t.warnings.title} value={String(result.warnings.length)} />
         </CardContent>

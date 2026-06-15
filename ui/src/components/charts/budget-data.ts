@@ -1,5 +1,13 @@
 import type { CalculateResponse, UncertaintyContribution } from "@/schemas";
 import { formatNumber } from "@/shared/lib/number-format";
+import {
+  parseRoundingDescriptor,
+  absoluteDecimals,
+  relativeDecimals,
+  formatRounded,
+  DEFAULT_ROUNDING_PREFERENCES,
+  type RoundingPreferences,
+} from "@/shared/lib/rounding";
 import type { Messages } from "@/shared/i18n";
 
 export interface BudgetEntry {
@@ -24,10 +32,15 @@ export function buildBudgetEntries(
   result: CalculateResponse,
   messages: Messages,
   locale: string,
+  prefs: RoundingPreferences = DEFAULT_ROUNDING_PREFERENCES,
 ): BudgetEntry[] {
   const unit = result.result.unit ?? "";
-  const show = (value: number, maximumFractionDigits = 20) =>
-    formatNumber(value, locale, { maximumFractionDigits });
+  // Einheitliche Rundung über den zentralen Service: absoluter Beitrag (uᵢ) auf
+  // dieselben Stellen wie das Ergebnis, Varianzanteil (%) wie die relative
+  // Unsicherheit. Der Varianzbeitrag (uᵢ², Diagnosegröße) bleibt hochaufgelöst.
+  const descriptor = parseRoundingDescriptor(result.result.rounding);
+  const aDec = absoluteDecimals(descriptor, prefs);
+  const rDec = relativeDecimals(descriptor, prefs);
 
   return [...(result.contributions ?? [])]
     .sort((left, right) => right.relativeContributionPercent - left.relativeContributionPercent)
@@ -39,9 +52,9 @@ export function buildBudgetEntries(
       relativeContributionPercent: item.relativeContributionPercent,
       category: item.category,
       unit,
-      standardDisplay: show(item.standardUncertainty),
-      varianceDisplay: show(item.varianceContribution),
-      percentDisplay: show(item.relativeContributionPercent, 2),
+      standardDisplay: formatRounded(item.standardUncertainty, aDec, locale),
+      varianceDisplay: formatNumber(item.varianceContribution, locale, { maximumFractionDigits: 6 }),
+      percentDisplay: formatRounded(item.relativeContributionPercent, rDec, locale),
       categoryLabel: categoryLabel(messages, item.category),
     }));
 }

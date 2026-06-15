@@ -39,9 +39,12 @@ export const BudgetChart = memo(function BudgetChart({
   const description = useMemo(
     () =>
       entries
-        .map((entry) => `${entry.label}: ${entry.percentDisplay} %, ${entry.categoryLabel}`)
+        .map(
+          (entry) =>
+            `${entry.label}: ${t.charts.varianceShare} ${entry.percentDisplay} %, ${entry.categoryLabel}`,
+        )
         .join("; "),
-    [entries],
+    [entries, t],
   );
 
   if (entries.length === 0) {
@@ -125,8 +128,8 @@ export const BudgetChart = memo(function BudgetChart({
           <thead>
             <tr className="text-left text-muted-foreground">
               <th className="py-1 pr-2 font-medium">{t.charts.budgetComponent}</th>
-              <th className="py-1 pr-2 font-medium">{t.charts.budgetPercent}</th>
-              <th className="py-1 pr-2 font-medium">{t.charts.standardUncertainty}</th>
+              <th className="py-1 pr-2 font-medium">{t.charts.varianceShare}</th>
+              <th className="py-1 pr-2 font-medium">{t.charts.absoluteContribution}</th>
               <th className="py-1 font-medium">{t.charts.varianceContribution}</th>
             </tr>
           </thead>
@@ -150,6 +153,17 @@ export const BudgetChart = memo(function BudgetChart({
           </tbody>
         </table>
       </div>
+
+      {!compact ? (
+        <details className="mt-1 text-xs text-muted-foreground">
+          <summary className="cursor-pointer font-medium text-foreground">
+            {t.charts.varianceShare}
+          </summary>
+          <p className="mt-1">{t.charts.varianceShareHelp}</p>
+          <p className="mt-1">{t.charts.sharesSumHelp}</p>
+          <p className="mt-1">{t.charts.combinedSmallerHelp}</p>
+        </details>
+      ) : null}
     </div>
   );
 });
@@ -169,11 +183,12 @@ function BudgetTooltip({
   return (
     <div className="space-y-1 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs shadow-sm">
       <p className="font-medium">{entry.label}</p>
-      <p className="font-mono tabular-nums">
-        {entry.percentDisplay} <span className="text-muted-foreground">%</span>
+      <p className="text-muted-foreground">
+        {t.charts.varianceShare}:{" "}
+        <span className="font-mono tabular-nums text-foreground">{entry.percentDisplay} %</span>
       </p>
       <p className="text-muted-foreground">
-        {t.charts.standardUncertainty}:{" "}
+        {t.charts.absoluteContribution}:{" "}
         <span className="font-mono tabular-nums text-foreground">
           {entry.standardDisplay} {entry.unit}
         </span>

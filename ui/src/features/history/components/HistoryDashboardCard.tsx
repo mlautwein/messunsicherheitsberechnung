@@ -10,7 +10,8 @@ import {
   useHistoryStore,
   type CalculationHistoryEntry,
 } from "@/stores/history-store";
-import { formatNumber } from "@/shared/lib/number-format";
+import { formatRounded, plainDecimals } from "@/shared/lib/rounding";
+import { useRoundingPreferences } from "@/shared/hooks/use-rounding-preferences";
 import { useT } from "@/shared/i18n";
 
 const EMPTY: CalculationHistoryEntry[] = [];
@@ -26,6 +27,7 @@ export function HistoryDashboardCard() {
   const locale = useSettingsStore((s) => s.locale);
   const key = historyProjectKey(project);
   const entries = useHistoryStore((s) => s.byProject[key] ?? EMPTY);
+  const dec = plainDecimals(useRoundingPreferences());
 
   if (!project) return null;
 
@@ -49,7 +51,7 @@ export function HistoryDashboardCard() {
               <div>
                 <dt className="text-xs text-muted-foreground">{t.history.colExpanded}</dt>
                 <dd className="font-mono tabular-nums">
-                  {formatNumber(latest.expandedUncertainty, locale, { maximumFractionDigits: 4 })}
+                  {formatRounded(latest.expandedUncertainty, dec.absolute, locale)}
                 </dd>
               </div>
               <div>
@@ -57,7 +59,7 @@ export function HistoryDashboardCard() {
                 <dd className="font-mono tabular-nums">
                   {latest.relativeUncertaintyPercent === null
                     ? t.common.dash
-                    : `${formatNumber(latest.relativeUncertaintyPercent, locale, { maximumFractionDigits: 2 })} %`}
+                    : `${formatRounded(latest.relativeUncertaintyPercent, dec.relative, locale)} %`}
                 </dd>
               </div>
               <div>

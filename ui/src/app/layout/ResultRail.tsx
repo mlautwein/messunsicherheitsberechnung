@@ -28,6 +28,8 @@ import {
 } from "@/stores/ui-store";
 import { useIsWideLayout } from "@/shared/hooks/use-media-query";
 import { formatNumber } from "@/shared/lib/number-format";
+import { formatMeasurement, formatRounded } from "@/shared/lib/rounding";
+import { useRoundingPreferences } from "@/shared/hooks/use-rounding-preferences";
 import { useT } from "@/shared/i18n";
 
 /** Schrittweite der Tastatur-Breitenänderung des Resize-Handles (px). */
@@ -315,15 +317,16 @@ const MiniRail = memo(function MiniRail({
   const t = useT();
   const result = useCalculationStore((s) => s.result);
   const locale = useSettingsStore((s) => s.locale);
+  const prefs = useRoundingPreferences();
 
   const expandedValue = result?.result.expandedUncertainty;
   const unit = result?.result.unit ?? "";
-  // Bewusst gekürzte ANZEIGE nur in der Mini-Leiste; der volle Wert steht in
-  // der ausgeklappten Rail und im title-Attribut (docs/17 §2.3).
+  // Bewusst gekürzte ANZEIGE nur in der Mini-Leiste; der volle (zentral
+  // gerundete) Wert steht in der ausgeklappten Rail und im title-Attribut
+  // (docs/17 §2.3, docs/21).
   const compactValue =
     expandedValue != null ? formatNumber(expandedValue, locale, { maximumFractionDigits: 4 }) : null;
-  const fullValue =
-    expandedValue != null ? formatNumber(expandedValue, locale, { maximumFractionDigits: 20 }) : null;
+  const fullValue = result ? formatMeasurement(result.result, prefs, locale).expandedUncertainty : null;
   const warningCount = result?.warnings.length ?? 0;
 
   return (
@@ -369,43 +372,48 @@ function RailContent() {
   const result = useCalculationStore((s) => s.result);
   const locale = useSettingsStore((s) => s.locale);
 
-  const show = useCallback(
-    (n: number) => formatNumber(n, locale, { maximumFractionDigits: 20 }),
-    [locale],
-  );
+  const prefs = useRoundingPreferences();
   const budget = useMemo(
     () => (result ? summarizeBudget(result.contributions ?? []) : null),
     [result],
   );
   const budgetEntries = useMemo(
-    () => (result ? buildBudgetEntries(result, t, locale) : []),
-    [locale, result, t],
+    () => (result ? buildBudgetEntries(result, t, locale, prefs) : []),
+    [locale, result, t, prefs],
+  );
+  const display = useMemo(
+    () => (result ? formatMeasurement(result.result, prefs, locale) : null),
+    [result, prefs, locale],
   );
 
   if (!result) {
     return <EmptyState icon={Sigma} title={t.shell.resultRailEmpty} description={t.shell.resultRailHint} />;
   }
-  if (!budget) return null;
+  if (!budget || !display) return null;
 
   const r = result.result;
+  // Varianzanteil (%) der dominierenden Komponente in einheitlicher Rundung.
+  const topShare = budget.top
+    ? formatRounded(budget.top.relativeContributionPercent, display.relativeDecimals, locale)
+    : null;
 
   return (
     <div className="flex flex-col gap-3">
       <MetricCard
         label={t.calculation.combined}
-        value={show(r.combinedStandardUncertainty)}
+        value={display.combinedStandardUncertainty}
         unit={r.unit}
       />
       <MetricCard
         label={t.calculation.expanded}
-        value={show(r.expandedUncertainty)}
+        value={display.expandedUncertainty}
         unit={r.unit}
-        hint={t.calculation.coverage(show(r.coverageFactor))}
+        hint={t.calculation.coverage(display.coverageFactor)}
         tone="info"
       />
       <MetricCard
         label={t.calculation.relative}
-        value={r.relativeUncertaintyPercent == null ? t.common.dash : show(r.relativeUncertaintyPercent)}
+        value={display.relativeUncertaintyPercent ?? t.common.dash}
         unit="%"
       />
       <MetricCard
@@ -416,7 +424,7 @@ function RailContent() {
       <MetricCard
         label={t.charts.topContribution}
         value={budget.top ? budget.top.label : t.common.dash}
-        hint={budget.top ? `${show(budget.top.relativeContributionPercent)} %` : undefined}
+        hint={topShare ? `${t.charts.varianceShare}: ${topShare} %` : undefined}
         tone={budget.dominant ? "warning" : "default"}
       />
       <MetricCard
@@ -424,10 +432,10 @@ function RailContent() {
         value={String(budget.count)}
         hint={t.charts.budgetSummary}
       />
-      {budget.top ? (
+      {budget.top && topShare ? (
         <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
           <span className="font-medium text-foreground">{t.charts.budgetSummary}:</span>{" "}
-          {budget.top.label} · {show(budget.top.relativeContributionPercent)} % · {budget.count}{" "}
+          {budget.top.label} · {t.charts.varianceShare} {topShare} % · {budget.count}{" "}
           {t.charts.contributionCount}
         </p>
       ) : null}
@@ -436,6 +444,9 @@ function RailContent() {
           {t.charts.budgetTitle}
         </h3>
         <LazyBudgetChartWithFallback entries={budgetEntries} compact />
+        <p className="mt-2 text-[0.7rem] leading-snug text-muted-foreground">
+          {t.charts.budgetShareNote}
+        </p>
       </div>
     </div>
   );
