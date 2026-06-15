@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Messunsicherheit.Application.Analysis;
 using Messunsicherheit.Application.Explanation;
+using Messunsicherheit.Application.Gum;
 using Messunsicherheit.Application.Ports;
 using Messunsicherheit.Application.Reports;
 using Messunsicherheit.Application.UseCases;
@@ -29,6 +30,7 @@ public sealed class EngineService
     private readonly Lazy<UncertaintyCalculator> _calculator;
     private readonly Lazy<CalculateUncertaintyUseCase> _calculate;
     private readonly Lazy<EvaluateUncertaintyCurveUseCase> _evaluateCurve;
+    private readonly Lazy<EvaluateGumUncertaintyUseCase> _evaluateGum;
     private readonly Lazy<ValidationRunner> _validationRunner;
     private readonly Lazy<ReferenceValidationRepository> _referenceRepository;
     private readonly Lazy<ReferenceValidationRunner> _referenceRunner;
@@ -43,6 +45,7 @@ public sealed class EngineService
         _calculator = new Lazy<UncertaintyCalculator>(() => new UncertaintyCalculator());
         _calculate = new Lazy<CalculateUncertaintyUseCase>(() => new CalculateUncertaintyUseCase(_profiles.Value, _calculator.Value));
         _evaluateCurve = new Lazy<EvaluateUncertaintyCurveUseCase>(() => new EvaluateUncertaintyCurveUseCase(_profiles.Value, _calculator.Value));
+        _evaluateGum = new Lazy<EvaluateGumUncertaintyUseCase>(() => new EvaluateGumUncertaintyUseCase());
         _validationRunner = new Lazy<ValidationRunner>(() => new ValidationRunner(_calculate.Value));
         _referenceRepository = new Lazy<ReferenceValidationRepository>(() => new ReferenceValidationRepository());
         _referenceRunner = new Lazy<ReferenceValidationRunner>(() => new ReferenceValidationRunner(_validationRunner.Value));
@@ -79,6 +82,21 @@ public sealed class EngineService
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(range);
         return _evaluateCurve.Value.ExecuteAsync(project, range, cancellationToken);
+    }
+
+    /// <summary>
+    /// GUM/GUF-Auswertung (Endpunkt <c>gum:evaluate</c>, Welle 2): lineare
+    /// Unsicherheitsfortpflanzung nach JCGM 100 aus dem
+    /// <c>project.measurementModel</c>. Voellig getrennt von der Top-down-
+    /// Berechnung (<c>calculate</c>), die unveraendert bleibt. Synchron, da die
+    /// GUF-Auswertung guenstig ist. Modell-/Ausdrucksfehler werden als
+    /// <see cref="Messunsicherheit.Domain.Gum.GumModelException"/> bzw.
+    /// <see cref="Messunsicherheit.Domain.Gum.GumExpressionException"/> geworfen.
+    /// </summary>
+    public GumEvaluation EvaluateGum(UncertaintyProject project)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        return _evaluateGum.Value.Execute(project);
     }
 
     /// <summary>

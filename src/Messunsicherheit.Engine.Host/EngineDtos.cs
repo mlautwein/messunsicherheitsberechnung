@@ -5,6 +5,7 @@ using Messunsicherheit.Application.Budget;
 using Messunsicherheit.Application.Explanation;
 using Messunsicherheit.Application.Reports;
 using Messunsicherheit.Application.Validation;
+using Messunsicherheit.Domain.Gum;
 using Messunsicherheit.Domain.Models;
 
 namespace Messunsicherheit.Engine.Host;
@@ -219,6 +220,51 @@ public sealed record CurvePointDto(
 
 public sealed record CurveCrossoverDto(double X, double AbsoluteValue, double RelativeValue);
 
+// --- GUM/GUF (Welle 2): lineare Unsicherheitsfortpflanzung (JCGM 100) ---
+
+/// <summary>
+/// Request fuer <c>gum:evaluate</c> (additiv). Das Messmodell wird dem Projekt
+/// entnommen (<c>project.measurementModel</c>); ein separater Body ist nicht
+/// noetig. Loest ausschliesslich die GUF-Auswertung aus; die Top-down-Berechnung
+/// bleibt unberuehrt.
+/// </summary>
+public sealed record GumEvaluateRequest(UncertaintyProject Project);
+
+/// <summary>Ergebnisgroesse Y der GUF-Auswertung (Schaetzwert am Evaluierungspunkt).</summary>
+public sealed record GumMeasurandDto(string Symbol, string Name, string Unit, double Value);
+
+/// <summary>Numerischer Sensitivitaetskoeffizient c_i samt benutztem Evaluierungspunkt x_i (Trace).</summary>
+public sealed record GumSensitivityDto(string Symbol, string Name, double SensitivityCoefficient, double EvaluationPoint);
+
+/// <summary>Eine Zeile des Unsicherheitsbudgets (Teil D). Anteile summieren sich zu 100 % (u_c &gt; 0).</summary>
+public sealed record GumBudgetEntryDto(
+    string Symbol,
+    string Name,
+    double StandardUncertainty,
+    double SensitivityCoefficient,
+    double Contribution,
+    double VarianceContribution,
+    double VarianceSharePercent);
+
+/// <summary>
+/// Antwort von <c>gum:evaluate</c>. Erste echte GUF-Berechnung (JCGM 100, lineare
+/// Fortpflanzung). <c>MethodKind</c> ist immer <c>GumGuf</c>;
+/// <c>EffectiveDegreesOfFreedom</c> ist additiv/optional und wird nur
+/// serialisiert, wenn ueber Welch-Satterthwaite bestimmbar. Es findet KEIN
+/// Monte-Carlo, KEINE Korrelations- und KEINE Hybrid-Rechnung statt.
+/// </summary>
+public sealed record GumEvaluateResponse(
+    UncertaintyMethodKind MethodKind,
+    GumMeasurandDto Measurand,
+    double StandardUncertainty,
+    double ExpandedUncertainty,
+    double CoverageFactor,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? EffectiveDegreesOfFreedom,
+    string Equation,
+    IReadOnlyList<GumSensitivityDto> SensitivityCoefficients,
+    IReadOnlyList<GumBudgetEntryDto> UncertaintyBudget,
+    IReadOnlyList<DomainWarning> Warnings);
+
 public sealed record RenderReportRequest(UncertaintyProject Project, string Format, string? Variant = null);
 
 public sealed record RenderReportResponse(
@@ -298,6 +344,10 @@ internal static class EngineServiceResponse
     {
         var code = ex switch
         {
+            // GUM/GUF (Welle 2): die punktierten Codes der Modell-/Ausdrucksfehler
+            // werden unveraendert durchgereicht.
+            GumExpressionException g => g.Code,
+            GumModelException m => m.Code,
             ProjectNotFoundException => EngineErrorCodes.ProjectNotFound,
             ExportDirectoryNotFoundException => EngineErrorCodes.ExportDirInvalid,
             ArgumentException => EngineErrorCodes.RequestInvalidJson,

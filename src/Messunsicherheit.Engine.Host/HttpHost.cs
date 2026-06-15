@@ -115,6 +115,17 @@ public static class HttpHost
             });
         });
 
+        app.MapPost("/v1/gum:evaluate", async (HttpContext ctx, EngineService engine) =>
+        {
+            await RunAsync(ctx, async () =>
+            {
+                var request = await ReadJsonAsync<GumEvaluateRequest>(ctx, ctx.RequestAborted)
+                    ?? throw new ArgumentException("Body ist erforderlich (GumEvaluateRequest).");
+                var evaluation = engine.EvaluateGum(request.Project);
+                return EngineResponse<GumEvaluateResponse>.Ok(ToGumResponse(evaluation));
+            });
+        });
+
         app.MapPost("/v1/profiles:describe", async (HttpContext ctx, EngineService engine) =>
         {
             await RunAsync(ctx, async () =>
@@ -208,6 +219,34 @@ public static class HttpHost
 
     private static ProfileHeader ToHeader(Messunsicherheit.Domain.Formulas.CalculationProfile profile) =>
         new(profile.Id, profile.DisplayName, profile.Basis);
+
+    private static GumEvaluateResponse ToGumResponse(Messunsicherheit.Application.Gum.GumEvaluation evaluation) =>
+        new(
+            Messunsicherheit.Domain.Models.UncertaintyMethodKind.GumGuf,
+            new GumMeasurandDto(
+                evaluation.Measurand.Symbol,
+                evaluation.Measurand.Name,
+                evaluation.Measurand.Unit,
+                evaluation.Measurand.Value),
+            evaluation.StandardUncertainty,
+            evaluation.ExpandedUncertainty,
+            evaluation.CoverageFactor,
+            evaluation.EffectiveDegreesOfFreedom,
+            evaluation.Equation,
+            evaluation.SensitivityCoefficients
+                .Select(s => new GumSensitivityDto(s.Symbol, s.Name, s.SensitivityCoefficient, s.EvaluationPoint))
+                .ToList(),
+            evaluation.UncertaintyBudget
+                .Select(b => new GumBudgetEntryDto(
+                    b.Symbol,
+                    b.Name,
+                    b.StandardUncertainty,
+                    b.SensitivityCoefficient,
+                    b.Contribution,
+                    b.VarianceContribution,
+                    b.VarianceSharePercent))
+                .ToList(),
+            evaluation.Warnings);
 
     private static EvaluateCurveResponse ToCurveResponse(Messunsicherheit.Application.Analysis.UncertaintyCurveResult curve) =>
         new(
@@ -306,6 +345,16 @@ public static class HttpHost
         catch (JsonException ex)
         {
             await WriteErrorAsync(ctx, HttpStatusCode.BadRequest, EngineErrorCodes.RequestInvalidJson, ex.Message);
+        }
+        catch (Messunsicherheit.Domain.Gum.GumModelException ex)
+        {
+            // GUM-Modellvalidierung (Welle 2): punktierter Code unveraendert weitergeben.
+            await WriteErrorAsync(ctx, HttpStatusCode.UnprocessableEntity, ex.Code, ex.Message);
+        }
+        catch (Messunsicherheit.Domain.Gum.GumExpressionException ex)
+        {
+            // GUM-Formelparser/-evaluator (Welle 2): punktierter Code unveraendert weitergeben.
+            await WriteErrorAsync(ctx, HttpStatusCode.UnprocessableEntity, ex.Code, ex.Message);
         }
         catch (ProjectNotFoundException ex)
         {

@@ -19,6 +19,8 @@ public sealed class EngineApiSchemaTests
         new object[] { "calculate.response.json", "calculate.response.schema.json" },
         new object[] { "uncertainty-curve.request.json", "uncertainty-curve.request.schema.json" },
         new object[] { "uncertainty-curve.response.json", "uncertainty-curve.response.schema.json" },
+        new object[] { "gum-evaluate.request.json", "gum-evaluate.request.schema.json" },
+        new object[] { "gum-evaluate.response.json", "gum-evaluate.response.schema.json" },
         new object[] { "profiles-describe.request.json", "profiles-describe.request.schema.json" },
         new object[] { "profiles-describe.response.json", "profiles-describe.response.schema.json" },
         new object[] { "explain.request.json", "explain.request.schema.json" },

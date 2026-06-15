@@ -8,9 +8,13 @@ export { MethodAndModelSection } from "./components/MethodAndModelSection";
 export { MethodKindSelect } from "./components/MethodKindSelect";
 export { MeasurementModelEditor } from "./components/MeasurementModelEditor";
 export { GumPreparedBadge } from "./components/GumPreparedBadge";
+export { GufEvaluatePanel } from "./components/GufEvaluatePanel";
+export { useEvaluateGum } from "./hooks/use-evaluate-gum";
 export {
   METHOD_KINDS,
   isGumMethod,
+  isGufMethod,
+  isPassiveGumMethod,
   usesMonteCarlo,
   createEmptyMeasurementModel,
   createInputQuantity,

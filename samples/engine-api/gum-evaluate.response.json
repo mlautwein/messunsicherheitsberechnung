@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "engine": {
+    "name": "Messunsicherheit",
+    "version": "1.0.0"
+  },
+  "result": {
+    "methodKind": "GumGuf",
+    "measurand": {
+      "symbol": "y",
+      "name": "Summe",
+      "unit": "mg/L",
+      "value": 30.0
+    },
+    "standardUncertainty": 5.0,
+    "expandedUncertainty": 10.0,
+    "coverageFactor": 2.0,
+    "equation": "a + b",
+    "sensitivityCoefficients": [
+      { "symbol": "a", "name": "Komponente A", "sensitivityCoefficient": 1.0, "evaluationPoint": 10.0 },
+      { "symbol": "b", "name": "Komponente B", "sensitivityCoefficient": 1.0, "evaluationPoint": 20.0 }
+    ],
+    "uncertaintyBudget": [
+      {
+        "symbol": "a",
+        "name": "Komponente A",
+        "standardUncertainty": 4.0,
+        "sensitivityCoefficient": 1.0,
+        "contribution": 4.0,
+        "varianceContribution": 16.0,
+        "varianceSharePercent": 64.0
+      },
+      {
+        "symbol": "b",
+        "name": "Komponente B",
+        "standardUncertainty": 3.0,
+        "sensitivityCoefficient": 1.0,
+        "contribution": 3.0,
+        "varianceContribution": 9.0,
+        "varianceSharePercent": 36.0
+      }
+    ],
+    "warnings": [
+      {
+        "code": "gum.coverage-factor-defaulted",
+        "severity": "Info",
+        "message": "Erweiterte Unsicherheit mit Standard-Erweiterungsfaktor k = 2 (≈ 95 % unter Normalitaetsannahme); keine Freiheitsgrade gepflegt."
+      }
+    ]
+  },
+  "error": null
+}

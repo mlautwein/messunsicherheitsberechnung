@@ -25,6 +25,7 @@ export type EngineMethod =
   | "describe-profile"
   | "calculate"
   | "evaluate-curve"
+  | "evaluate-gum"
   | "explain"
   | "validate"
   | "load"
@@ -43,6 +44,7 @@ const METHODS: Record<EngineMethod, MethodSpec> = {
   "describe-profile": { httpMethod: "POST", path: "/v1/profiles:describe" },
   calculate: { httpMethod: "POST", path: "/v1/calculate" },
   "evaluate-curve": { httpMethod: "POST", path: "/v1/uncertainty:evaluate-curve" },
+  "evaluate-gum": { httpMethod: "POST", path: "/v1/gum:evaluate" },
   explain: { httpMethod: "POST", path: "/v1/calculate:explain" },
   validate: { httpMethod: "POST", path: "/v1/validate" },
   load: { httpMethod: "POST", path: "/v1/projects:load" },
