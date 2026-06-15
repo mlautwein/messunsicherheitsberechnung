@@ -264,6 +264,31 @@ export const de = {
     pathLabel: "Projektpfad",
     savePathLabel: "Speicherpfad",
   },
+  workspace: {
+    title: "Arbeitsbereich",
+    subtitle: "Projektlebenszyklus und aktueller Status.",
+    noProjectTitle: "Kein Projekt geöffnet",
+    noProjectHint:
+      "Erstelle ein neues Projekt, öffne ein vorhandenes oder starte mit dem Demoprojekt.",
+    loadedLabel: "Aktives Projekt",
+    status: {
+      none: "Kein Projekt",
+      new: "Neu",
+      modified: "Geändert",
+      saved: "Gespeichert",
+      demo: "Demo",
+    },
+    actions: {
+      new: "Neues Projekt",
+      open: "Projekt öffnen",
+      demo: "Demo öffnen",
+      save: "Speichern",
+      saveAs: "Speichern unter",
+      close: "Projekt schließen",
+    },
+    unsavedConfirm:
+      "Es gibt ungespeicherte Änderungen. Trotzdem fortfahren? Nicht gespeicherte Änderungen gehen verloren.",
+  },
   wizard: {
     title: "Neues Projekt",
     subtitle: "Geführt in sechs Schritten zum Projektentwurf.",
@@ -587,6 +612,15 @@ export const de = {
     density: "Dichte",
     densityComfortable: "Komfortabel",
     densityCompact: "Kompakt",
+    roundingTitle: "Rundung",
+    roundingMode: "Rundungsmodus",
+    roundingAuto: "Automatisch (GUM)",
+    roundingManual: "Manuell",
+    roundingAutoHint:
+      "Nutzt die GUM-konforme Rundung der Engine (Unsicherheit zuerst, Messwert auf dieselbe Stelle).",
+    roundingManualHint:
+      "Feste Anzahl Nachkommastellen für die Anzeige. Ändert nur die Darstellung, nicht die Berechnung.",
+    roundingDecimals: "Nachkommastellen",
     showDemoData: "Demodaten anzeigen",
     showDemoDataHint: "Blendet das synthetische Demoprojekt im Einstieg wieder ein.",
     engine: "Engine",
@@ -1353,6 +1387,16 @@ export const de = {
     budgetPercent: "Anteil",
     standardUncertainty: "Standardunsicherheit",
     varianceContribution: "Varianzbeitrag",
+    varianceShare: "Varianzanteil",
+    absoluteContribution: "Absoluter Beitrag",
+    varianceShareHelp:
+      "Varianzanteil = Beitrag dieser Komponente zur Gesamtvarianz (uᵢ² ÷ uc²). Er beschreibt den Einfluss, nicht den Betrag der Komponente.",
+    sharesSumHelp:
+      "Warum ergeben die Anteile 100 %? Die Anteile teilen die Gesamtvarianz vollständig auf — jede Komponente erhält ihren Varianzanteil, in Summe ergibt das die gesamte Varianz.",
+    combinedSmallerHelp:
+      "Warum ist die Gesamtunsicherheit trotzdem kleiner? Unsicherheiten addieren sich quadratisch (uc = √Σuᵢ²), nicht linear. Deshalb ist uc kleiner als die Summe der Einzelbeiträge.",
+    budgetShareNote:
+      "Hinweis: Budgetanteile sind keine Unsicherheiten, sondern Varianzanteile — sie beschreiben den Einfluss jeder Komponente auf die Gesamtvarianz, nicht ihren Betrag.",
     topContribution: "Top-Komponente",
     contributionCount: "Beiträge",
     dominantContribution: (label: string, percent: string) =>

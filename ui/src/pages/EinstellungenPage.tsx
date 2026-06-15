@@ -8,6 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSettingsStore, type AppLanguage } from "@/stores/settings-store";
 import { useUiStore, type Density, type ThemeMode } from "@/stores/ui-store";
 import { isTauri, pickDirectory } from "@/shared/lib/file-dialog";
+import {
+  MIN_ROUNDING_DECIMALS,
+  MAX_ROUNDING_DECIMALS,
+  type RoundingMode,
+} from "@/shared/lib/rounding";
 import { useT } from "@/shared/i18n";
 
 /**
@@ -40,6 +45,10 @@ export function EinstellungenPage() {
   const setDensity = useUiStore((s) => s.setDensity);
   const showDemoData = useUiStore((s) => s.showDemoData);
   const setShowDemoData = useUiStore((s) => s.setShowDemoData);
+  const roundingMode = useSettingsStore((s) => s.roundingMode);
+  const setRoundingMode = useSettingsStore((s) => s.setRoundingMode);
+  const roundingDecimals = useSettingsStore((s) => s.roundingDecimals);
+  const setRoundingDecimals = useSettingsStore((s) => s.setRoundingDecimals);
 
   return (
     <PageLayout variant="form" title={t.settings.title} subtitle={t.settings.subtitle}>
@@ -120,6 +129,43 @@ export function EinstellungenPage() {
             checked={showDemoData}
             onChange={setShowDemoData}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">{t.settings.roundingTitle}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4" data-testid="rounding-settings">
+          <SelectRow
+            label={t.settings.roundingMode}
+            value={roundingMode}
+            onChange={(value) => setRoundingMode(value as RoundingMode)}
+            options={[
+              { value: "auto", label: t.settings.roundingAuto },
+              { value: "manual", label: t.settings.roundingManual },
+            ]}
+          />
+          <p className="text-xs text-muted-foreground">
+            {roundingMode === "manual" ? t.settings.roundingManualHint : t.settings.roundingAutoHint}
+          </p>
+          {roundingMode === "manual" ? (
+            <label className="flex items-center justify-between gap-4">
+              <span className="text-sm">{t.settings.roundingDecimals}</span>
+              <Input
+                aria-label={t.settings.roundingDecimals}
+                type="number"
+                min={MIN_ROUNDING_DECIMALS}
+                max={MAX_ROUNDING_DECIMALS}
+                value={roundingDecimals}
+                onChange={(e) => {
+                  const parsed = Number.parseInt(e.target.value, 10);
+                  if (Number.isFinite(parsed)) setRoundingDecimals(parsed);
+                }}
+                className="w-24"
+              />
+            </label>
+          ) : null}
         </CardContent>
       </Card>
 

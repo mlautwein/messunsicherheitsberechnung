@@ -92,7 +92,9 @@ describe("BudgetChart / buildBudgetEntries (Budget 2.0)", () => {
     const entries = buildBudgetEntries(fakeResult, de, "de-DE");
     render(<BudgetChart entries={entries} />);
     expect(screen.getByText("Dominierende Quelle: Bias (Restanteil) (62,5 %)")).toBeInTheDocument();
-    expect(screen.getByText(/Unsicherheitsbudget: Bias \(Restanteil\): 62,5 %/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Unsicherheitsbudget: Bias \(Restanteil\): Varianzanteil 62,5 %/),
+    ).toBeInTheDocument();
     expect(screen.getByText(de.charts.dominantWarning)).toBeInTheDocument();
     expect(screen.getByText("0,2141 mg/L")).toBeInTheDocument();
     expect(screen.getByText("62,5 %")).toBeInTheDocument();

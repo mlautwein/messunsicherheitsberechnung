@@ -28,9 +28,11 @@ import { useCalculate } from "@/features/calculation/hooks/use-calculate";
 import { HistoryDashboardCard } from "@/features/history";
 import { useProjectStatus } from "@/features/project/use-project-status";
 import { useOpenDemoProject } from "@/features/project/use-open-demo";
+import { WorkspaceCard } from "@/features/workspace";
 import { routes } from "@/app/routes";
 import { useEngineConnection, type ConnectionState } from "@/shared/hooks/use-engine-connection";
 import { formatNumber } from "@/shared/lib/number-format";
+import { useRoundingPreferences } from "@/shared/hooks/use-rounding-preferences";
 import { useProjectStore } from "@/stores/project-store";
 import { useCalculationStore } from "@/stores/calculation-store";
 import { useSettingsStore } from "@/stores/settings-store";
@@ -75,6 +77,7 @@ export function DashboardPage() {
   const projectStatus = useProjectStatus();
   const openDemo = useOpenDemoProject();
   const showDemoData = useUiStore((s) => s.showDemoData);
+  const roundingPrefs = useRoundingPreferences();
 
   const connection: Record<ConnectionState, { label: string; tone: MetricTone }> = {
     connected: { label: t.shell.engineConnected, tone: "success" },
@@ -100,8 +103,8 @@ export function DashboardPage() {
     [result],
   );
   const budgetEntries = useMemo(
-    () => (result ? buildBudgetEntries(result, t, locale) : []),
-    [locale, result, t],
+    () => (result ? buildBudgetEntries(result, t, locale, roundingPrefs) : []),
+    [locale, result, t, roundingPrefs],
   );
   const warningCount = result?.warnings.length ?? 0;
   const showPercent = useCallback(
@@ -199,6 +202,8 @@ export function DashboardPage() {
       }
     >
       <OnboardingCardSystem />
+
+      <WorkspaceCard />
 
       {!project ? <FirstRunCards /> : null}
 
@@ -306,9 +311,12 @@ export function DashboardPage() {
                 </div>
               ) : null}
               <LazyBudgetChartWithFallback entries={budgetEntries} compact />
+              <p className="mt-2 text-[0.7rem] leading-snug text-muted-foreground">
+                {t.charts.budgetShareNote}
+              </p>
             </ChartCard>
 
-            <ChartCard title={t.dashboard.topComponents} className="min-w-0">
+            <ChartCard title={t.dashboard.topComponents} subtitle={t.charts.varianceShare} className="min-w-0">
               {budget && budget.topFive.length > 0 ? (
                 <ol className="space-y-2 text-sm" data-testid="dashboard-top-components">
                   {budget.topFive.map((item) => (

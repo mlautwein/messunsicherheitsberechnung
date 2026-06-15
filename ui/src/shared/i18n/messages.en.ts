@@ -263,6 +263,31 @@ export const en: Messages = {
     pathLabel: "Project path",
     savePathLabel: "Save path",
   },
+  workspace: {
+    title: "Workspace",
+    subtitle: "Project lifecycle and current status.",
+    noProjectTitle: "No project open",
+    noProjectHint:
+      "Create a new project, open an existing one, or start with the demo project.",
+    loadedLabel: "Active project",
+    status: {
+      none: "No project",
+      new: "New",
+      modified: "Modified",
+      saved: "Saved",
+      demo: "Demo",
+    },
+    actions: {
+      new: "New project",
+      open: "Open project",
+      demo: "Open demo",
+      save: "Save",
+      saveAs: "Save as",
+      close: "Close project",
+    },
+    unsavedConfirm:
+      "There are unsaved changes. Continue anyway? Unsaved changes will be lost.",
+  },
   wizard: {
     title: "New project",
     subtitle: "Guided in six steps to a project draft.",
@@ -585,6 +610,15 @@ export const en: Messages = {
     density: "Density",
     densityComfortable: "Comfortable",
     densityCompact: "Compact",
+    roundingTitle: "Rounding",
+    roundingMode: "Rounding mode",
+    roundingAuto: "Automatic (GUM)",
+    roundingManual: "Manual",
+    roundingAutoHint:
+      "Uses the engine's GUM-conformant rounding (uncertainty first, value to the same place).",
+    roundingManualHint:
+      "Fixed number of decimal places for display. Changes only presentation, not the calculation.",
+    roundingDecimals: "Decimal places",
     showDemoData: "Show demo data",
     showDemoDataHint: "Re-enables the synthetic demo project on the start screen.",
     engine: "Engine",
@@ -1348,6 +1382,16 @@ export const en: Messages = {
     budgetPercent: "Share",
     standardUncertainty: "Standard uncertainty",
     varianceContribution: "Variance contribution",
+    varianceShare: "Variance share",
+    absoluteContribution: "Absolute contribution",
+    varianceShareHelp:
+      "Variance share = this component's contribution to the total variance (uᵢ² ÷ uc²). It describes the influence, not the magnitude, of the component.",
+    sharesSumHelp:
+      "Why do the shares add up to 100 %? They fully partition the total variance — each component gets its variance share, and together they make up the whole variance.",
+    combinedSmallerHelp:
+      "Why is the combined uncertainty still smaller? Uncertainties add in quadrature (uc = √Σuᵢ²), not linearly. So uc is smaller than the sum of the individual contributions.",
+    budgetShareNote:
+      "Note: budget shares are not uncertainties but variance shares — they describe each component's influence on the total variance, not its magnitude.",
     topContribution: "Top component",
     contributionCount: "Contributions",
     dominantContribution: (label: string, percent: string) =>
