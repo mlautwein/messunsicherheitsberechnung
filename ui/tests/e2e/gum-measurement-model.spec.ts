@@ -46,7 +46,10 @@ test("GUM-Messmodell erfassen -> speichern/laden -> keine GUF/MC-Berechnung", as
   await page.getByRole("link", { name: /Projekt/ }).first().click();
   await page.getByLabel("Speicherpfad").fill(savePath);
   await page.getByRole("button", { name: /^Speichern$/ }).click();
-  await expect(page.getByText(/^Gespeichert:/)).toBeVisible({ timeout: 15_000 });
+  // Kein ^-Anker: dem Text geht im <p> ein CheckCircle2-Icon (führendes
+  // Leerzeichen) voraus. "Gespeichert:" mit Doppelpunkt ist eindeutig (die MRU
+  // nutzt "Gespeichert <Datum>" ohne Doppelpunkt).
+  await expect(page.getByText(/Gespeichert:/)).toBeVisible({ timeout: 15_000 });
   expect(fs.existsSync(savePath)).toBe(true);
 
   // Die persistierte Datei trägt das Messmodell (additiv, nicht berechnet).
