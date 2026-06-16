@@ -799,3 +799,60 @@ export interface EvaluateCurveResponse {
   crossoverPoint?: UncertaintyCurveCrossover;
   warnings: DomainWarning[];
 }
+/**
+ * Ergebnisgroesse Y der GUF-Auswertung (Schaetzwert am Evaluierungspunkt).
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "gumMeasurand".
+ */
+export interface GumMeasurand {
+  symbol: string;
+  name: string;
+  unit: string;
+  value: number;
+}
+/**
+ * Numerischer Sensitivitaetskoeffizient c_i = ∂f/∂x_i (zentrale Differenz) samt benutztem Evaluierungspunkt x_i (Audit-Trace).
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "gumSensitivityCoefficient".
+ */
+export interface GumSensitivityCoefficient {
+  symbol: string;
+  name: string;
+  sensitivityCoefficient: number;
+  evaluationPoint: number;
+}
+/**
+ * Eine Zeile des Unsicherheitsbudgets (GUF, Welle 2). varianceSharePercent ist der prozentuale Varianzanteil; ueber alle Zeilen summieren sich die Anteile zu 100 % (u_c > 0).
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "gumBudgetEntry".
+ */
+export interface GumBudgetEntry {
+  symbol: string;
+  name: string;
+  standardUncertainty: number;
+  sensitivityCoefficient: number;
+  contribution: number;
+  varianceContribution: number;
+  varianceSharePercent: number;
+}
+/**
+ * Antwort von gum:evaluate (Welle 2): erste echte GUF-Berechnung (JCGM 100, lineare Unsicherheitsfortpflanzung). methodKind ist immer GumGuf. effectiveDegreesOfFreedom ist additiv/optional und fehlt, wenn ueber Welch-Satterthwaite nicht bestimmbar. KEIN Monte-Carlo, KEINE Korrelations-/Hybrid-Rechnung; die Top-down-Berechnung bleibt unveraendert.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "gumEvaluationResponse".
+ */
+export interface GumEvaluationResponse {
+  methodKind: "GumGuf";
+  measurand: GumMeasurand;
+  standardUncertainty: number;
+  expandedUncertainty: number;
+  coverageFactor: number;
+  effectiveDegreesOfFreedom?: NullableNumber;
+  equation: string;
+  sensitivityCoefficients: GumSensitivityCoefficient[];
+  uncertaintyBudget: GumBudgetEntry[];
+  warnings: DomainWarning[];
+}

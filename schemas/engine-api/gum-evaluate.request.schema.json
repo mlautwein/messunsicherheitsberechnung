@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/messunsicherheit/engine-api/gum-evaluate.request.schema.json",
+  "title": "Engine API - gum:evaluate request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "project"
+  ],
+  "properties": {
+    "project": {
+      "$ref": "common.schema.json#/$defs/uncertaintyProject"
+    }
+  }
+}

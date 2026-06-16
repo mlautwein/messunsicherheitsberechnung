@@ -58,6 +58,20 @@ describe("Engine codegen contract", () => {
     expect(generatedTypes).toContain("uncertaintyType: UncertaintyType;");
   });
 
+  it("enthaelt die GUM/GUF-Antworttypen (Welle 2) aus dem Schema", () => {
+    expect(generatedTypes).toContain("export interface GumEvaluationResponse {");
+    expect(generatedTypes).toContain("export interface GumMeasurand {");
+    expect(generatedTypes).toContain("export interface GumSensitivityCoefficient {");
+    expect(generatedTypes).toContain("export interface GumBudgetEntry {");
+    // methodKind ist auf den Literaltyp "GumGuf" festgelegt (const im Schema).
+    expect(generatedTypes).toContain('methodKind: "GumGuf";');
+    // effectiveDegreesOfFreedom ist additiv/optional.
+    expect(generatedTypes).toContain("effectiveDegreesOfFreedom?: NullableNumber;");
+    expect(generatedTypes).toContain("sensitivityCoefficients: GumSensitivityCoefficient[];");
+    expect(generatedTypes).toContain("uncertaintyBudget: GumBudgetEntry[];");
+    expect(generatedTypes).toContain("varianceSharePercent: number;");
+  });
+
   it("enthaelt die additiven profiles:describe-GUM-Metadaten aus dem Schema", () => {
     expect(generatedTypes).toContain("supportedMethodKinds: MethodKind[];");
     expect(generatedTypes).toContain("supportedDistributions: string[];");

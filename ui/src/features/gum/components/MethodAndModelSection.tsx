@@ -9,10 +9,13 @@ import {
   MONTE_CARLO_FALLBACK,
   createEmptyMeasurementModel,
   isGumMethod,
+  isGufMethod,
+  isPassiveGumMethod,
 } from "../measurement-model";
 import { MethodKindSelect } from "./MethodKindSelect";
 import { GumPreparedBadge } from "./GumPreparedBadge";
 import { MeasurementModelEditor } from "./MeasurementModelEditor";
+import { GufEvaluatePanel } from "./GufEvaluatePanel";
 
 /**
  * Orchestriert Methodenauswahl + passiven GUM-Messmodell-Editor (Welle 1).
@@ -60,23 +63,27 @@ export function MethodAndModelSection() {
           <h2 className="text-sm font-semibold">{t.gum.methodSection.title}</h2>
           <p className="text-xs text-muted-foreground">{t.gum.methodSection.hint}</p>
         </div>
-        {isGumMethod(methodKind) ? <GumPreparedBadge /> : null}
+        {isPassiveGumMethod(methodKind) ? <GumPreparedBadge /> : null}
       </div>
 
       <MethodKindSelect value={methodKind} onChange={handleMethodChange} />
 
       {isGumMethod(methodKind) ? (
         <>
-          <div
-            role="note"
-            className="flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm"
-          >
-            <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-            <div>
-              <p className="font-medium">{t.gum.calcNotice.title}</p>
-              <p className="text-xs text-muted-foreground">{t.gum.calcNotice.body}</p>
+          {/* MonteCarlo/Hybrid bleiben passiv (Welle 2): Vorbereitungs-Hinweis.
+              GumGuf ist aktiv und zeigt stattdessen das GUF-Auswertungspanel. */}
+          {isPassiveGumMethod(methodKind) ? (
+            <div
+              role="note"
+              className="flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm"
+            >
+              <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+              <div>
+                <p className="font-medium">{t.gum.calcNotice.title}</p>
+                <p className="text-xs text-muted-foreground">{t.gum.calcNotice.body}</p>
+              </div>
             </div>
-          </div>
+          ) : null}
 
           {project.measurementModel ? (
             <MeasurementModelEditor
@@ -87,6 +94,10 @@ export function MethodAndModelSection() {
               fieldHelp={fieldHelp}
               onChange={(measurementModel) => patchProject({ measurementModel })}
             />
+          ) : null}
+
+          {isGufMethod(methodKind) && project.measurementModel ? (
+            <GufEvaluatePanel project={project} />
           ) : null}
         </>
       ) : null}

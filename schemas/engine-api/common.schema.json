@@ -902,6 +902,80 @@
         "crossoverPoint": { "$ref": "#/$defs/uncertaintyCurveCrossover" },
         "warnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } }
       }
+    },
+
+    "gumMeasurand": {
+      "type": "object",
+      "description": "Ergebnisgroesse Y der GUF-Auswertung (Schaetzwert am Evaluierungspunkt).",
+      "additionalProperties": false,
+      "required": ["symbol", "name", "unit", "value"],
+      "properties": {
+        "symbol": { "type": "string" },
+        "name": { "type": "string" },
+        "unit": { "type": "string" },
+        "value": { "type": "number" }
+      }
+    },
+    "gumSensitivityCoefficient": {
+      "type": "object",
+      "description": "Numerischer Sensitivitaetskoeffizient c_i = ∂f/∂x_i (zentrale Differenz) samt benutztem Evaluierungspunkt x_i (Audit-Trace).",
+      "additionalProperties": false,
+      "required": ["symbol", "name", "sensitivityCoefficient", "evaluationPoint"],
+      "properties": {
+        "symbol": { "type": "string" },
+        "name": { "type": "string" },
+        "sensitivityCoefficient": { "type": "number" },
+        "evaluationPoint": { "type": "number" }
+      }
+    },
+    "gumBudgetEntry": {
+      "type": "object",
+      "description": "Eine Zeile des Unsicherheitsbudgets (GUF, Welle 2). varianceSharePercent ist der prozentuale Varianzanteil; ueber alle Zeilen summieren sich die Anteile zu 100 % (u_c > 0).",
+      "additionalProperties": false,
+      "required": ["symbol", "name", "standardUncertainty", "sensitivityCoefficient", "contribution", "varianceContribution", "varianceSharePercent"],
+      "properties": {
+        "symbol": { "type": "string" },
+        "name": { "type": "string" },
+        "standardUncertainty": { "type": "number" },
+        "sensitivityCoefficient": { "type": "number" },
+        "contribution": { "type": "number" },
+        "varianceContribution": { "type": "number" },
+        "varianceSharePercent": { "type": "number" }
+      }
+    },
+    "gumEvaluationResponse": {
+      "type": "object",
+      "description": "Antwort von gum:evaluate (Welle 2): erste echte GUF-Berechnung (JCGM 100, lineare Unsicherheitsfortpflanzung). methodKind ist immer GumGuf. effectiveDegreesOfFreedom ist additiv/optional und fehlt, wenn ueber Welch-Satterthwaite nicht bestimmbar. KEIN Monte-Carlo, KEINE Korrelations-/Hybrid-Rechnung; die Top-down-Berechnung bleibt unveraendert.",
+      "additionalProperties": false,
+      "required": [
+        "methodKind",
+        "measurand",
+        "standardUncertainty",
+        "expandedUncertainty",
+        "coverageFactor",
+        "equation",
+        "sensitivityCoefficients",
+        "uncertaintyBudget",
+        "warnings"
+      ],
+      "properties": {
+        "methodKind": { "const": "GumGuf" },
+        "measurand": { "$ref": "#/$defs/gumMeasurand" },
+        "standardUncertainty": { "type": "number" },
+        "expandedUncertainty": { "type": "number" },
+        "coverageFactor": { "type": "number" },
+        "effectiveDegreesOfFreedom": { "$ref": "#/$defs/nullableNumber" },
+        "equation": { "type": "string" },
+        "sensitivityCoefficients": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/gumSensitivityCoefficient" }
+        },
+        "uncertaintyBudget": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/gumBudgetEntry" }
+        },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } }
+      }
     }
   }
 }

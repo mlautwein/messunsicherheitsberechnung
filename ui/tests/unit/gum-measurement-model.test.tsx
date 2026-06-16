@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { MeasurementModel, MethodKind, MonteCarloSettings, UncertaintyProject } from "@/schemas";
 import {
   clampCorrelation,
@@ -14,6 +15,14 @@ import {
 import { MethodKindSelect } from "@/features/gum/components/MethodKindSelect";
 import { MeasurementModelEditor } from "@/features/gum/components/MeasurementModelEditor";
 import { de } from "@/shared/i18n/messages.de";
+
+/** Render mit QueryClient — fuer Komponenten, die useMutation nutzen (GUF-Panel). */
+function renderWithQuery(ui: ReactElement) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
 
 const MC_DEFAULT: MonteCarloSettings = {
   runs: 1_000_000,
@@ -200,24 +209,41 @@ describe("MethodAndModelSection (passiv)", () => {
     expect(screen.queryByText(de.gum.model.title)).not.toBeInTheDocument();
   });
 
-  it("bereitet beim Wechsel auf GUM ein Messmodell vor und zeigt den 'noch nicht aktiv'-Hinweis", () => {
+  it("bereitet beim Wechsel auf eine passive GUM-Methode (Monte-Carlo) ein Messmodell vor und zeigt den 'noch nicht aktiv'-Hinweis", () => {
+    // Monte-Carlo bleibt in Welle 2 passiv: Vorbereitungs-Badge + Hinweis bleiben.
     useProjectStore.getState().setProject(baseProject("TopDown"));
     render(<MethodAndModelSection />);
+
+    fireEvent.change(screen.getByLabelText(de.gum.methodSection.label), {
+      target: { value: "GumMonteCarlo" },
+    });
+
+    // Datenmodell wurde additiv vorbereitet ...
+    const project = useProjectStore.getState().project;
+    expect(project?.methodKind).toBe("GumMonteCarlo");
+    expect(project?.measurementModel).toBeTruthy();
+    expect(useProjectStore.getState().isDirty).toBe(true);
+
+    // ... und die UI macht transparent, dass die Berechnung noch nicht aktiv ist.
+    expect(screen.getByText(de.gum.preparedBadge)).toBeInTheDocument();
+    expect(screen.getByText(de.gum.calcNotice.title)).toBeInTheDocument();
+    expect(screen.getByText(de.gum.model.title)).toBeInTheDocument();
+  });
+
+  it("zeigt bei GumGuf KEINEN 'noch nicht aktiv'-Hinweis mehr (GUF ist aktiv)", () => {
+    useProjectStore.getState().setProject(baseProject("TopDown"));
+    renderWithQuery(<MethodAndModelSection />);
 
     fireEvent.change(screen.getByLabelText(de.gum.methodSection.label), {
       target: { value: "GumGuf" },
     });
 
-    // Datenmodell wurde additiv vorbereitet ...
-    const project = useProjectStore.getState().project;
-    expect(project?.methodKind).toBe("GumGuf");
-    expect(project?.measurementModel).toBeTruthy();
-    expect(useProjectStore.getState().isDirty).toBe(true);
-
-    // ... und die UI macht transparent, dass die Berechnung Top-down bleibt.
-    expect(screen.getByText(de.gum.preparedBadge)).toBeInTheDocument();
-    expect(screen.getByText(de.gum.calcNotice.title)).toBeInTheDocument();
-    expect(screen.getByText(de.gum.model.title)).toBeInTheDocument();
+    expect(useProjectStore.getState().project?.methodKind).toBe("GumGuf");
+    // GUF ist aktiv: kein Vorbereitungs-Badge, kein "Top-down"-Hinweis,
+    // stattdessen das GUF-Auswertungspanel.
+    expect(screen.queryByText(de.gum.preparedBadge)).not.toBeInTheDocument();
+    expect(screen.queryByText(de.gum.calcNotice.title)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: de.gum.guf.evaluate })).toBeInTheDocument();
   });
 });
 

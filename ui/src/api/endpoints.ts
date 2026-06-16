@@ -8,6 +8,7 @@ import type {
   CalculateResponse,
   EvaluateCurveRange,
   EvaluateCurveResponse,
+  GumEvaluationResponse,
   ExplainResponse,
   ValidateResponse,
   ExportReportResponse,
@@ -78,6 +79,20 @@ export function evaluateCurve(
   opts?: RequestOptions,
 ): Promise<EvaluateCurveResponse> {
   return request<EvaluateCurveResponse>("evaluate-curve", { project, range }, opts);
+}
+
+/**
+ * gum:evaluate — GUM/GUF-Auswertung (lineare Unsicherheitsfortpflanzung, JCGM 100).
+ * Das Messmodell entstammt dem Projekt (project.measurementModel). Die UI baut nur
+ * den Request und visualisiert die Antwort; es wird im Frontend NICHTS gerechnet,
+ * keine Sensitivitaet, keine Kombination, kein Parsen der Gleichung. Getrennt von
+ * der Top-down-Berechnung (calculate), die unveraendert bleibt.
+ */
+export function evaluateGum(
+  project: UncertaintyProject,
+  opts?: RequestOptions,
+): Promise<GumEvaluationResponse> {
+  return request<GumEvaluationResponse>("evaluate-gum", { project }, opts);
 }
 
 export function explain(

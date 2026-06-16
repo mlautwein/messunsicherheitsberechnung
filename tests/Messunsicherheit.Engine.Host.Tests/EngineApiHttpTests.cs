@@ -90,6 +90,44 @@ public sealed class EngineApiHttpTests : IClassFixture<EngineHttpFixture>
     }
 
     [Fact]
+    public async Task GumEvaluate_Contract()
+    {
+        var (status, body, raw) = await PostAsync("/v1/gum:evaluate", ReadSample("gum-evaluate.request.json"));
+        AssertOk(status, body);
+        AssertSchema(raw, "gum-evaluate.response.schema.json");
+
+        var result = body!["result"]!;
+        Assert.Equal("GumGuf", result["methodKind"]!.GetValue<string>());
+        // Additives Modell y = a + b: u_c = 5, U = 10.
+        Assert.Equal(5.0, result["standardUncertainty"]!.GetValue<double>(), 9);
+        Assert.Equal(10.0, result["expandedUncertainty"]!.GetValue<double>(), 9);
+    }
+
+    [Fact]
+    public async Task GumEvaluate_MatchesSnapshot()
+    {
+        var (_, _, raw) = await PostAsync("/v1/gum:evaluate", ReadSample("gum-evaluate.request.json"));
+        AssertSnapshot(raw, "gum-evaluate.response.json");
+    }
+
+    [Fact]
+    public async Task GumEvaluate_WithoutMeasurementModel_ReturnsMissingEquation()
+    {
+        // Das calculate-Beispielprojekt traegt kein measurementModel.
+        var (status, body, _) = await PostAsync("/v1/gum:evaluate", ReadSample("calculate.request.json"));
+        AssertError(status, body, HttpStatusCode.UnprocessableEntity, "gum.model.missing_equation");
+    }
+
+    [Fact]
+    public async Task GumEvaluate_UndefinedSymbol_ReturnsModelError()
+    {
+        var root = JsonNode.Parse(ReadSample("gum-evaluate.request.json"))!.AsObject();
+        root["project"]!["measurementModel"]!["equation"] = "y = a + zzz";
+        var (status, body, _) = await PostAsync("/v1/gum:evaluate", root.ToJsonString());
+        AssertError(status, body, HttpStatusCode.UnprocessableEntity, "gum.model.undefined_symbol");
+    }
+
+    [Fact]
     public async Task EvaluateCurve_Contract()
     {
         var (status, body, raw) = await PostAsync("/v1/uncertainty:evaluate-curve", ReadSample("uncertainty-curve.request.json"));
