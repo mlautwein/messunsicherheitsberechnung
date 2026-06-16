@@ -22,8 +22,10 @@ test("Exportvorschau: Demo -> Berechnung -> Vorschau (PDF/JSON/CSV)", async ({ p
   const rail = page.getByRole("complementary", { name: "Ergebnisübersicht" });
   await expect(rail.getByText("Erweiterte Unsicherheit")).toBeVisible({ timeout: 15_000 });
 
-  // Zum Export.
-  await page.getByRole("link", { name: /^Export/ }).click();
+  // Zum Export. .first(): /^Export/ trifft mehrere Elemente (Sidebar-Navlink,
+  // eingeklappte Variante, "Exportieren"-CTA) — der primäre Navlink steht im DOM
+  // zuerst und führt nach /export (vermeidet Strict-Mode-Kollision).
+  await page.getByRole("link", { name: /^Export/ }).first().click();
   await expect(page.getByTestId("report-preview")).toBeVisible();
 
   // Vorschau laden (Default-Format PDF) -> strukturierter Inhalt + PDF-Hinweis.
