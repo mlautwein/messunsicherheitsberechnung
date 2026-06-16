@@ -43,6 +43,12 @@ export const de = {
     noResultHint: "Führe zuerst die Berechnung aus.",
     toCalculation: "Zur Berechnung",
   },
+  errorBoundary: {
+    title: "Etwas ist schiefgelaufen",
+    message:
+      "Diese Ansicht konnte nicht geladen werden. Lade die Anwendung neu, um fortzufahren. Zuletzt gespeicherte Projektdaten bleiben erhalten.",
+    reload: "Neu laden",
+  },
   nav: {
     dashboard: "Dashboard",
     projekt: "Projekt",
