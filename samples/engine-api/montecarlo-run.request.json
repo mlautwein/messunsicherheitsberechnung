@@ -1,0 +1,86 @@
+{
+  "project": {
+    "id": "a1b2c3d4-0003-4aaa-9bbb-0123456789ab",
+    "name": "Monte-Carlo Beispiel (additives Modell)",
+    "createdAt": "2026-06-16T00:00:00+00:00",
+    "modifiedAt": "2026-06-16T00:00:00+00:00",
+    "laboratory": "Beispiellabor",
+    "analyst": "AQS",
+    "calculationProfileId": "iso-11352-2025",
+    "methodKind": "GumMonteCarlo",
+    "method": {
+      "methodName": "Additives Messmodell y = a + b",
+      "parameter": "Analyt P",
+      "matrix": "Wasser",
+      "unit": "mg/L",
+      "uncertaintyMode": "Auto"
+    },
+    "precisionData": {
+      "mode": "Replicates",
+      "replicates": [10.0, 10.2, 9.8, 10.0],
+      "coversWholeAnalyticalProcess": true,
+      "unit": "mg/L"
+    },
+    "biasData": {
+      "mode": "None",
+      "correctionMode": "NoCorrection",
+      "references": [],
+      "unit": "mg/L"
+    },
+    "additionalComponents": [],
+    "measurementModel": {
+      "id": "mm-sum-mc",
+      "name": "Additives Modell",
+      "quantitySymbol": "y",
+      "quantityName": "Summe",
+      "outputUnit": "mg/L",
+      "equation": "y = a + b",
+      "inputQuantities": [
+        {
+          "id": "x-a",
+          "symbol": "a",
+          "name": "Komponente A",
+          "unit": "mg/L",
+          "estimate": 10.0,
+          "standardUncertainty": 4.0,
+          "uncertaintyType": "TypeB",
+          "distribution": "Normal",
+          "divisor": null,
+          "degreesOfFreedom": null,
+          "sensitivityCoefficient": null,
+          "source": "Synthetisch",
+          "description": "Erste additive Komponente."
+        },
+        {
+          "id": "x-b",
+          "symbol": "b",
+          "name": "Komponente B",
+          "unit": "mg/L",
+          "estimate": 20.0,
+          "standardUncertainty": 3.0,
+          "uncertaintyType": "TypeB",
+          "distribution": "Rectangular",
+          "divisor": null,
+          "degreesOfFreedom": null,
+          "sensitivityCoefficient": null,
+          "source": "Synthetisch",
+          "description": "Zweite additive Komponente."
+        }
+      ],
+      "correlations": [],
+      "monteCarloSettings": {
+        "runs": 100000,
+        "seed": 12345,
+        "coverageProbability": 0.95,
+        "intervalType": "Symmetric",
+        "convergenceTolerance": null,
+        "maxRuns": null
+      }
+    },
+    "resultContext": {
+      "measuredValue": 30.0,
+      "unit": "mg/L",
+      "decimalPlaces": 4
+    }
+  }
+}

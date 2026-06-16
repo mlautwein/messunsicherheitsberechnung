@@ -10,12 +10,14 @@ import {
   createEmptyMeasurementModel,
   isGumMethod,
   isGufMethod,
+  isMonteCarloMethod,
   isPassiveGumMethod,
 } from "../measurement-model";
 import { MethodKindSelect } from "./MethodKindSelect";
 import { GumPreparedBadge } from "./GumPreparedBadge";
 import { MeasurementModelEditor } from "./MeasurementModelEditor";
 import { GufEvaluatePanel } from "./GufEvaluatePanel";
+import { MonteCarloEvaluatePanel } from "./MonteCarloEvaluatePanel";
 
 /**
  * Orchestriert Methodenauswahl + passiven GUM-Messmodell-Editor (Welle 1).
@@ -70,8 +72,8 @@ export function MethodAndModelSection() {
 
       {isGumMethod(methodKind) ? (
         <>
-          {/* MonteCarlo/Hybrid bleiben passiv (Welle 2): Vorbereitungs-Hinweis.
-              GumGuf ist aktiv und zeigt stattdessen das GUF-Auswertungspanel. */}
+          {/* Hybrid bleibt passiv: Vorbereitungs-Hinweis. GumGuf (Welle 2) und
+              GumMonteCarlo (Welle 3) sind aktiv und zeigen ihr Auswertungspanel. */}
           {isPassiveGumMethod(methodKind) ? (
             <div
               role="note"
@@ -98,6 +100,10 @@ export function MethodAndModelSection() {
 
           {isGufMethod(methodKind) && project.measurementModel ? (
             <GufEvaluatePanel project={project} />
+          ) : null}
+
+          {isMonteCarloMethod(methodKind) && project.measurementModel ? (
+            <MonteCarloEvaluatePanel project={project} />
           ) : null}
         </>
       ) : null}

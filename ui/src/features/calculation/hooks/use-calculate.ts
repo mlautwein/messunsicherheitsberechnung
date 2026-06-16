@@ -10,21 +10,24 @@ import type { DescribeProfileResponse, UncertaintyProject } from "@/schemas";
 import { calculate, queryKeys } from "@/api";
 import { useCalculationStore } from "@/stores/calculation-store";
 import { useGumStore } from "@/stores/gum-store";
+import { useMonteCarloStore } from "@/stores/mc-store";
 import { useHistoryStore } from "@/stores/history-store";
 import { useProjectStore } from "@/stores/project-store";
 
 export function useCalculate() {
   const setResult = useCalculationStore((s) => s.setResult);
   const clearGum = useGumStore((s) => s.clear);
+  const clearMonteCarlo = useMonteCarloStore((s) => s.clear);
   const record = useHistoryStore((s) => s.record);
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (project: UncertaintyProject) => calculate(project),
     onSuccess: (res, project) => {
       setResult(res);
-      // Top-down ist jetzt die aktive Methode → ein evtl. GUF-Ergebnis raeumen,
-      // damit die Ergebnis-Rail nicht zwei Methoden vermischt.
+      // Top-down ist jetzt die aktive Methode → evtl. GUF-/Monte-Carlo-Ergebnis
+      // raeumen, damit die Ergebnis-Rail nicht mehrere Methoden vermischt.
       clearGum();
+      clearMonteCarlo();
       // Profil-Version best effort aus dem profiles:describe-Cache (rein
       // beschreibend; kein zusaetzlicher Engine-Aufruf im Erfolgspfad).
       const profileId = res.result.calculationProfileId;

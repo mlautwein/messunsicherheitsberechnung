@@ -28,20 +28,27 @@ export function isGumMethod(kind: MethodKind | null | undefined): boolean {
 }
 
 /**
- * GUF-Methode, deren Auswertung in Welle 2 aktiv ist (lineare Fortpflanzung).
- * Nur GumGuf rechnet; MonteCarlo/Hybrid bleiben passiv (Vorbereitung).
+ * GUF-Methode, deren Auswertung aktiv ist (lineare Fortpflanzung, Welle 2).
  */
 export function isGufMethod(kind: MethodKind | null | undefined): boolean {
   return kind === "GumGuf";
 }
 
 /**
- * Noch passive GUM-Methoden (Welle 2): MonteCarlo und Hybrid werden weiterhin
- * nur erfasst, nicht berechnet — der Vorbereitungs-Badge/Hinweis aus Welle 1
- * bleibt fuer sie gueltig.
+ * Monte-Carlo-Methode, deren Auswertung aktiv ist (Verteilungspropagation,
+ * Welle 3).
+ */
+export function isMonteCarloMethod(kind: MethodKind | null | undefined): boolean {
+  return kind === "GumMonteCarlo";
+}
+
+/**
+ * Noch passive GUM-Methode: Hybrid wird weiterhin nur erfasst, nicht berechnet —
+ * der Vorbereitungs-Badge/Hinweis bleibt dafuer gueltig. (GumGuf und
+ * GumMonteCarlo sind ab Welle 2/3 aktiv.)
  */
 export function isPassiveGumMethod(kind: MethodKind | null | undefined): boolean {
-  return kind === "GumMonteCarlo" || kind === "Hybrid";
+  return kind === "Hybrid";
 }
 
 /** Methoden, die Monte-Carlo-Einstellungen sinnvoll erfassen. */

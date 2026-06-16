@@ -26,6 +26,7 @@ export type EngineMethod =
   | "calculate"
   | "evaluate-curve"
   | "evaluate-gum"
+  | "run-montecarlo"
   | "explain"
   | "validate"
   | "load"
@@ -45,6 +46,7 @@ const METHODS: Record<EngineMethod, MethodSpec> = {
   calculate: { httpMethod: "POST", path: "/v1/calculate" },
   "evaluate-curve": { httpMethod: "POST", path: "/v1/uncertainty:evaluate-curve" },
   "evaluate-gum": { httpMethod: "POST", path: "/v1/gum:evaluate" },
+  "run-montecarlo": { httpMethod: "POST", path: "/v1/montecarlo:run" },
   explain: { httpMethod: "POST", path: "/v1/calculate:explain" },
   validate: { httpMethod: "POST", path: "/v1/validate" },
   load: { httpMethod: "POST", path: "/v1/projects:load" },

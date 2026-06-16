@@ -19,8 +19,9 @@ import { LazyBudgetChartWithFallback } from "@/components/charts/lazy";
 import { buildBudgetEntries, summarizeBudget } from "@/components/charts/budget-data";
 import { useCalculationStore } from "@/stores/calculation-store";
 import { useGumStore } from "@/stores/gum-store";
+import { useMonteCarloStore } from "@/stores/mc-store";
 import { useSettingsStore } from "@/stores/settings-store";
-import type { GumEvaluationResponse } from "@/schemas";
+import type { GumEvaluationResponse, MonteCarloRunResponse } from "@/schemas";
 import {
   useUiStore,
   effectiveCollapsed,
@@ -319,23 +320,30 @@ const MiniRail = memo(function MiniRail({
   const t = useT();
   const result = useCalculationStore((s) => s.result);
   const gum = useGumStore((s) => s.result);
+  const mc = useMonteCarloStore((s) => s.result);
   const locale = useSettingsStore((s) => s.locale);
   const prefs = useRoundingPreferences();
 
-  // GUF-Ergebnis hat Vorrang, wenn vorhanden (genau eine aktive Methode).
-  const expandedValue = gum?.expandedUncertainty ?? result?.result.expandedUncertainty;
-  const unit = gum?.measurand.unit ?? result?.result.unit ?? "";
+  // Genau eine aktive Methode: Monte-Carlo > GUF > Top-down.
+  const expandedValue =
+    mc?.expandedUncertainty ?? gum?.expandedUncertainty ?? result?.result.expandedUncertainty;
+  const unit = mc?.measurand.unit ?? gum?.measurand.unit ?? result?.result.unit ?? "";
   // Bewusst gekürzte ANZEIGE nur in der Mini-Leiste; der volle (zentral
   // gerundete) Wert steht in der ausgeklappten Rail und im title-Attribut
   // (docs/17 §2.3, docs/21).
   const compactValue =
     expandedValue != null ? formatNumber(expandedValue, locale, { maximumFractionDigits: 4 }) : null;
-  const fullValue = gum
-    ? formatNumber(gum.expandedUncertainty, locale, { maximumFractionDigits: 6 })
-    : result
-      ? formatMeasurement(result.result, prefs, locale).expandedUncertainty
-      : null;
-  const warningCount = gum ? gum.warnings.length : (result?.warnings.length ?? 0);
+  const fullValue =
+    mc || gum
+      ? formatNumber((mc ?? gum)!.expandedUncertainty, locale, { maximumFractionDigits: 6 })
+      : result
+        ? formatMeasurement(result.result, prefs, locale).expandedUncertainty
+        : null;
+  const warningCount = mc
+    ? mc.warnings.length
+    : gum
+      ? gum.warnings.length
+      : (result?.warnings.length ?? 0);
 
   return (
     <aside
@@ -379,6 +387,7 @@ function RailContent() {
   const t = useT();
   const result = useCalculationStore((s) => s.result);
   const gum = useGumStore((s) => s.result);
+  const mc = useMonteCarloStore((s) => s.result);
   const locale = useSettingsStore((s) => s.locale);
 
   const prefs = useRoundingPreferences();
@@ -395,7 +404,10 @@ function RailContent() {
     [result, prefs, locale],
   );
 
-  // GUF-Ergebnis hat Vorrang in der Rail (genau eine aktive Methode).
+  // Genau eine aktive Methode in der Rail: Monte-Carlo > GUF > Top-down.
+  if (mc) {
+    return <MonteCarloRailContent mc={mc} locale={locale} t={t} />;
+  }
   if (gum) {
     return <GufRailContent gum={gum} locale={locale} t={t} />;
   }
@@ -517,6 +529,51 @@ function GufRailContent({
         label={t.shell.warnings}
         value={String(gum.warnings.length)}
         tone={gum.warnings.length > 0 ? "warning" : "success"}
+      />
+    </div>
+  );
+}
+
+/**
+ * Kompakte Monte-Carlo-Zusammenfassung in der Ergebnis-Rail (Welle 3). Zeigt
+ * unuebersehbar die Methode (Badge „Monte-Carlo") — klar getrennt von Top-down,
+ * GUF und Hybrid — und die Engine-Kennzahlen; es wird nichts gerechnet.
+ */
+function MonteCarloRailContent({
+  mc,
+  locale,
+  t,
+}: {
+  mc: MonteCarloRunResponse;
+  locale: string;
+  t: Messages;
+}) {
+  const unit = mc.measurand.unit;
+  const fmt = (n: number, digits = 6) => formatNumber(n, locale, { maximumFractionDigits: digits });
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Badge variant="outline" className="w-fit">
+        {t.gum.mc.badge}
+      </Badge>
+      <MetricCard label={t.gum.mc.mean} value={fmt(mc.mean)} unit={unit} />
+      <MetricCard label={t.gum.mc.combined} value={fmt(mc.standardUncertainty)} unit={unit} />
+      <MetricCard
+        label={t.gum.mc.expanded}
+        value={fmt(mc.expandedUncertainty)}
+        unit={unit}
+        tone="info"
+      />
+      <MetricCard
+        label={t.gum.mc.interval95}
+        value={`[${fmt(mc.coverageInterval95.lower, 4)}, ${fmt(mc.coverageInterval95.upper, 4)}]`}
+        unit={unit}
+      />
+      <MetricCard label={t.gum.mc.sampleCount} value={String(mc.sampleCount)} />
+      <MetricCard
+        label={t.shell.warnings}
+        value={String(mc.warnings.length)}
+        tone={mc.warnings.length > 0 ? "warning" : "success"}
       />
     </div>
   );

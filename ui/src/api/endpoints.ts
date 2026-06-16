@@ -9,6 +9,7 @@ import type {
   EvaluateCurveRange,
   EvaluateCurveResponse,
   GumEvaluationResponse,
+  MonteCarloRunResponse,
   ExplainResponse,
   ValidateResponse,
   ExportReportResponse,
@@ -93,6 +94,19 @@ export function evaluateGum(
   opts?: RequestOptions,
 ): Promise<GumEvaluationResponse> {
   return request<GumEvaluationResponse>("evaluate-gum", { project }, opts);
+}
+
+/**
+ * montecarlo:run — Monte-Carlo-Auswertung (Verteilungspropagation, JCGM 101).
+ * Das Messmodell inkl. monteCarloSettings entstammt dem Projekt. Die Simulation
+ * laeuft vollstaendig serverseitig; die UI baut nur den Request und visualisiert
+ * die Antwort (inkl. fertigem Histogramm). Getrennt von TopDown und GUF.
+ */
+export function runMonteCarlo(
+  project: UncertaintyProject,
+  opts?: RequestOptions,
+): Promise<MonteCarloRunResponse> {
+  return request<MonteCarloRunResponse>("run-montecarlo", { project }, opts);
 }
 
 export function explain(

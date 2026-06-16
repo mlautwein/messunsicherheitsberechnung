@@ -976,6 +976,66 @@
         },
         "warnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } }
       }
+    },
+
+    "monteCarloHistogramBin": {
+      "type": "object",
+      "description": "Ein Histogramm-Balken [lowerBound, upperBound) der Monte-Carlo-Ausgabeverteilung. Vollstaendig serverseitig erzeugt; keine UI-Aggregation.",
+      "additionalProperties": false,
+      "required": ["lowerBound", "upperBound", "frequency"],
+      "properties": {
+        "lowerBound": { "type": "number" },
+        "upperBound": { "type": "number" },
+        "frequency": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "monteCarloCoverageInterval": {
+      "type": "object",
+      "description": "95-%-Ueberdeckungsintervall (probabilistisch symmetrisch: Quantile 2,5 % / 97,5 %).",
+      "additionalProperties": false,
+      "required": ["lower", "upper"],
+      "properties": {
+        "lower": { "type": "number" },
+        "upper": { "type": "number" }
+      }
+    },
+    "monteCarloRunResponse": {
+      "type": "object",
+      "description": "Antwort von montecarlo:run (Welle 3, JCGM 101): Verteilungspropagation durch das Messmodell. methodKind ist immer GumMonteCarlo. expandedUncertainty = halbe Breite des 95-%-Intervalls. Das Histogramm wird vollstaendig von der Engine geliefert (Default 50 Bins). Feste Stichprobenzahl, keine adaptive Konvergenz, keine Async-Jobs; Top-down- und GUF-Berechnung bleiben unveraendert.",
+      "additionalProperties": false,
+      "required": [
+        "methodKind",
+        "measurand",
+        "mean",
+        "standardUncertainty",
+        "expandedUncertainty",
+        "coverageInterval95",
+        "quantile2_5",
+        "quantile97_5",
+        "sampleCount",
+        "seed",
+        "equation",
+        "histogram",
+        "warnings"
+      ],
+      "properties": {
+        "methodKind": { "const": "GumMonteCarlo" },
+        "measurand": { "$ref": "#/$defs/gumMeasurand" },
+        "mean": { "type": "number" },
+        "standardUncertainty": { "type": "number" },
+        "expandedUncertainty": { "type": "number" },
+        "coverageInterval95": { "$ref": "#/$defs/monteCarloCoverageInterval" },
+        "quantile2_5": { "type": "number" },
+        "quantile97_5": { "type": "number" },
+        "sampleCount": { "type": "integer", "minimum": 1 },
+        "seed": { "type": "integer" },
+        "equation": { "type": "string" },
+        "histogram": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/monteCarloHistogramBin" }
+        },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } }
+      }
     }
   }
 }
