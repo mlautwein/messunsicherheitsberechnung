@@ -42,6 +42,12 @@ export const en: Messages = {
     noResultHint: "Run the calculation first.",
     toCalculation: "Go to calculation",
   },
+  errorBoundary: {
+    title: "Something went wrong",
+    message:
+      "This view failed to load. Reload the application to continue. Your last saved project data is preserved.",
+    reload: "Reload",
+  },
   nav: {
     dashboard: "Dashboard",
     projekt: "Project",

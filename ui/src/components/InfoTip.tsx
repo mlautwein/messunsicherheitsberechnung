@@ -51,7 +51,6 @@ export function InfoTip({
         type="button"
         aria-label={label}
         title={label}
-        aria-haspopup="dialog"
         aria-controls={id}
         aria-expanded={open}
         aria-describedby={open ? id : undefined}

@@ -156,7 +156,6 @@ export function ResultRail() {
           id="result-rail-overlay"
           ref={overlayRef}
           role="dialog"
-          aria-modal="true"
           aria-label={t.shell.resultRailLabel}
           tabIndex={-1}
           className="fixed inset-y-14 right-14 z-40 flex w-80 flex-col border border-border bg-background shadow-xl outline-none"

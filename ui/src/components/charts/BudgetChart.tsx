@@ -8,14 +8,20 @@
 import { memo, useId, useMemo } from "react";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useT } from "@/shared/i18n";
+import { chartPalette } from "@/design-system/tokens";
 import type { BudgetEntry } from "./budget-data";
 export { buildBudgetEntries, summarizeBudget, type BudgetEntry } from "./budget-data";
 
+/**
+ * Severity-unabhängige Datenpalette je Komponentenkategorie (docs/22, B1):
+ * bewusst NICHT die Warnfarbe für „Bias", damit eine Datenkategorie nicht wie
+ * ein Problem aussieht.
+ */
 function categoryColor(category: string): string {
-  if (category === "precision") return "hsl(var(--primary))";
-  if (category === "bias") return "hsl(var(--warning))";
-  if (category === "additional") return "hsl(var(--info))";
-  return "hsl(var(--muted-foreground))";
+  if (category === "precision") return chartPalette.precision;
+  if (category === "bias") return chartPalette.bias;
+  if (category === "additional") return chartPalette.additional;
+  return chartPalette.muted;
 }
 
 export const BudgetChart = memo(function BudgetChart({
