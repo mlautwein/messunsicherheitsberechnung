@@ -22,8 +22,13 @@ test("Exportvorschau: Demo -> Berechnung -> Vorschau (PDF/JSON/CSV)", async ({ p
   const rail = page.getByRole("complementary", { name: "Ergebnisübersicht" });
   await expect(rail.getByText("Erweiterte Unsicherheit")).toBeVisible({ timeout: 15_000 });
 
-  // Zum Export.
-  await page.getByRole("link", { name: /^Export/ }).click();
+  // Zum Export — über die Hauptnavigation (eindeutig; ein „Export"-Eintrag),
+  // statt eines ungescopten /^Export/-Locators, der auf Dashboard-Flächen
+  // (Checklisten-Schritt, Schnellaktion) mehrdeutig wird.
+  await page
+    .getByRole("navigation", { name: "Hauptnavigation" })
+    .getByRole("link", { name: /^Export/ })
+    .click();
   await expect(page.getByTestId("report-preview")).toBeVisible();
 
   // Vorschau laden (Default-Format PDF) -> strukturierter Inhalt + PDF-Hinweis.
