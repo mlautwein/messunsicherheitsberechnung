@@ -78,6 +78,10 @@ describe("Dashboard als Kommandozentrale (docs/17 §9)", () => {
     expect(screen.getAllByText(`${de.methodKind.label}: ${de.methodKind.values.TopDown}`).length).toBeGreaterThan(0);
     expect(screen.getAllByText(de.shell.syntheticBadge).length).toBeGreaterThan(0);
     expect(screen.getByTestId("project-checklist")).toBeInTheDocument();
+    // A1 (docs/22): mit Projekt übernimmt die Checkliste die Führung; das
+    // Onboarding (eigene Fortschrittszahl) wird ausgeblendet → keine doppelte
+    // Fortschrittsdarstellung.
+    expect(screen.queryByTestId("onboarding-card-system")).not.toBeInTheDocument();
     expect(screen.getByTestId("next-step-card")).toHaveTextContent(de.nextStep.berechnung);
     expect(screen.getByTestId("dashboard-status")).toHaveTextContent("5/7");
     expect(screen.getByTestId("dashboard-recommendations")).toHaveTextContent(de.nextStep.berechnung);

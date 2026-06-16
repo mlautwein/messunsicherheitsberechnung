@@ -95,9 +95,10 @@
     --chart-tertiary: 262 42% 50%;
     --chart-muted: 215 14% 48%;
     --chart-precision: 214 60% 38%;
-    --chart-bias: 35 92% 45%;
+    /* Bias bewusst als eigene Datenfarbe (Violett), NICHT die Warn-Amber (docs/22, B1). */
+    --chart-bias: 262 42% 50%;
     --chart-additional: 183 54% 35%;
-    --chart-validation: 262 42% 50%;
+    --chart-validation: 291 46% 48%;
 
     --radius: 0.5rem;
   }
@@ -155,9 +156,10 @@
     --chart-tertiary: 262 58% 68%;
     --chart-muted: 215 16% 66%;
     --chart-precision: 213 70% 62%;
-    --chart-bias: 38 92% 58%;
+    /* Bias als eigene Datenfarbe (Violett), nicht Warn-Amber (docs/22, B1). */
+    --chart-bias: 262 58% 68%;
     --chart-additional: 184 58% 54%;
-    --chart-validation: 262 58% 68%;
+    --chart-validation: 291 56% 70%;
   }
 }
 
@@ -177,6 +179,18 @@
   /* Tabellarische Ziffern fuer ausgerichtete Messwerte. */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Bewegung reduzieren (docs/22, D3): respektiert die Systemeinstellung. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 

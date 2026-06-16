@@ -201,7 +201,10 @@ export function DashboardPage() {
         ) : undefined
       }
     >
-      <OnboardingCardSystem />
+      {/* Onboarding nur ohne Projekt: mit Projekt übernehmen Checkliste + Nächster
+          Schritt die Workflow-Führung; so gibt es nur EINE Fortschrittsdarstellung
+          (docs/22, A1 — vorher konkurrierten „2 von 6" und „5/7"). */}
+      {!project ? <OnboardingCardSystem /> : null}
 
       <WorkspaceCard />
 
@@ -211,7 +214,7 @@ export function DashboardPage() {
         <h2 id="dashboard-status" className="text-sm font-semibold">
           {t.dashboard.projectStatusSection}
         </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <MetricCard
             label={t.dashboard.engineStatus}
             value={connection[state].label}

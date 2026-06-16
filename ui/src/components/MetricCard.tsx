@@ -57,7 +57,7 @@ export function MetricCard({
   return (
     <Card className={cn(tone !== "default" && "border-l-4", toneRing[tone], className)}>
       <CardHeader className="pb-1">
-        <CardTitle className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <CardTitle className="break-words text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {label}
         </CardTitle>
       </CardHeader>
