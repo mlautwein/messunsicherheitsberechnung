@@ -72,6 +72,19 @@ describe("Engine codegen contract", () => {
     expect(generatedTypes).toContain("varianceSharePercent: number;");
   });
 
+  it("enthaelt die Monte-Carlo-Antworttypen (Welle 3) aus dem Schema", () => {
+    expect(generatedTypes).toContain("export interface MonteCarloRunResponse {");
+    expect(generatedTypes).toContain("export interface MonteCarloHistogramBin {");
+    expect(generatedTypes).toContain("export interface MonteCarloCoverageInterval {");
+    // methodKind ist auf den Literaltyp "GumMonteCarlo" festgelegt (const im Schema).
+    expect(generatedTypes).toContain('methodKind: "GumMonteCarlo";');
+    expect(generatedTypes).toContain("coverageInterval95: MonteCarloCoverageInterval;");
+    expect(generatedTypes).toContain("histogram: MonteCarloHistogramBin[];");
+    expect(generatedTypes).toContain("quantile2_5: number;");
+    expect(generatedTypes).toContain("quantile97_5: number;");
+    expect(generatedTypes).toContain("sampleCount: number;");
+  });
+
   it("enthaelt die additiven profiles:describe-GUM-Metadaten aus dem Schema", () => {
     expect(generatedTypes).toContain("supportedMethodKinds: MethodKind[];");
     expect(generatedTypes).toContain("supportedDistributions: string[];");

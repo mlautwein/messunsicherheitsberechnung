@@ -209,18 +209,18 @@ describe("MethodAndModelSection (passiv)", () => {
     expect(screen.queryByText(de.gum.model.title)).not.toBeInTheDocument();
   });
 
-  it("bereitet beim Wechsel auf eine passive GUM-Methode (Monte-Carlo) ein Messmodell vor und zeigt den 'noch nicht aktiv'-Hinweis", () => {
-    // Monte-Carlo bleibt in Welle 2 passiv: Vorbereitungs-Badge + Hinweis bleiben.
+  it("bereitet beim Wechsel auf eine passive GUM-Methode (Hybrid) ein Messmodell vor und zeigt den 'noch nicht aktiv'-Hinweis", () => {
+    // Hybrid bleibt passiv: Vorbereitungs-Badge + Hinweis bleiben. (GumGuf/MonteCarlo aktiv.)
     useProjectStore.getState().setProject(baseProject("TopDown"));
     render(<MethodAndModelSection />);
 
     fireEvent.change(screen.getByLabelText(de.gum.methodSection.label), {
-      target: { value: "GumMonteCarlo" },
+      target: { value: "Hybrid" },
     });
 
     // Datenmodell wurde additiv vorbereitet ...
     const project = useProjectStore.getState().project;
-    expect(project?.methodKind).toBe("GumMonteCarlo");
+    expect(project?.methodKind).toBe("Hybrid");
     expect(project?.measurementModel).toBeTruthy();
     expect(useProjectStore.getState().isDirty).toBe(true);
 

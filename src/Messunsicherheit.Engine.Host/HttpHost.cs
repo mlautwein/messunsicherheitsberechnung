@@ -126,6 +126,17 @@ public static class HttpHost
             });
         });
 
+        app.MapPost("/v1/montecarlo:run", async (HttpContext ctx, EngineService engine) =>
+        {
+            await RunAsync(ctx, async () =>
+            {
+                var request = await ReadJsonAsync<MonteCarloRunRequest>(ctx, ctx.RequestAborted)
+                    ?? throw new ArgumentException("Body ist erforderlich (MonteCarloRunRequest).");
+                var evaluation = engine.RunMonteCarlo(request.Project);
+                return EngineResponse<MonteCarloRunResponse>.Ok(ToMonteCarloResponse(evaluation));
+            });
+        });
+
         app.MapPost("/v1/profiles:describe", async (HttpContext ctx, EngineService engine) =>
         {
             await RunAsync(ctx, async () =>
@@ -248,6 +259,28 @@ public static class HttpHost
                 .ToList(),
             evaluation.Warnings);
 
+    private static MonteCarloRunResponse ToMonteCarloResponse(Messunsicherheit.Application.Gum.MonteCarloEvaluation evaluation) =>
+        new(
+            Messunsicherheit.Domain.Models.UncertaintyMethodKind.GumMonteCarlo,
+            new GumMeasurandDto(
+                evaluation.Measurand.Symbol,
+                evaluation.Measurand.Name,
+                evaluation.Measurand.Unit,
+                evaluation.Measurand.Value),
+            evaluation.Mean,
+            evaluation.StandardUncertainty,
+            evaluation.ExpandedUncertainty,
+            new MonteCarloCoverageIntervalDto(evaluation.CoverageInterval95.Lower, evaluation.CoverageInterval95.Upper),
+            evaluation.Quantile2_5,
+            evaluation.Quantile97_5,
+            evaluation.SampleCount,
+            evaluation.Seed,
+            evaluation.Equation,
+            evaluation.Histogram
+                .Select(b => new MonteCarloHistogramBinDto(b.LowerBound, b.UpperBound, b.Frequency))
+                .ToList(),
+            evaluation.Warnings);
+
     private static EvaluateCurveResponse ToCurveResponse(Messunsicherheit.Application.Analysis.UncertaintyCurveResult curve) =>
         new(
             curve.ProfileId,
@@ -345,6 +378,11 @@ public static class HttpHost
         catch (JsonException ex)
         {
             await WriteErrorAsync(ctx, HttpStatusCode.BadRequest, EngineErrorCodes.RequestInvalidJson, ex.Message);
+        }
+        catch (Messunsicherheit.Domain.Gum.MonteCarloException ex)
+        {
+            // Monte Carlo (Welle 3): punktierter Code (mc.*) unveraendert weitergeben.
+            await WriteErrorAsync(ctx, HttpStatusCode.UnprocessableEntity, ex.Code, ex.Message);
         }
         catch (Messunsicherheit.Domain.Gum.GumModelException ex)
         {

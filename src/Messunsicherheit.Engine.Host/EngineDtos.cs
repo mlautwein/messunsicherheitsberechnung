@@ -265,6 +265,44 @@ public sealed record GumEvaluateResponse(
     IReadOnlyList<GumBudgetEntryDto> UncertaintyBudget,
     IReadOnlyList<DomainWarning> Warnings);
 
+// --- Monte Carlo (Welle 3): Verteilungspropagation (JCGM 101) ---
+
+/// <summary>
+/// Request fuer <c>montecarlo:run</c> (additiv). Das Messmodell inkl.
+/// <c>monteCarloSettings</c> wird dem Projekt entnommen; keine weiteren
+/// Pflichtparameter. Loest ausschliesslich die Monte-Carlo-Simulation aus;
+/// Top-down- und GUF-Berechnung bleiben unberuehrt.
+/// </summary>
+public sealed record MonteCarloRunRequest(UncertaintyProject Project);
+
+/// <summary>Ein Histogramm-Balken [LowerBound, UpperBound) der Ausgabeverteilung.</summary>
+public sealed record MonteCarloHistogramBinDto(double LowerBound, double UpperBound, int Frequency);
+
+/// <summary>95-%-Ueberdeckungsintervall (Quantile 2,5 % / 97,5 %).</summary>
+public sealed record MonteCarloCoverageIntervalDto(double Lower, double Upper);
+
+/// <summary>
+/// Antwort von <c>montecarlo:run</c> (Welle 3, JCGM 101). <c>MethodKind</c> ist
+/// immer <c>GumMonteCarlo</c>. Erweiterte Unsicherheit = halbe Breite des
+/// 95-%-Intervalls. Das Histogramm wird vollstaendig serverseitig geliefert
+/// (Default 50 Bins); die UI aggregiert nicht. Feste Stichprobenzahl, KEINE
+/// adaptive Konvergenz, KEINE Async-Jobs.
+/// </summary>
+public sealed record MonteCarloRunResponse(
+    UncertaintyMethodKind MethodKind,
+    GumMeasurandDto Measurand,
+    double Mean,
+    double StandardUncertainty,
+    double ExpandedUncertainty,
+    MonteCarloCoverageIntervalDto CoverageInterval95,
+    double Quantile2_5,
+    double Quantile97_5,
+    int SampleCount,
+    long Seed,
+    string Equation,
+    IReadOnlyList<MonteCarloHistogramBinDto> Histogram,
+    IReadOnlyList<DomainWarning> Warnings);
+
 public sealed record RenderReportRequest(UncertaintyProject Project, string Format, string? Variant = null);
 
 public sealed record RenderReportResponse(
@@ -344,10 +382,11 @@ internal static class EngineServiceResponse
     {
         var code = ex switch
         {
-            // GUM/GUF (Welle 2): die punktierten Codes der Modell-/Ausdrucksfehler
-            // werden unveraendert durchgereicht.
+            // GUM/GUF (Welle 2) + Monte Carlo (Welle 3): die punktierten Codes der
+            // Modell-/Ausdrucks-/Simulationsfehler werden unveraendert durchgereicht.
             GumExpressionException g => g.Code,
             GumModelException m => m.Code,
+            MonteCarloException mc => mc.Code,
             ProjectNotFoundException => EngineErrorCodes.ProjectNotFound,
             ExportDirectoryNotFoundException => EngineErrorCodes.ExportDirInvalid,
             ArgumentException => EngineErrorCodes.RequestInvalidJson,

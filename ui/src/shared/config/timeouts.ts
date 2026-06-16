@@ -13,6 +13,8 @@ export const ENGINE_TIMEOUTS: Record<EngineMethod, number> = {
   "evaluate-curve": 30_000,
   // GUF (lineare Fortpflanzung) ist guenstig — wie calculate.
   "evaluate-gum": 10_000,
+  // Monte Carlo (feste Stichprobenzahl, serverseitig) braucht mehr Zeit.
+  "run-montecarlo": 60_000,
   explain: 10_000,
   validate: 30_000,
   load: 10_000,

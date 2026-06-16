@@ -9,6 +9,12 @@ export const LazyUncertaintyCurveChart = lazy(() =>
   import("./UncertaintyCurveChart").then((module) => ({ default: module.UncertaintyCurveChart })),
 );
 
+export const LazyMonteCarloHistogramChart = lazy(() =>
+  import("./MonteCarloHistogramChart").then((module) => ({
+    default: module.MonteCarloHistogramChart,
+  })),
+);
+
 export const LazyHistoryTrendChart = lazy(() =>
   import("./HistoryTrendChart").then((module) => ({ default: module.HistoryTrendChart })),
 );

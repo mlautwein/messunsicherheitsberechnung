@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "engine": {
+    "name": "Messunsicherheit",
+    "version": "1.0.0"
+  },
+  "result": {
+    "methodKind": "GumMonteCarlo",
+    "measurand": {
+      "symbol": "y",
+      "name": "Summe",
+      "unit": "mg/L",
+      "value": 30.0
+    },
+    "mean": 30.0,
+    "standardUncertainty": 5.0,
+    "expandedUncertainty": 9.8,
+    "coverageInterval95": {
+      "lower": 20.2,
+      "upper": 39.8
+    },
+    "quantile2_5": 20.2,
+    "quantile97_5": 39.8,
+    "sampleCount": 100000,
+    "seed": 12345,
+    "equation": "a + b",
+    "histogram": [
+      { "lowerBound": 8.0, "upperBound": 18.7, "frequency": 2280 },
+      { "lowerBound": 18.7, "upperBound": 29.3, "frequency": 47720 },
+      { "lowerBound": 29.3, "upperBound": 40.0, "frequency": 47720 },
+      { "lowerBound": 40.0, "upperBound": 52.0, "frequency": 2280 }
+    ],
+    "warnings": [
+      {
+        "code": "mc.fixed-sample-count",
+        "severity": "Info",
+        "message": "Feste Stichprobenzahl 100000 (JCGM 101, keine adaptive Konvergenz in dieser Stufe). 95-%-Ueberdeckungsintervall probabilistisch symmetrisch (Quantile 2,5 % / 97,5 %)."
+      }
+    ]
+  },
+  "error": null
+}

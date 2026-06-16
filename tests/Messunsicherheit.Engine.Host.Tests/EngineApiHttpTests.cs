@@ -128,6 +128,59 @@ public sealed class EngineApiHttpTests : IClassFixture<EngineHttpFixture>
     }
 
     [Fact]
+    public async Task MonteCarloRun_Contract()
+    {
+        var (status, body, raw) = await PostAsync("/v1/montecarlo:run", ReadSample("montecarlo-run.request.json"));
+        AssertOk(status, body);
+        AssertSchema(raw, "montecarlo-run.response.schema.json");
+
+        var result = body!["result"]!;
+        Assert.Equal("GumMonteCarlo", result["methodKind"]!.GetValue<string>());
+        var sampleCount = result["sampleCount"]!.GetValue<int>();
+        Assert.Equal(100000, sampleCount);
+
+        // Histogramm-Summe == Stichprobenzahl (vollstaendig serverseitig erzeugt).
+        var histogram = result["histogram"]!.AsArray();
+        Assert.Equal(50, histogram.Count);
+        var sum = histogram.Sum(b => b!["frequency"]!.GetValue<int>());
+        Assert.Equal(sampleCount, sum);
+
+        // Quantile sortiert; Mittelwert ~ 30 (additives Modell y = a + b).
+        Assert.True(result["quantile2_5"]!.GetValue<double>() < result["quantile97_5"]!.GetValue<double>());
+        Assert.InRange(result["mean"]!.GetValue<double>(), 29.0, 31.0);
+    }
+
+    [Fact]
+    public async Task MonteCarloRun_Deterministic_SameSeedSameMean()
+    {
+        var sample = ReadSample("montecarlo-run.request.json");
+        var (_, first, _) = await PostAsync("/v1/montecarlo:run", sample);
+        var (_, second, _) = await PostAsync("/v1/montecarlo:run", sample);
+        Assert.Equal(
+            first!["result"]!["mean"]!.GetValue<double>(),
+            second!["result"]!["mean"]!.GetValue<double>());
+        Assert.Equal(
+            first["result"]!["standardUncertainty"]!.GetValue<double>(),
+            second["result"]!["standardUncertainty"]!.GetValue<double>());
+    }
+
+    [Fact]
+    public async Task MonteCarloRun_UnsupportedDistribution_ReturnsError()
+    {
+        var root = JsonNode.Parse(ReadSample("montecarlo-run.request.json"))!.AsObject();
+        root["project"]!["measurementModel"]!["inputQuantities"]![0]!["distribution"] = "Empirical";
+        var (status, body, _) = await PostAsync("/v1/montecarlo:run", root.ToJsonString());
+        AssertError(status, body, HttpStatusCode.UnprocessableEntity, "mc.distribution.unsupported");
+    }
+
+    [Fact]
+    public async Task MonteCarloRun_WithoutMeasurementModel_ReturnsMissingEquation()
+    {
+        var (status, body, _) = await PostAsync("/v1/montecarlo:run", ReadSample("calculate.request.json"));
+        AssertError(status, body, HttpStatusCode.UnprocessableEntity, "mc.model.missing_equation");
+    }
+
+    [Fact]
     public async Task EvaluateCurve_Contract()
     {
         var (status, body, raw) = await PostAsync("/v1/uncertainty:evaluate-curve", ReadSample("uncertainty-curve.request.json"));

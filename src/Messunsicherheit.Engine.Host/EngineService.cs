@@ -31,6 +31,7 @@ public sealed class EngineService
     private readonly Lazy<CalculateUncertaintyUseCase> _calculate;
     private readonly Lazy<EvaluateUncertaintyCurveUseCase> _evaluateCurve;
     private readonly Lazy<EvaluateGumUncertaintyUseCase> _evaluateGum;
+    private readonly Lazy<RunMonteCarloUseCase> _runMonteCarlo;
     private readonly Lazy<ValidationRunner> _validationRunner;
     private readonly Lazy<ReferenceValidationRepository> _referenceRepository;
     private readonly Lazy<ReferenceValidationRunner> _referenceRunner;
@@ -46,6 +47,7 @@ public sealed class EngineService
         _calculate = new Lazy<CalculateUncertaintyUseCase>(() => new CalculateUncertaintyUseCase(_profiles.Value, _calculator.Value));
         _evaluateCurve = new Lazy<EvaluateUncertaintyCurveUseCase>(() => new EvaluateUncertaintyCurveUseCase(_profiles.Value, _calculator.Value));
         _evaluateGum = new Lazy<EvaluateGumUncertaintyUseCase>(() => new EvaluateGumUncertaintyUseCase());
+        _runMonteCarlo = new Lazy<RunMonteCarloUseCase>(() => new RunMonteCarloUseCase());
         _validationRunner = new Lazy<ValidationRunner>(() => new ValidationRunner(_calculate.Value));
         _referenceRepository = new Lazy<ReferenceValidationRepository>(() => new ReferenceValidationRepository());
         _referenceRunner = new Lazy<ReferenceValidationRunner>(() => new ReferenceValidationRunner(_validationRunner.Value));
@@ -97,6 +99,20 @@ public sealed class EngineService
     {
         ArgumentNullException.ThrowIfNull(project);
         return _evaluateGum.Value.Execute(project);
+    }
+
+    /// <summary>
+    /// Monte-Carlo-Auswertung (Endpunkt <c>montecarlo:run</c>, Welle 3, JCGM 101):
+    /// Verteilungspropagation durch das <c>project.measurementModel</c>. Voellig
+    /// getrennt von Top-down (<c>calculate</c>) und GUF (<c>gum:evaluate</c>), die
+    /// unveraendert bleiben. Synchron mit fester Stichprobenzahl (kein Async-Job).
+    /// Modell-/Verteilungs-/Ausfuehrungsfehler werden als
+    /// <see cref="Messunsicherheit.Domain.Gum.MonteCarloException"/> geworfen.
+    /// </summary>
+    public MonteCarloEvaluation RunMonteCarlo(UncertaintyProject project)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        return _runMonteCarlo.Value.Execute(project);
     }
 
     /// <summary>

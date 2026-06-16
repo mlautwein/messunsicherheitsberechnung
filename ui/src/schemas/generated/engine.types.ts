@@ -856,3 +856,45 @@ export interface GumEvaluationResponse {
   uncertaintyBudget: GumBudgetEntry[];
   warnings: DomainWarning[];
 }
+/**
+ * Ein Histogramm-Balken [lowerBound, upperBound) der Monte-Carlo-Ausgabeverteilung. Vollstaendig serverseitig erzeugt; keine UI-Aggregation.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "monteCarloHistogramBin".
+ */
+export interface MonteCarloHistogramBin {
+  lowerBound: number;
+  upperBound: number;
+  frequency: number;
+}
+/**
+ * 95-%-Ueberdeckungsintervall (probabilistisch symmetrisch: Quantile 2,5 % / 97,5 %).
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "monteCarloCoverageInterval".
+ */
+export interface MonteCarloCoverageInterval {
+  lower: number;
+  upper: number;
+}
+/**
+ * Antwort von montecarlo:run (Welle 3, JCGM 101): Verteilungspropagation durch das Messmodell. methodKind ist immer GumMonteCarlo. expandedUncertainty = halbe Breite des 95-%-Intervalls. Das Histogramm wird vollstaendig von der Engine geliefert (Default 50 Bins). Feste Stichprobenzahl, keine adaptive Konvergenz, keine Async-Jobs; Top-down- und GUF-Berechnung bleiben unveraendert.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "monteCarloRunResponse".
+ */
+export interface MonteCarloRunResponse {
+  methodKind: "GumMonteCarlo";
+  measurand: GumMeasurand;
+  mean: number;
+  standardUncertainty: number;
+  expandedUncertainty: number;
+  coverageInterval95: MonteCarloCoverageInterval;
+  quantile2_5: number;
+  quantile97_5: number;
+  sampleCount: number;
+  seed: number;
+  equation: string;
+  histogram: MonteCarloHistogramBin[];
+  warnings: DomainWarning[];
+}
