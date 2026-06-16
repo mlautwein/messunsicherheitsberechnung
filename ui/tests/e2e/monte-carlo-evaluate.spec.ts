@@ -43,10 +43,13 @@ test("Monte-Carlo-Messmodell erfassen -> Simulation starten -> Ergebnis, Interva
   await page.getByRole("button", { name: "Monte-Carlo starten" }).click();
 
   // 5. Ergebnis, 95-%-Intervall und Histogramm erscheinen (Werte aus der Engine).
+  // Auf den Hauptinhalt scopen: dieselben Labels erscheinen zusätzlich in der
+  // Ergebnis-Rail (complementary), was sonst eine Strict-Mode-Kollision gibt.
+  const main = page.getByRole("main");
   await expect(page.getByTestId("mc-histogram")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("95-%-Überdeckungsintervall")).toBeVisible();
-  await expect(page.getByText("Mittelwert")).toBeVisible();
+  await expect(main.getByText("95-%-Überdeckungsintervall")).toBeVisible();
+  await expect(main.getByText("Mittelwert")).toBeVisible();
 
-  // Methode unübersehbar als Monte-Carlo gekennzeichnet.
+  // Methode unübersehbar als Monte-Carlo gekennzeichnet (Panel + Rail).
   await expect(page.getByText("Monte-Carlo").first()).toBeVisible();
 });
