@@ -26,7 +26,7 @@ auditierbar und reproduzierbar**.
 1. **Metrologische Korrektheit zuerst.** Jede Zahl trägt Einheit, Unsicherheit
    und Herkunft. Es gibt keine „nackten" Messwerte.
 2. **Rückverfolgbarkeit ist Architektur, kein Feature.** Audit-Trail,
-   Versionierung und Provenienz sind Querschnitts­fundamente (§9), nicht ein
+   Versionierung und Provenienz sind Querschnitts­fundamente (§10), nicht ein
    späteres Modul.
 3. **Reproduzierbarkeit.** Berechnungen sind deterministisch (z. B. MC mit
    dokumentiertem Seed); ein Ergebnis ist aus Eingaben + Methodenversion exakt
@@ -40,7 +40,7 @@ auditierbar und reproduzierbar**.
 7. **Bounded Contexts vor Datenbanktabellen.** Fachliche Domänen kapseln ihre
    Modelle; Wiederverwendung läuft über einen schmalen **gemeinsamen Kern**
    (§6), nicht über ein globales Schema.
-8. **Vom Einzelplatz zur Enterprise-Plattform** ohne fachlichen Bruch (§8/§10).
+8. **Vom Einzelplatz zur Enterprise-Plattform** ohne fachlichen Bruch (§9/§11).
 
 ---
 
@@ -182,7 +182,7 @@ graph TD
 Wichtig: Beziehungen sind **versionsbewusst** — ein Projekt verweist auf
 *Verfahren v3*, eine Messung auf *Kalibrierung gültig am Messtag*, ein Bericht
 auf *exakt jene Datenversionen*. Spätere Änderungen brechen historische Berichte
-nicht (§9).
+nicht (§10).
 
 ---
 
@@ -202,9 +202,9 @@ Architektur­entscheidung.
 | **TraceabilityLink** (rückführende Referenz auf Normal/RM/Stelle) | Rückführungskette | D4, D6 |
 | **MethodReference ⟨VerfahrensID, Version, Norm/Jahr⟩** | Welche Methode/Version galt | D2, D3, D6 |
 | **AcceptanceCriterion / DecisionRule** | Bewertung „bestanden/konform" + Risiko | D2, D5, D6 |
-| **AuditEnvelope ⟨wer, wann, was, vorher/nachher, Grund⟩** | Append-only Trail | alle Aggregate (§9) |
+| **AuditEnvelope ⟨wer, wann, was, vorher/nachher, Grund⟩** | Append-only Trail | alle Aggregate (§10) |
 | **RecordVersion / Validity ⟨gültig-von/bis, Status⟩** | Versionierung & zeitliche Gültigkeit | alle |
-| **Identity / TenantRef** | Mandant + Zugriff | alle (§8) |
+| **Identity / TenantRef** | Mandant + Zugriff | alle (§9) |
 | **Document ⟨Inhalt, Format, Signatur, Hash⟩** | Berichte/Scheine/Anhänge | D6, D7 |
 
 Designregel: Aggregate der Fachdomänen *referenzieren* den Kern und *komponieren*
@@ -242,7 +242,194 @@ Codegen-getriebene Typen UI↔Engine (vorhanden) als Vorbild für alle Module.
 
 ---
 
-## 8. Multi-User- & Enterprise-Fähigkeit (von Beginn an vorgesehen)
+## 8. Modularitätsstrategie & Evolvierbarkeit (verbindlich)
+
+> **Verbindliche Architekturregel — kein optionales Ziel.** Die Plattform *ist*
+> ein langfristig erweiterbares Modulsystem. Neue Fachgebiete (SPC, MSA,
+> Ringversuche, Kalibrierung, CRM-/Referenzmaterial-Verwaltung,
+> Risikomanagement, Kundenmanagement, LIMS-Funktionen …) werden als **Module**
+> ergänzt, **ohne dass bestehende Module grundlegend umgebaut** werden müssen.
+
+### 8.1 Warum Modularität für akkreditierte Laborsoftware essenziell ist
+- Fachgebiete wachsen über Jahre **unterschiedlich schnell und unabhängig**;
+  ein Monolith würde jede Erweiterung zum Plattform-Risiko machen.
+- Akkreditierung verlangt **einzeln validierbare, versionierbare, unverändert
+  nachweisbare** Bausteine — ein Modul muss isoliert validiert und auditiert
+  werden können.
+- **Norm-/Verfahrensrevisionen** treffen einzelne Fachgebiete; Änderungen müssen
+  lokal bleiben, ohne Re-Validierung der gesamten Plattform.
+- Labore brauchen **unterschiedliche Funktionsumfänge** → Module müssen
+  freischaltbar sein, ohne Code-Forks oder Sonderversionen.
+
+### 8.2 Core-Plattform vs. Fachmodule (strikte Trennung)
+- **Core-Plattform** (klein, stabil, langlebig): Metrology Kernel (§6),
+  Identität/Mandant, Audit/Versionierung (§10), Modul-Registry & Verträge,
+  Workspace/Navigation, Reporting-**Rahmen**. Der Core kennt **keine** Fachdomäne.
+- **Fachmodule** (austauschbar, versioniert): kapseln je einen Bounded Context
+  (§3) und komponieren den Kern.
+- **Abhängigkeitsrichtung:** Fachmodul → Core. **Verboten:** Core → Fachmodul,
+  direkte Modul-zu-Modul-Modellabhängigkeit, Zyklen.
+
+### 8.3 Pflicht-, optionale und zukünftige Module
+| Klasse | Bedeutung | Beispiele |
+| --- | --- | --- |
+| **Pflicht** (Core-nah) | ohne sie kein konformer Betrieb | Organisation/Stammdaten, Methoden/Verfahren + Validierung, Messung & Auswertung (Unsicherheit, vorhanden), Governance, Reporting-Rahmen |
+| **Optional** (freischaltbar) | je Laborbedarf | SPC, MSA, Ringversuch/PT, Kalibrierverwaltung, Referenzmaterial/CRM-Verwaltung, Risikomanagement, Kundenmanagement |
+| **Zukünftig** (vorgesehene Slots) | noch nicht spezifiziert, aber einplanbar | LIMS-Funktionen (Probenlogistik/Aufträge), Geräteanbindung/IoT, Akkreditierungs-/QM-Dokumentenmanagement, KI-Assistenz |
+
+### 8.4 Modul-Lebenszyklus: einführen → erweitern → ersetzen → deaktivieren
+- **Einführen:** gegen Modulvertrag v1, mit eigener Validierungssuite, hinter
+  Freischaltung; kein Eingriff in Bestandsmodule.
+- **Erweitern:** nur **additive**, rückwärtskompatible Vertragsänderungen
+  (vN → vN+1).
+- **Ersetzen:** ein neues Modul erfüllt **denselben Vertrag**; Parallelbetrieb/
+  Migration möglich; Altdaten bleiben über Versionierung lesbar.
+- **Deaktivieren:** Funktion ausblendbar — aber historische Records/Audit
+  bleiben **lesbar**. Deaktivierung löscht nie.
+
+### 8.5 Regeln für neue Module (Aufnahmekriterien)
+1. Genau **ein** Bounded Context mit klarer Ubiquitous Language.
+2. Nutzt den Kern (§6) — **definiert ihn nicht neu**.
+3. Publiziert einen **versionierten Vertrag** (API + Schema + Ereignisse) und ein
+   eigenes Schema.
+4. Audit/Versionierung/Provenienz **ab Tag 1** (§10).
+5. Eigene Validierungs-/Teststrategie (normbezogen, §2).
+6. **Keine** direkte DB-/Modellkopplung zu anderen Modulen.
+
+### 8.6 Regeln gegen fachliche Kern-Erosion
+- Der Core nimmt **keine** Fachlogik auf („no domain creep into core").
+- „Wert ± U", Einheit, Verteilung, Rückführbarkeit, Audit kommen **ausschließlich**
+  aus dem Kernel (§6) — Module dürfen ihn nicht „forken".
+- Neue gemeinsame Konzepte entstehen nur durch **bewusste, review-pflichtige
+  Kernel-Erweiterung**, nie als Modul-Sonderweg.
+- Review-Gate bei jedem neuen Modul prüft Kernel-Treue und Abhängigkeitsrichtung.
+
+### 8.7 Lizenzierungs- & Freischaltungskonzept
+- Module sind **einzeln freischaltbar** (Edition/Lizenz/Mandant) — **Konfiguration,
+  nicht Build**; kein Code-Fork.
+- Pflichtmodule immer aktiv; optionale per Lizenz; zukünftige als reservierte
+  Slots.
+- Lizenz-/Aktivierungsstatus ist **auditierbar** (welches Modul war wann aktiv —
+  relevant für Berichtsherkunft und Akkreditierungsnachweis).
+- Deaktivierte/abgelaufene Module: Daten bleiben lesbar, nur Schreib-/Rechen-
+  funktionen ruhen.
+
+### 8.8 Desktop-, Server-, Enterprise- und Cloud-Perspektive
+- **Gleiche Module, wachsende Topologie** (§7.3): Desktop-Einzelplatz (alle
+  Module in-process) → Server/Multi-User → Enterprise (SSO, Freigabe-Workflow)
+  → Cloud (mandantenfähig, elastisch skalierend).
+- Ein Modul läuft **unverändert** in allen Topologien; nur **Adapter**
+  (Persistenz, Auth, Job-Ausführung) unterscheiden sich.
+- Rechenintensive Module (Monte-Carlo, PT) laufen in-process auf dem Desktop und
+  als **asynchrone Dienste** in Server/Cloud — derselbe Vertrag (§8.10).
+
+### 8.9 Strategien für spätere Integrationen
+- Integrationen sind **Adapter/Module am Rand**, nie im Kern: LIMS/ELN, Geräte,
+  Kundenportale, Akkreditierungsstellen, ERP.
+- **Anti-Corruption-Layer:** externe Modelle werden an der Grenze in
+  Kernkonzepte übersetzt — kein fremdes Schema dringt in Fachmodule ein.
+- Aussenverträge sind versioniert und abwärtskompatibel; Ausfälle externer
+  Systeme dürfen den Kernbetrieb nicht blockieren.
+
+### 8.10 Austauschbarkeit von Statistik-/Rechenkernen
+- Rechenkerne (Top-down, GUF, Monte-Carlo, künftig SPC-/MSA-/PT-Statistik) liegen
+  hinter **stabilen, versionierten Berechnungs-Verträgen** (Vorbild: heutige
+  Engine-API, §7).
+- Ein Kern ist **austauschbar/ersetzbar**, solange er Vertrag **und**
+  Reproduzierbarkeit (Trace/Seed) erfüllt → erlaubt validierte
+  Alternativ-Implementierungen, Performance-Varianten, Drittanbieter-Engines.
+- Mehrere Kerne dürfen **koexistieren** (z. B. Referenz- vs. schnelle
+  Implementierung) zur Kreuzvalidierung.
+
+### 8.11 Austauschbarkeit von Reporting-Komponenten
+- Der Reporting-**Rahmen** (Core) trennt **Inhalt** (Daten/Ergebnis) von
+  **Vorlage** und **Renderer**.
+- Renderer (PDF/CSV/JSON, künftig Kundenportal/HTML) sind **austauschbare Module**
+  hinter einem Report-Vertrag; Vorlagen/Layouts sind **Daten, nicht Code**.
+- Freigegebene Berichte bleiben unveränderlich (§10) — ein neuer Renderer darf
+  historische Records nicht brechen (Neuausgabe = neue Version).
+
+### 8.12 Versionierte Modulverträge
+- Jedes Modul publiziert einen **expliziten, semantisch versionierten** Vertrag
+  (API + Schema + Domänen-Ereignisse).
+- Innerhalb einer Major-Version nur **additive, rückwärtskompatible** Änderungen;
+  Breaking Changes = neue Major mit Übergangszeit/Parallellauf.
+- **Codegen-getriebene** Typen je Modulgrenze (Bestandsvorbild Engine-API,
+  `docs/13`).
+
+### 8.13 Bounded-Context-basierte Modulgrenzen
+- Modulgrenze = **Bounded-Context-Grenze** (§3) — keine technischen Schnitte quer
+  durch die Fachlichkeit.
+- Jede Domäne D1–D8 wird ein Modul (oder eine kleine, kohäsive Modulfamilie);
+  gemeinsame Sprache endet an der Modulgrenze (Übersetzung über Verträge/Kern).
+
+### 8.14 Lose Kopplung & hohe Kohäsion (Pflicht, messbar)
+- **Lose Kopplung:** Modulkommunikation nur über Verträge + Kernkonzepte + (später)
+  Domänen-Ereignisse — **nie** über geteilte Tabellen oder direkte Modell-Importe.
+- **Hohe Kohäsion:** alles zu einem Fachgebiet liegt in **einem** Modul; ein Modul
+  tut **eine** Sache.
+- **Messbar:** ein Modul muss isoliert **baubar, testbar, validierbar** und (bei
+  optionalen) **abschaltbar** sein — sonst ist der Schnitt falsch.
+
+### 8.15 Modul-Landkarte (10-Jahres-Horizont)
+
+```mermaid
+graph TB
+  subgraph CORE["Core-Plattform (stabil)"]
+    K[Metrology Kernel]
+    G[Governance: Audit/Version/Records]
+    I[Identität & Mandant]
+    R[Reporting-Rahmen]
+    REG[Modul-Registry & Verträge]
+  end
+  subgraph MUST["Pflichtmodule"]
+    ORG[Organisation/Stammdaten]
+    METH[Methoden & Verfahren + Validierung]
+    MEAS[Messung & Auswertung / Unsicherheit]
+  end
+  subgraph OPT["Optionale Module"]
+    RES[Metrolog. Ressourcen: Prüfmittel/Kalibrierung]
+    CRM[Referenzmaterial/CRM-Verwaltung]
+    SPC[SPC]
+    MSA[MSA]
+    PT[Ringversuch/PT]
+    RISK[Risikomanagement]
+    CUST[Kundenmanagement]
+  end
+  subgraph FUT["Zukünftige Slots"]
+    LIMS[LIMS-Funktionen]
+    DEV[Geräteanbindung/IoT]
+    QMD[Akkreditierungs-/QM-Doku]
+    AI[KI-Assistenz]
+  end
+  MUST --> CORE
+  OPT --> CORE
+  FUT --> CORE
+```
+
+| Modul | Klasse | Horizont | Vertrags-/Kernbezug |
+| --- | --- | --- | --- |
+| Organisation & Stammdaten | Pflicht | J1–2 | Identität, Core |
+| Governance (Audit/Version/Records) | Pflicht (Querschnitt) | J1–2 | Core |
+| Methoden & Verfahren + Validierung | Pflicht | J1–3 | MethodReference, Kernel |
+| Messung & Auswertung (Unsicherheit) | Pflicht (**vorhanden**) | heute | Kernel |
+| Reporting-Rahmen + Renderer | Pflicht | J2–3 | Document, DecisionRule |
+| Metrolog. Ressourcen (Prüfmittel/Kalibrierung) | Optional (akkr.-nah) | J3–5 | TraceabilityLink |
+| Referenzmaterial/CRM-Verwaltung | Optional | J3–5 | MeasuredValue |
+| SPC | Optional | J4–6 | Statistik-Vertrag |
+| MSA | Optional | J5–7 | Statistik-Vertrag |
+| Ringversuch/PT | Optional | J5–7 | Statistik-Vertrag |
+| Risikomanagement / Entscheidungsregeln | Optional | J5–8 | DecisionRule |
+| Kundenmanagement (CRM) | Optional | J5–8 | Core |
+| LIMS-Funktionen (Proben/Aufträge/Logistik) | Zukünftig | J6–10 | Core + Integration |
+| Geräteanbindung/IoT · QM-Doku · KI-Assistenz | Zukünftig (Slots) | J7–10 | Adapter/ACL |
+
+**Erweiterungsgarantie:** Neue Fachgebiete docken an den Core und reservierte
+Slots an, ohne Bestandsmodule grundlegend umzubauen — die Aufnahmekriterien
+(§8.5), Anti-Erosions-Regeln (§8.6) und versionierten Verträge (§8.12) sichern
+das verbindlich ab.
+
+## 9. Multi-User- & Enterprise-Fähigkeit (von Beginn an vorgesehen)
 
 - **Mandantenfähigkeit:** `Tenant`/`Laboratory` als oberste Isolationsgrenze;
   jeder Datensatz trägt eine TenantRef (Kern). Einzelplatz = Mandant „1".
@@ -261,7 +448,7 @@ Codegen-getriebene Typen UI↔Engine (vorhanden) als Vorbild für alle Module.
 
 ---
 
-## 9. Audit-Trail, Versionierung, Nachvollziehbarkeit (Querschnitt, ab Tag 1)
+## 10. Audit-Trail, Versionierung, Nachvollziehbarkeit (Querschnitt, ab Tag 1)
 
 - **Append-only Audit-Trail** (`AuditEnvelope`): wer/wann/was/vorher-nachher/
   Grund — für jede freigaberelevante Aktion; nie löschend, nur ergänzend.
@@ -282,7 +469,7 @@ Kern (§6) und Aggregat-Invarianten (§4) verankert.
 
 ---
 
-## 10. Umsetzungs-Wellen (fachliche Reihenfolge, 5–10 Jahre)
+## 11. Umsetzungs-Wellen (fachliche Reihenfolge, 5–10 Jahre)
 
 | Welle | Fachlicher Schwerpunkt | Baut auf |
 | --- | --- | --- |
@@ -299,7 +486,7 @@ der gemeinsame Kern (§6) wird *zuerst* stabilisiert, dann wiederverwendet.
 
 ---
 
-## 11. Risiken, Leitplanken & Nicht-Ziele
+## 12. Risiken, Leitplanken & Nicht-Ziele
 
 **Risiken/Leitplanken**
 - **Kern-Erosion:** Wenn Domänen eigene „Wert±U"-Modelle bauen, zerfällt die
