@@ -1,138 +1,72 @@
-# Messunsicherheit
+# Messunsicherheitsberechnung
 
-Portable Windows-Desktop-App zur Berechnung und Dokumentation von
-Messunsicherheit auf Basis eines versionierten
-`iso-11352-2025`-Regelprofils.
+Werkzeug zur **normgerechten Bestimmung von Messunsicherheiten**.
 
-## MVP-Status
+Normative Grundlage:
 
-Implementierter MVP mit getrennten Layern:
+- **ISO/IEC 17025**
+- **Nordtest** (NT TR 537)
+- **ISO 11352**
+- **GUM** (JCGM 100)
+- **Monte-Carlo** (JCGM 101)
 
-- `Messunsicherheit.Domain`: Modelle, Formeln, Berechnungskern.
-- `Messunsicherheit.Application`: Use Cases, Validierung, Ports.
-- `Messunsicherheit.Infrastructure`: JSON, SQLite, CSV, PDF-Textbericht.
-- `Messunsicherheit.Desktop`: Avalonia UI mit MVVM-Seitennavigation.
-- `tests`: Unit- und Integrationstests.
+> **Pre-Release (v0.1.0).** Fokus liegt ausschließlich auf der
+> Messunsicherheitsberechnung. Dies ist das erste eigenständige Modul der
+> geplanten ISO/IEC-17025-Laborplattform; Plattform-, SPC-/MSA-/Ringversuch-,
+> Methodenvalidierungs-, Governance- und Enterprise-Funktionen sind **nicht**
+> enthalten (siehe *Nicht-Scope*).
 
-Der MVP kann:
+## Funktionsumfang
 
-- Projekte anlegen, laden und speichern.
-- Methode, Parameter, Matrix, Einheit und Ergebniswert erfassen.
-- Praezisionsdaten und Bias-/Referenzdaten erfassen.
-- Zusatzkomponenten als Standardunsicherheiten erfassen.
-- kombinierte und erweiterte Unsicherheit berechnen.
-- Restunsicherheit bei aktivem Korrekturmodus berechnen.
-- absolute und relative Unsicherheit berichten.
-- Warnungen ohne stille Einheitenumrechnung erzeugen.
-- einen vollstaendigen Audit-Trail anzeigen.
-- PDF-, CSV- und JSON-Berichte exportieren.
+- **Top-down**-Messunsicherheit (ISO 11352 / Nordtest)
+- **GUM / GUF** — lineare Unsicherheitsfortpflanzung (JCGM 100)
+- **Monte-Carlo**-Simulation (JCGM 101)
+- **Unsicherheitsbudget** mit Varianzanteilen
+- **Berechnungshistorie** und Trends
+- **Projekt-/Workspace-Verwaltung**
+- **Exportvorschau** (PDF/CSV/JSON)
+- **DE/EN**-Oberfläche
 
-## Spezifikation
+## Architektur (Kurzüberblick)
 
-Die konsolidierte fachliche und technische Spezifikation liegt unter:
+- `src/Messunsicherheit.Domain` — Berechnungskern (Formeln, Strategien)
+- `src/Messunsicherheit.Application` — Use Cases, Validierung, Ports
+- `src/Messunsicherheit.Engine.Host` — HTTP-Engine-API (`/v1/…`, siehe
+  [`docs/13-engine-api.md`](docs/13-engine-api.md))
+- `src/Messunsicherheit.Infrastructure`, `Messunsicherheit.Desktop`
+- `ui/` — React/Tauri-Oberfläche; spricht **ausschließlich** die Engine-API und
+  rechnet nichts selbst
+- `schemas/` — Engine-API-JSON-Schemas (Codegen-Quelle), `data/` — Formelprofile
 
-`docs\10-vollstaendige-spezifikation.md`
+## Build & Test
 
-## Desktop UI
+**.NET (Engine + Tests):**
 
-Die App enthaelt neun Seiten:
-
-- Start / Projektliste
-- Neues Projekt
-- Stammdaten Methode / Parameter
-- Eingabedaten
-- Berechnung
-- Rechenweg
-- Berichtsexport
-- Validierung / Testfaelle
-- Einstellungen / Formelquellen
-
-## Validierung
-
-Validierungs-Testfaelle werden als JSON importiert. Das Format ist beschrieben
-in:
-
-`schemas\validation-testcase.schema.json`
-
-Ein frei erfundener Dummy-Testfall liegt unter:
-
-`samples\validation\dummy-validation-suite.json`
-
-Die App kann Validierungsberichte als JSON und Markdown in den lokalen
-Validierungsordner exportieren.
-
-## Beispielartefakte
-
-- Aktives Profil: `data\formulas\iso-11352-2025.json`
-- Auslieferbares Beispielprofil: `data\formulas\iso-11352-2025.sample.json`
-- Beispielprojekt: `samples\projects\example-project.json`
-- Dummy-Berechnung: `samples\calculations\dummy-calculation.json`
-- Dummy-Validierung: `samples\validation\dummy-validation-suite.json`
-
-Lokale Daten werden konfigurierbar gespeichert:
-
-- AppData: `%APPDATA%\Messunsicherheit`
-- Neben der EXE: `data-store` im Ausfuehrungsverzeichnis
-
-## Build
-
-Voraussetzung ist das .NET 8 SDK. Lokal bauen und testen:
-
-```powershell
-dotnet restore .\Messunsicherheit.sln
-dotnet build .\Messunsicherheit.sln
-dotnet test .\Messunsicherheit.sln
+```bash
+dotnet build Messunsicherheit.sln -c Release
+dotnet test  Messunsicherheit.sln -c Release
 ```
 
-Portable Windows-x64-EXE veroeffentlichen:
+**UI (in `ui/`):**
 
-```powershell
-dotnet publish .\src\Messunsicherheit.Desktop\Messunsicherheit.Desktop.csproj `
-  /p:PublishProfile=win-x64-portable
+```bash
+npm ci
+npm run codegen     # Engine-Typen aus ../schemas erzeugen
+npm run typecheck
+npm run build
+npm test            # Vitest
+npm run e2e         # Playwright (startet die Engine lokal)
 ```
 
-Das Ergebnis liegt unter:
+## Nicht-Scope
 
-`src\Messunsicherheit.Desktop\bin\Release\net8.0\win-x64\publish\portable`
+Keine Plattform-Funktionen: **keine** SPC/MSA/Ringversuche, **keine**
+Methodenvalidierung, **keine** Kalibrier-/Prüfmittel-/Referenzmaterial-Verwaltung,
+**keine** Governance-/Audit-Trail-Suite, **kein** Enterprise-/Multi-User-Betrieb.
+Diese gehören zur separaten **ISO-17025-Laborplattform**, deren erstes Fachmodul
+dieses Werkzeug ist.
 
-Alternativ:
+## Status & Lizenz
 
-```powershell
-.\build\publish-win-x64.ps1
-```
-
-Die portable App startet ueber:
-
-`Messunsicherheit.Desktop.exe`
-
-## Fachliche Festlegungen
-
-Bewusste fachliche Entscheidungen, die nicht stillschweigend geaendert werden:
-
-- **Bias aus mehreren Referenzen** (`bias.multiple-references`): Der Unsicherheits-
-  beitrag `u_bias` nutzt den quadratischen Mittelwert `RMS(bias_j)` der Einzel-
-  biaswerte (erfasst Streuung und systematische Lage ueber die Niveaus, Nordtest
-  TR 537). Der berichtete beobachtete Bias `ObservedBias = mean(bias_j)` ist der
-  zentrale Schaetzwert; er wird ausschliesslich bei aktiver Korrektur vom Ergebnis
-  abgezogen. Die mittlere Korrekturunsicherheit `sqrt(mean(u_corr_j^2))` verbleibt
-  als Restanteil. Diese Festlegung ist im Formelprofil (`description`/`conditions`),
-  im Audit-Trail (`rmsBias`, `meanBias`, `pooledCorrectionUncertainty`) und durch
-  Unit Tests abgesichert.
-- **Bias aus einer Referenz** (`bias.single-reference`): `u_bias = sqrt(bias^2 +
-  (s/sqrt(n))^2 + u_ref^2)`; bei Korrektur wird nur die Korrekturunsicherheit
-  `sqrt((s/sqrt(n))^2 + u_ref^2)` weitergefuehrt.
-- **Explain Calculation** zieht Variablen-Symbol, -Bedeutung und -Einheit aus den
-  Formelmetadaten (`inputs`/`intermediates`/`outputs`); es entstehen keine
-  generischen Platzhalter mehr.
-- **Validierung**: Suites werden vor dem Rechnen gegen
-  `schemas\validation-testcase.schema.json` geprueft. Strukturell ungueltige Suiten
-  und Faelle mit fehlendem Profil oder unbekannter Metrik werden mit Status
-  `invalid` und Begruendung berichtet und nicht gerechnet.
-
-## Norm- und Lizenzhinweis
-
-Die App kopiert keine geschuetzten DIN-/ISO-Texte. Formeltexte,
-Quellen-/Kapitelhinweise, Rundungsregeln und Validierungsbeispiele sind
-konfigurierbare Daten. Das Standardprofil referenziert die aktuelle
-`ISO 11352:2025-09`; lizenzierte deutsche DIN-Abschnittsangaben koennen lokal
-ergaenzt werden.
+Pre-Release; Änderungen siehe [`CHANGELOG.md`](CHANGELOG.md). Sicherheit:
+[`SECURITY.md`](SECURITY.md), Beiträge: [`CONTRIBUTING.md`](CONTRIBUTING.md).
