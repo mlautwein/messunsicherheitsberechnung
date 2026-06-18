@@ -27,12 +27,12 @@ aufteilen — ein fokussiertes Modul-Repo und ein Plattform-Repo.
 | Secrets | **nur als GitHub-Actions-Secrets** referenziert (`DEPLOY_HOST/USER/PORT/PATH/SSH_KEY`) — **nicht in Repo-Dateien** ⇒ werden von `git clone` **nicht** kopiert |
 | Tracked Env-Dateien | `.env.example`, `ui/.env.development`, `ui/.env.production` — **non-secret** (Ports, `127.0.0.1`-Loopback-URL); echtes `.env` ist git-ignoriert |
 | Deployment-Artefakte | `deploy/` (Dockerfiles, nginx-Template), `scripts/deploy.sh`, `docker-compose.yml`, `deploy.yml` |
-| Plattform-Docs (langfristig) | `docs/23–27` — **liegen NICHT auf `main`** (23 auf PR-#25-Branch, 24–27 untracked) |
+| Plattform-Docs (langfristig) | `docs/23–28` — Plattform-Planung; werden im **Plattform-Repo** versioniert (Docs-PRs #25/#26) und gehören **nicht** ins Modul-Repo |
 | Modul-Docs | `docs/01–22`, `gum-vorphase-…`, `rc-validation-…`, `reference-validation-…` — auf `main` |
 
-**Schlüsselbefund:** Da `docs/23–27` **nicht auf `main`** liegen, ist ein aus
-`main` abgeleitetes Modul-Repo **bereits frei** von der Plattform-Zielarchitektur
-— der Bereinigungsaufwand ist minimal.
+**Schlüsselbefund:** Die Plattform-Doku (`docs/23–28`) gehört in das **Plattform-
+Repo**; beim Modul-Zuschnitt aus `main` wird sie **explizit entfernt** (§7.1). Der
+übrige Bereinigungsaufwand ist gering (nur Deploy-Artefakte).
 
 ---
 
@@ -180,10 +180,17 @@ git clone --single-branch --branch main \
   /tmp/messunsicherheitsberechnung
 cd /tmp/messunsicherheitsberechnung
 
-# 2) Modul-Zuschnitt: Plattform-/Deploy-Artefakte entfernen (lokaler Commit)
-git rm -r --quiet deploy docker-compose.yml scripts/deploy.sh \
-  .github/workflows/deploy.yml 2>/dev/null || true
-# (docs/23–27 sind hier ohnehin NICHT vorhanden — main-Stand)
+# 2) Modul-Zuschnitt: Plattform-Doku UND Deploy-Artefakte entfernen (lokaler Commit)
+#    Sobald die Planungs-Docs auf main liegen, MÜSSEN sie hier entfernt werden
+#    (§2: Modul-Repo enthält keine Plattform-Doku).
+git rm -r --quiet \
+  docs/23-zielarchitektur-laborplattform.md \
+  docs/24-normen-und-verfahrenslandkarte.md \
+  docs/25-funktionsumfang-und-modulmasterplan.md \
+  docs/26-governance-audit-versionierung.md \
+  docs/27-statistische-gesamtstrategie.md \
+  docs/28-repository-strategie.md \
+  deploy docker-compose.yml scripts/deploy.sh .github/workflows/deploy.yml 2>/dev/null || true
 git commit -m "chore: scope down to standalone Messunsicherheit module"
 
 # 3) Neues GitHub-Repo anlegen — ERST NACH FREIGABE
@@ -267,9 +274,9 @@ git commit -m "chore: scope down to standalone Messunsicherheit module"
 - **Im Modul-Repo bleibt:** Messunsicherheit (TopDown/GUM/GUF/MC), Budget,
   u(c)-Kurve, Historie, Export, Projekt-/Workspace-Modell, Engine/API- & UI-Doku
   (`docs/01–22`).
-- **Aus dem Modul-Repo entfernt:** `deploy/`, `docker-compose.yml`,
-  `scripts/deploy.sh`, `.github/workflows/deploy.yml`, `.deploy-state`
-  (Plattform-Docs 23–27 sind auf `main` ohnehin nicht vorhanden).
+- **Aus dem Modul-Repo entfernt:** Plattform-Doku `docs/23–28` **und** Deploy-
+  Artefakte (`deploy/`, `docker-compose.yml`, `scripts/deploy.sh`,
+  `.github/workflows/deploy.yml`, `.deploy-state`) — siehe §7.1.
 - **Im Plattform-Repo bleibt:** alles Aktuelle + `docs/23–28` + Messunsicherheit
   als erstes Modul + spätere Module.
 - **Technische Schritte:** §7 (Klon → Zuschnitt → Repo-Erstellung → Remote →
