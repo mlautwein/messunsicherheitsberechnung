@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Fragen, Ideen, allgemeiner Austausch
-    url: https://github.com/mlautwein/Messunsicherheit/discussions
+    url: https://github.com/mlautwein/messunsicherheitsberechnung/discussions
     about: Bitte nutze Discussions fuer Anfragen, die kein Fehlerbericht oder konkretes Feature sind.
   - name: Sicherheitsluecken (responsible disclosure)
-    url: https://github.com/mlautwein/Messunsicherheit/security/advisories
+    url: https://github.com/mlautwein/messunsicherheitsberechnung/security/advisories
     about: Bitte keine oeffentlichen Issues fuer Sicherheitsprobleme. Siehe SECURITY.md.
