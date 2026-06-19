@@ -305,7 +305,7 @@ Halten Sie folgende Dateien aktuell:
 
 ## Lizenz
 
-Durch die Einreichung eines Pull Requests erklären Sie sich damit einverstanden, dass Ihr Beitrag unter der Lizenz des Projekts (siehe [`LICENSE`](LICENSE)) lizenziert wird. Die endgültige Open-Source-Lizenz wird **vor** der öffentlichen Veröffentlichung festgelegt; bis dahin steht noch keine Lizenz fest und alle Rechte verbleiben beim Urheber.
+Durch die Einreichung eines Pull Requests erklären Sie sich damit einverstanden, dass Ihr Code unter der [Apache-2.0-Lizenz](LICENSE) lizenziert ist.
 
 ---
 
