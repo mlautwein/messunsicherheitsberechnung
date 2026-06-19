@@ -305,7 +305,7 @@ Halten Sie folgende Dateien aktuell:
 
 ## Lizenz
 
-Durch die Einreichung eines Pull Requests erklären Sie sich damit einverstanden, dass Ihr Code unter der [MIT-Lizenz](LICENSE) lizenziert ist.
+Durch die Einreichung eines Pull Requests erklären Sie sich damit einverstanden, dass Ihr Code unter der [Apache-2.0-Lizenz](LICENSE) lizenziert ist.
 
 ---
 
