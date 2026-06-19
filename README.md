@@ -83,10 +83,7 @@ gesperrt. Sicherheitslücken **nicht** öffentlich melden — siehe
 
 ## Lizenz
 
-Die Open-Source-Lizenz wird **vor** der öffentlichen Veröffentlichung festgelegt
-(siehe [`LICENSE`](LICENSE), sobald vorhanden). Bis dahin steht keine Lizenz fest
-und es werden keine Nutzungsrechte eingeräumt; alle Rechte verbleiben beim
-Urheber.
+Dieses Projekt ist unter der Apache License 2.0 lizenziert. Siehe [`LICENSE`](LICENSE).
 
 ## Haftungsausschluss & fachliche Validierung
 
