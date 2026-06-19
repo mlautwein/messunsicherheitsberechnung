@@ -6,6 +6,8 @@
 # Kritische Bereiche extra geschützt
 .github/ @mlautwein
 src/ @mlautwein
+ui/ @mlautwein
+schemas/ @mlautwein
 docs/ @mlautwein
 SECURITY.md @mlautwein
 CHANGELOG.md @mlautwein
