@@ -4,16 +4,25 @@ name: Release Windows RC
 # Engine-Sidecar. Nur CI-/Release-Infrastruktur — keine Fachlogik.
 #
 # Trigger: manuell (Run workflow) auf einem beliebigen Branch, oder per Push auf
-# einen release/**-Branch. Kein Tag, kein automatisches Release.
+# einen release/**-Branch. Tag-Pushes laden Installer direkt an den GitHub
+# Release hoch.
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional: existing or new Git tag for GitHub Release asset upload"
+        required: false
+        type: string
   push:
     branches:
       - "release/**"
+    tags:
+      - "module-messunsicherheit-v*"
+      - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: release-windows-${{ github.ref }}
@@ -32,6 +41,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref }}
 
       # --- .NET Engine: restore / build / test ---------------------------------
       - name: Setup .NET (global.json)
@@ -113,12 +124,47 @@ jobs:
         working-directory: ui
         run: npm run tauri -- build
 
+      - name: Collect release files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/release | Out-Null
+          Copy-Item "ui/src-tauri/target/release/bundle/nsis/*.exe" dist/release/
+          Copy-Item "ui/src-tauri/target/release/bundle/msi/*.msi" dist/release/
+          Get-ChildItem dist/release -File |
+            Sort-Object Name |
+            ForEach-Object {
+              $hash = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant()
+              "$hash  $($_.Name)"
+            } |
+            Set-Content dist/release/SHA256SUMS.txt -Encoding ascii
+
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v7
         with:
           name: messunsicherheit-windows-x64
           if-no-files-found: error
           retention-days: 14
-          path: |
-            ui/src-tauri/target/release/bundle/nsis/*.exe
-            ui/src-tauri/target/release/bundle/msi/*.msi
+          path: dist/release/*
+
+      - name: Upload files to GitHub Release
+        if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
+        run: |
+          $tag = $env:RELEASE_TAG.Trim()
+          if ([string]::IsNullOrWhiteSpace($tag)) {
+            throw "No release tag resolved."
+          }
+
+          gh release view $tag --repo $env:GITHUB_REPOSITORY > $null 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag `
+              --repo $env:GITHUB_REPOSITORY `
+              --title "Messunsicherheitsberechnung $tag" `
+              --prerelease `
+              --notes "Automatisch erzeugter Windows-x64 Pre-Release."
+          }
+
+          gh release upload $tag dist/release/* --repo $env:GITHUB_REPOSITORY --clobber

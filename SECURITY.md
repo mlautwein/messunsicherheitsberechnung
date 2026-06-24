@@ -8,7 +8,7 @@ Messunsicherheit ist eine sicherheitskritische Laboranwendung. Diese Richtlinien
 
 ### Datenschutz und Lokale Speicherung
 
-- **Keine Telemetrie**: Die Anwendung sendet keine Nutzungsdaten, Berechnungen oder Projekninformationen nach außen
+- **Keine Telemetrie**: Die Anwendung sendet keine Nutzungsdaten, Berechnungen oder Projektinformationen nach außen
 - **Keine Cloud-Abhängigkeit**: Alle Daten werden lokal in AppData oder neben der EXE gespeichert
 - **Keine Internet-Verbindung erforderlich**: Die Anwendung läuft vollständig offline
 - **Lokale Konfiguration**: Profile, Formeln und Konstanten sind externe Dateien, nicht hart codiert
@@ -41,7 +41,7 @@ Messunsicherheit ist eine sicherheitskritische Laboranwendung. Diese Richtlinien
 2. **Abhängigkeitsverwaltung**
    - Regelmäßige Updates von .NET, NuGet-Paketen und Avalonia
    - Überwachung auf Sicherheitsvulnerabilities
-   - Justificationierte Pinning nur bei kritischen Versionsabhängigkeiten
+   - Dokumentiertes Pinning nur bei kritischen Versionsabhängigkeiten
 
 3. **Keine Daten-Exfiltration**
    - Keine unautorisierte Netzwerk-Kommunikation
@@ -86,7 +86,7 @@ sichtbar und wird beim Tauri-3-Migration re-evaluiert.
 Wenn Sie eine Sicherheitslücke entdecken:
 
 1. **Melden Sie sie NICHT öffentlich** (kein GitHub Issue, kein Discord, kein Tweet)
-2. **Senden Sie eine E-Mail** an den Projektmaintainer mit:
+2. **Erstellen Sie eine private GitHub Security Advisory** mit:
    - Detaillierte Beschreibung der Lücke
    - Schritte zur Reproduktion
    - Potenzielle Auswirkungen
@@ -134,7 +134,7 @@ Nach dem Patch wird ein GitHub Security Advisory erstellt mit:
 ### Normen und Referenzen
 
 - **ISO 11352:2025**: Messunsicherheit in der analytischen Laboratorien
-- **Nordtest TR 537**: Praxisorientiertes Handbu for für Umweltlaboratorien
+- **Nordtest TR 537**: Praxisorientiertes Handbuch für Umweltlaboratorien
 - **NIST SP 800-171 (Auszüge)**: Richtlinien für Labordaten-Integrität (wo anwendbar)
 
 ### Daten-Integrität

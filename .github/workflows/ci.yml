@@ -17,6 +17,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  open-source-guard:
+    name: Open-source guard
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check private validation data is not tracked
+        run: sh build/check-private-leak.sh
+
   dotnet:
     name: .NET
     runs-on: ubuntu-latest

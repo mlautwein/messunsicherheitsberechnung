@@ -16,6 +16,24 @@ Normative Grundlage:
 > Methodenvalidierungs-, Governance- und Enterprise-Funktionen sind **nicht**
 > enthalten (siehe *Nicht-Scope*).
 
+## Download & Installation
+
+Aktueller Pre-Release: **Messunsicherheitsberechnung v0.1.0**
+([Release-Notes](https://github.com/mlautwein/messunsicherheitsberechnung/releases/tag/module-messunsicherheit-v0.1.0)).
+
+- [Windows x64 Setup (.exe)](https://github.com/mlautwein/messunsicherheitsberechnung/releases/download/module-messunsicherheit-v0.1.0/Messunsicherheit_0.1.0_x64-setup.exe)
+- [Windows x64 Installer (.msi)](https://github.com/mlautwein/messunsicherheitsberechnung/releases/download/module-messunsicherheit-v0.1.0/Messunsicherheit_0.1.0_x64_en-US.msi)
+- [SHA-256-Prüfsummen](https://github.com/mlautwein/messunsicherheitsberechnung/releases/download/module-messunsicherheit-v0.1.0/SHA256SUMS.txt)
+
+Hinweise:
+
+- Die Windows-Installer sind aktuell **nicht code-signiert**. Microsoft
+  Defender SmartScreen kann deshalb beim ersten Start warnen.
+- Zielplattform ist Windows 10/11 x64. Die .NET-Engine wird self-contained
+  gebündelt; eine separate .NET-Installation ist für die App nicht erforderlich.
+- Tauri nutzt Microsoft Edge WebView2. Auf aktuellen Windows-10/11-Systemen ist
+  WebView2 normalerweise vorhanden.
+
 ## Funktionsumfang
 
 - **Top-down**-Messunsicherheit (ISO 11352 / Nordtest)
@@ -40,6 +58,13 @@ Normative Grundlage:
 
 ## Build & Test
 
+Voraussetzungen für die Entwicklung:
+
+- .NET SDK gemäß [`global.json`](global.json) (8.0.x)
+- Node.js 20+
+- npm
+- Rust stable mit Tauri-Voraussetzungen für Desktop-Builds
+
 **.NET (Engine + Tests):**
 
 ```bash
@@ -58,6 +83,14 @@ npm test            # Vitest
 npm run e2e         # Playwright (startet die Engine lokal)
 ```
 
+**Windows-Installer:**
+
+Die Windows-Installer werden über den GitHub-Actions-Workflow
+[`Release Windows RC`](.github/workflows/release-windows.yml) gebaut. Bei einem
+Tag wie `module-messunsicherheit-v0.1.0` lädt der Workflow die `.exe`, `.msi`
+und `SHA256SUMS.txt` direkt in den zugehörigen GitHub-Release hoch. Details
+stehen in [`docs/16-windows-rc-release.md`](docs/16-windows-rc-release.md).
+
 ## Nicht-Scope
 
 Keine Plattform-Funktionen: **keine** SPC/MSA/Ringversuche, **keine**
@@ -68,9 +101,20 @@ dieses Werkzeug ist.
 
 ## Status
 
-**Pre-Release (v0.1.0)** — funktionsfähiges, getestetes Werkzeug, aber **keine
-validierte, akkreditierte Produktionssoftware**. CI (.NET, UI, E2E) ist grün;
-Änderungen siehe [`CHANGELOG.md`](CHANGELOG.md).
+**Pre-Release (v0.1.0)** — funktionsfähiges, getestetes Open-Source-Modul, aber
+**keine validierte, akkreditierte Produktionssoftware**. CI (.NET, UI, E2E) ist
+grün; Änderungen siehe [`CHANGELOG.md`](CHANGELOG.md).
+
+## Open-Source-Hinweise
+
+- Lizenz: Apache-2.0, siehe [`LICENSE`](LICENSE) und [`NOTICE`](NOTICE).
+- Es werden keine DIN-/ISO-Normtexte kopiert; die fachlichen Profile enthalten
+  nur frei formulierbare Metadaten, Formeln und Quellenverweise.
+- Beispiel- und Validierungsdaten im Repository sind öffentlich nutzbare oder
+  synthetische Daten. Private Validierungsfälle gehören ausschließlich in
+  `samples/validation/private/` und sind per `.gitignore` ausgeschlossen.
+- Die Anwendung sendet keine Telemetrie und benötigt zur Nutzung keine
+  Cloud-Verbindung.
 
 ## Beitragen
 

@@ -20,12 +20,13 @@ Kurze Zusammenfassung: Was ändert sich?
 
 - **OS**: Windows 10 / Windows 11
 - **.NET Version**: 8.0
-- **App-Version**: (z.B. 1.0.0-MVP)
+- **App-Version**: (z.B. 0.1.0)
 
 ## Checkliste vor dem Absenden
 
 - [ ] Mein Code folgt den Coding-Konventionen (`CONTRIBUTING.md`)
 - [ ] Ich habe lokale Tests durchgeführt: `dotnet test Messunsicherheit.sln`
+- [ ] Ich habe geprüft, dass keine privaten Validierungsdaten getrackt werden: `sh build/check-private-leak.sh`
 - [ ] Ich habe neue Unit Tests für neue Funktionen geschrieben
 - [ ] Ich habe die Dokumentation aktualisiert
 - [ ] Meine Commits haben aussagekräftige Nachrichten
