@@ -4,7 +4,7 @@ Danke, dass Sie zu diesem Projekt beitragen möchten! Diese Richtlinien helfen u
 
 ---
 
-## Code von Conduct
+## Code of Conduct
 
 Wir verpflichten uns zu einer respektvollen und konstruktiven Gemeinschaft. Alle Beiträger müssen sich an professionelle Standardstandards halten und werden ermutigt:
 
@@ -32,7 +32,7 @@ Wenn Sie einen Fehler finden, erstellen Sie bitte ein [Issue](../../issues) mit:
 
 Für neue Funktionen oder Verbesserungen erstellen Sie bitte ein [Issue](../../issues) mit:
 
-- **Titel**: Kurzbeschreibung der Feature
+- **Titel**: Kurzbeschreibung des Features
 - **Begründung**: Warum ist dies wichtig?
 - **Umfang**: Betroffene Komponenten oder Use Cases
 - **Akzeptanzkriterien**: Wie wird die Feature als erfolgreich bewertet?
@@ -61,7 +61,7 @@ Für neue Funktionen oder Verbesserungen erstellen Sie bitte ein [Issue](../../i
 2. **Schreiben Sie Tests** für alle neuen Funktionen:
    - Unit Tests für geschäftslogische Funktionen
    - Integrationstests für Workflow-Features
-   - Minimum-Abdeckung: 80% für neue Code
+   - Sinnvolle Abdeckung für neuen oder geänderten Code
 
 3. **Dokumentation aktualisieren**:
    - Änderungen an öffentlichen APIs dokumentieren
@@ -73,6 +73,7 @@ Für neue Funktionen oder Verbesserungen erstellen Sie bitte ein [Issue](../../i
    dotnet restore Messunsicherheit.sln
    dotnet build Messunsicherheit.sln -c Release
    dotnet test Messunsicherheit.sln
+   sh build/check-private-leak.sh
    ```
 
 #### Pull Request
@@ -117,12 +118,12 @@ Das Projekt folgt einem mehrschichtigen Clean-Architecture-Ansatz:
 - **Test-Focus**: Datenspeicherungs- und Export-Tests
 - **Stil**: Repositories, Adapter, Factories
 
-### UI Layer (`Messunsicherheit.Desktop`)
+### UI Layer (`ui/`)
 
-- **Verantwortung**: Avalonia-Views, ViewModels, Navigation
-- **Abhängigkeiten**: Application
-- **Test-Focus**: UI-Integrationstests (minimal; Fokus auf andere Layer)
-- **Stil**: MVVM, ReactiveUI
+- **Verantwortung**: React/Tauri-Oberfläche, Navigation, lokale Desktop-Shell
+- **Abhängigkeiten**: Engine-API; keine eigene Fachberechnung im Frontend
+- **Test-Focus**: Vitest Unit-/Component-Tests und Playwright-E2E
+- **Stil**: TypeScript, React, Query-/Store-basierte Zustandsverwaltung
 
 ### Design-Prinzipien
 
@@ -148,7 +149,7 @@ Folgen Sie dieser Konvention für Commit-Nachrichten:
 
 ### Type
 
-- `feat`: Neue Feature
+- `feat`: Neues Feature
 - `fix`: Fehlerbehebung
 - `docs`: Dokumentation
 - `style`: Code-Format, Linting (keine logischen Änderungen)
@@ -196,13 +197,15 @@ file system errors on non-ASCII names.
 ### Test-Struktur
 
 ```
-Messunsicherheit.Tests/
-├── Unit/
-│   ├── Domain/
-│   ├── Application/
-│   └── Infrastructure/
-├── Integration/
-└── Export/
+tests/
+├── Messunsicherheit.Domain.Tests/
+├── Messunsicherheit.Application.Tests/
+└── Messunsicherheit.Engine.Host.Tests/
+
+ui/tests/
+├── unit/
+├── integration/
+└── e2e/
 ```
 
 ### Test-Konventionen
@@ -230,8 +233,8 @@ public class BiasCalculationTests
 
 ### Test-Checkliste
 
-- [ ] Alle neuen public Methods haben Unit Tests
-- [ ] Tests dekken Happy Path und Edge Cases
+- [ ] Alle neuen öffentlichen Methoden haben Unit Tests
+- [ ] Tests decken Happy Path und Edge Cases ab
 - [ ] Fehlerfälle werden getestet
 - [ ] Test-Namen sind aussagekräftig
 - [ ] Tests sind unabhängig (keine Reihenfolge-Abhängigkeiten)
@@ -280,7 +283,7 @@ Halten Sie folgende Dateien aktuell:
 
 - `README.md`: Projektübersicht und Getting Started
 - `docs/10-vollstaendige-spezifikation.md`: Detaillierte Anforderungen und Algorithmen
-- `docs/11-roadmap-gum-modul.md`: Geplante Erweiterungen
+- `docs/11-roadmap-gum-modul.md`: GUM-/Monte-Carlo-Historie und weiterführende Planung
 
 ---
 

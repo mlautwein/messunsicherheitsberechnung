@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Messunsicherheit Desktop (Tauri-Host fuer die TypeScript-/React-UI)"
 edition = "2021"
 rust-version = "1.77.2"
+license = "Apache-2.0"
+repository = "https://github.com/mlautwein/messunsicherheitsberechnung"
 
 [lib]
 name = "messunsicherheit_lib"

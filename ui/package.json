@@ -4,6 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "description": "TypeScript/React/Tauri UI fuer Messunsicherheit (Phase 2.1 Grundgeruest). Reine Anzeige-/Eingabeschicht ueber der Engine.Host-API v1.0.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mlautwein/messunsicherheitsberechnung.git"
+  },
   "engines": {
     "node": ">=20"
   },
