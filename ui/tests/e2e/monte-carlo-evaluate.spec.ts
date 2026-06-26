@@ -48,7 +48,7 @@ test("Monte-Carlo-Messmodell erfassen -> Simulation starten -> Ergebnis, Interva
   const main = page.getByRole("main");
   await expect(page.getByTestId("mc-histogram")).toBeVisible({ timeout: 30_000 });
   await expect(main.getByText("95-%-Überdeckungsintervall")).toBeVisible();
-  await expect(main.getByText("Mittelwert")).toBeVisible();
+  await expect(main.getByText("Mittelwert", { exact: true })).toBeVisible();
 
   // Methode unübersehbar als Monte-Carlo gekennzeichnet (Panel + Rail).
   await expect(page.getByText("Monte-Carlo").first()).toBeVisible();
