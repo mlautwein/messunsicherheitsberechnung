@@ -141,14 +141,14 @@ export const en: Messages = {
     },
     model: {
       title: "Measurement model (GUM)",
-      hint: "Explicit model Y = f(X1..Xn). Captured and stored, not evaluated in this version.",
+      hint: "Explicit model Y = f(X1..Xn). GUF and Monte Carlo actively evaluate this model; Hybrid stores it as preparation only.",
       name: "Model name",
       quantitySymbol: "Output quantity symbol",
       quantityName: "Output quantity name",
       outputUnit: "Output quantity unit",
       equation: "Measurement equation",
       equationPlaceholder: "e.g. rho = m / V",
-      equationNote: "Descriptive expression — not parsed or computed.",
+      equationNote: "Measurement equation for GUF/Monte Carlo. During active evaluation the engine parses and evaluates it; in Hybrid mode it remains stored as preparation.",
     },
     inputs: {
       title: "Input quantities",

@@ -142,14 +142,14 @@ export const de = {
     },
     model: {
       title: "Messmodell (GUM)",
-      hint: "Explizites Modell Y = f(X1..Xn). Wird erfasst und gespeichert, in dieser Version nicht ausgewertet.",
+      hint: "Explizites Modell Y = f(X1..Xn). GUF und Monte-Carlo werten dieses Modell aktiv aus; Hybrid speichert es nur vorbereitend.",
       name: "Modellname",
       quantitySymbol: "Symbol der Ergebnisgröße",
       quantityName: "Name der Ergebnisgröße",
       outputUnit: "Einheit der Ergebnisgröße",
       equation: "Messgleichung",
       equationPlaceholder: "z. B. rho = m / V",
-      equationNote: "Beschreibender Ausdruck — wird nicht geparst oder berechnet.",
+      equationNote: "Messgleichung für GUF/Monte-Carlo. Bei aktiver Auswertung wird sie in der Engine geparst und ausgewertet; im Hybrid-Modus bleibt sie vorbereitend gespeichert.",
     },
     inputs: {
       title: "Eingangsgrößen",
