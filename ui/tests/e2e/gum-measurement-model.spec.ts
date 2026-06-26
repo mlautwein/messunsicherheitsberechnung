@@ -30,9 +30,9 @@ test("Passives GUM-Messmodell (Hybrid) erfassen -> speichern/laden -> keine Bere
   // (aria-label "Unsicherheitsmethode TopDown") im Seitenkopf.
   await page.getByLabel("Unsicherheitsmethode", { exact: true }).selectOption("Hybrid");
 
-  // 3. Transparenz: vorbereitet, aber Berechnung noch nicht aktiv.
-  await expect(page.getByText("GUM vorbereitet — Berechnung noch nicht aktiv")).toBeVisible();
-  await expect(page.getByText("Berechnung läuft weiterhin Top-down")).toBeVisible();
+  // 3. Transparenz: Hybrid ist vorbereitet, aber Berechnung nicht aktiv.
+  await expect(page.getByText("Hybrid vorbereitet — Berechnung nicht aktiv")).toBeVisible();
+  await expect(page.getByText("Hybrid ist vorbereitet")).toBeVisible();
 
   // 4. Messmodell erfassen: Gleichung + eine Eingangsgröße.
   await page.getByLabel("Messgleichung").fill("rho = m / V");
@@ -66,7 +66,7 @@ test("Passives GUM-Messmodell (Hybrid) erfassen -> speichern/laden -> keine Bere
   await page.getByRole("link", { name: /Berechnung/ }).click();
   await expect(page.getByLabel("Unsicherheitsmethode", { exact: true })).toHaveValue("Hybrid");
   await expect(page.getByLabel("Messgleichung")).toHaveValue("rho = m / V");
-  await expect(page.getByText("GUM vorbereitet — Berechnung noch nicht aktiv")).toBeVisible();
+  await expect(page.getByText("Hybrid vorbereitet — Berechnung nicht aktiv")).toBeVisible();
 
   fs.unlinkSync(savePath);
 });

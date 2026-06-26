@@ -1,11 +1,17 @@
 # Referenzvalidierungs-Paket
 
-Dieses Verzeichnis enthaelt **Referenzfall-Templates**, mit denen die
-Berechnungsergebnisse gegen reale Literaturbeispiele (AQS-BW, Koch, Nordtest)
-geprueft werden sollen. Die Templates sind heute mit **frei erfundenen
-Dummy-Werten** gefuellt und gegen den echten Rechenkern selbstkonsistent
-(`dataStatus: "dummy"`). Sie sind durch berechtigte Anwender mit echten
-Quelldaten zu ersetzen.
+Dieses Verzeichnis enthaelt Referenzvalidierungs-Suites fuer zwei Zwecke:
+
+- synthetische Dummy-Suites, die den Rechenkern und die Validierungsinfrastruktur
+  technisch ausueben (`dataStatus: "dummy"`),
+- oeffentliche Referenzfaelle mit dokumentierter Quelle und Sollwerten
+  (`dataStatus: "reference"`).
+
+Dummy-Suites sind **keine fachliche Produktvalidierung**. Sie verwenden frei
+erfundene, selbstkonsistente Werte und duerfen nicht als Nachweis fuer eine
+akkreditierte oder produktive Freigabe gelesen werden. Reale Referenzfaelle
+muessen mit Quelle, Version, Dokumentstelle, Eingangsdaten, Sollwerten und
+Toleranzen nachvollziehbar dokumentiert sein.
 
 Keine Aenderung an der Berechnungslogik – ausschliesslich Validierungs-Infrastruktur.
 
@@ -54,9 +60,13 @@ Schema-ungueltige Dateien werden **nicht gerechnet**, sondern mit Status
 | `03-multiple-references.json` | Mehrfachreferenz (3 Niveaus) | **dummy** | Rechenkern (synthetisch) |
 | `04-range-relative-uncertainty.json` | Bereich, relative Unsicherheit | **dummy** | Rechenkern (synthetisch) |
 | `05-range-absolute-uncertainty.json` | Bereich, absolute Unsicherheit | **dummy** | Rechenkern (synthetisch) |
+| `public/nordtest-tr537-bod-crm.json` | Nordtest TR 537, BOD CRM | **reference** | oeffentlicher Nordtest-Fall |
 
-→ **Aktuell verwenden alle 5 Beispiele ausschliesslich Dummy-Daten.** Es ist
-noch **kein** Fall gegen reale AQS-BW-/Koch-/Nordtest-Werte geprueft.
+→ Die fuenf Top-Level-Beispiele sind weiterhin synthetische Dummy-Suites. Der
+Ordner `public/` enthaelt den ersten realen oeffentlichen Referenzfall
+(`Nordtest TR 537 - BOD CRM`). Weitere oeffentliche Faelle und nicht umsetzbare
+Quellenentscheidungen sind in `docs/reference-validation-priority-a.md`
+dokumentiert.
 
 ## Welche fachlichen Daten aus AQS-BW/Koch noch benoetigt werden
 
@@ -80,16 +90,16 @@ Pro Template zu ergaenzen (lizenzpflichtige Inhalte nicht im Repo ablegen):
 
 | Formel | durch Template ausgeuebt | gegen reale Referenz geprueft |
 | --- | --- | --- |
-| `precision.sample-standard-deviation` | ja (01–05) | **nein – nur Dummy** |
+| `precision.sample-standard-deviation` | ja (01–05, public/Nordtest BOD CRM) | **teilweise – Nordtest BOD CRM** |
 | `precision.pooled-standard-deviation` | **nein – kein Template** | **nein** |
 | `precision.range-standard-deviation` | **nein – kein Template** | **nein** |
-| `bias.single-reference` | ja (01, 02, 04, 05) | **nein – nur Dummy** |
+| `bias.single-reference` | ja (01, 02, 04, 05, public/Nordtest BOD CRM) | **teilweise – Nordtest BOD CRM** |
 | `bias.multiple-references` | ja (03) | **nein – nur Dummy** |
 | `bias.residual-standard-uncertainty` | ja (02) | **nein – nur Dummy** |
 | `combination.additional-components` | **nein – kein Template** | **nein** |
-| `combination.combined-standard-uncertainty` | ja (01–05) | **nein – nur Dummy** |
-| `combination.expanded-uncertainty` | ja (01–05) | **nein – nur Dummy** |
-| `presentation.relative-uncertainty` | ja (01–05) | **nein – nur Dummy** |
+| `combination.combined-standard-uncertainty` | ja (01–05, public/Nordtest BOD CRM) | **teilweise – Nordtest BOD CRM** |
+| `combination.expanded-uncertainty` | ja (01–05, public/Nordtest BOD CRM) | **teilweise – Nordtest BOD CRM** |
+| `presentation.relative-uncertainty` | ja (01–05, public/Nordtest BOD CRM) | **teilweise – Nordtest BOD CRM** |
 
 **Offene Luecken (noch nicht durch ein Referenz-Template abgedeckt):**
 

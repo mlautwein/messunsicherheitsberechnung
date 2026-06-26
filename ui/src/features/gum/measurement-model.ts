@@ -1,10 +1,10 @@
 /**
- * GUM-Messmodell: Factory-/Helfer-Funktionen (GUM-Welle 1, rein passiv).
+ * GUM-Messmodell: Factory-/Helfer-Funktionen fuer GUM/GUF, Monte-Carlo und Hybrid.
  *
  * Erzeugt und mutiert ausschliesslich das Datenmodell (Vertragstypen aus
- * `@/schemas`). Es wird NICHTS gerechnet: keine GUF-Kombination, keine
- * Sensitivitaeten, keine Monte-Carlo-Simulation, kein Parsen der Gleichung.
- * Die Engine bleibt rechnerisch Top-down (siehe docs/11-roadmap-gum-modul.md).
+ * `@/schemas`). Methodenwechsel rechnen nicht automatisch. GUF und Monte-Carlo
+ * werden nur ueber explizite Beta-Auswertungspanels gestartet; Hybrid bleibt
+ * vorbereitet/passiv.
  */
 import type {
   Correlation,
@@ -71,8 +71,8 @@ export const DISTRIBUTION_FALLBACK: readonly string[] = [
 
 /**
  * Statischer Fallback fuer Monte-Carlo-Startwerte (JCGM 101). Nur Vorbelegung
- * im Editor; es wird damit keine Simulation ausgefuehrt. defaultMonteCarloSettings
- * aus profiles:describe hat Vorrang.
+ * im Editor; eine Simulation laeuft erst ueber das explizite Beta-Panel.
+ * defaultMonteCarloSettings aus profiles:describe hat Vorrang.
  */
 export const MONTE_CARLO_FALLBACK: MonteCarloSettings = {
   runs: 1_000_000,

@@ -122,23 +122,23 @@ export const de = {
   gum: {
     methodSection: {
       title: "Methode & Messmodell",
-      hint: "Wählt den Unsicherheitsansatz. GUM/GUF und Monte-Carlo werden erfasst, aber in dieser Version noch nicht berechnet.",
+      hint: "Wählt den Unsicherheitsansatz. Top-down ist der stabile Kern; GUM/GUF und Monte-Carlo sind aktive Beta-Funktionen, Hybrid ist nur vorbereitet.",
       label: "Unsicherheitsmethode",
     },
     methodDescriptions: {
       TopDown: "Empirisch aus Validierungs-/QC-Daten (ISO 11352). Wird aktiv berechnet.",
-      GumGuf: "Bottom-up aus dem Messmodell (GUM/GUF). Vorbereitet — Berechnung folgt.",
-      GumMonteCarlo: "Verteilungsfortpflanzung (JCGM 101). Vorbereitet — Simulation folgt.",
-      Hybrid: "Top-down-Anteile als Eingangsgrößen im GUM-Budget. Vorbereitet.",
+      GumGuf: "Bottom-up aus dem Messmodell (GUM/GUF). Aktiv, aber Beta/experimentell und noch nicht produktiv validiert.",
+      GumMonteCarlo: "Verteilungsfortpflanzung (JCGM 101). Aktiv, aber Beta/experimentell und noch nicht produktiv validiert.",
+      Hybrid: "Top-down-Anteile als Eingangsgrößen im GUM-Budget. Vorbereitet, aber nicht aktiv berechnet.",
     },
-    preparedBadge: "GUM vorbereitet — Berechnung noch nicht aktiv",
+    preparedBadge: "Hybrid vorbereitet — Berechnung nicht aktiv",
     calcNotice: {
-      title: "Berechnung läuft weiterhin Top-down",
-      body: "Für GUM/GUF und Monte-Carlo ist hier nur das Datenmodell vorbereitet. Die Engine rechnet weiterhin Top-down (ISO 11352); es werden keine GUF-/Monte-Carlo-Ergebnisse erzeugt oder angezeigt.",
+      title: "Hybrid ist vorbereitet",
+      body: "Hybrid speichert das Messmodell und Top-down-Anteile, löst aber keine Hybrid-Berechnung aus. Für freigegebene Auswertung Top-down nutzen; GUF und Monte-Carlo sind separate Beta-Funktionen.",
     },
     help: {
       title: "Was ist ein GUM-Messmodell?",
-      body: "Beim Bottom-up-Ansatz (GUM/JCGM 100) beschreibst du das Ergebnis Y als Funktion der Eingangsgrößen X1..Xn. In dieser Version wird das Modell nur erfasst und gespeichert — die Berechnung (GUF bzw. Monte-Carlo) folgt in einer späteren Ausbaustufe. Die aktive Auswertung bleibt Top-down (ISO 11352).",
+      body: "Beim Bottom-up-Ansatz (GUM/JCGM 100) beschreibst du das Ergebnis Y als Funktion der Eingangsgrößen X1..Xn. GUF und Monte-Carlo können in dieser Beta aktiv ausgeführt werden, sind aber noch nicht produktiv validiert. Hybrid bleibt vorerst ein vorbereitetes Datenmodell.",
     },
     model: {
       title: "Messmodell (GUM)",
@@ -190,7 +190,7 @@ export const de = {
     },
     monteCarlo: {
       title: "Monte-Carlo-Einstellungen",
-      hint: "JCGM 101. Nur Erfassung — es läuft keine Simulation.",
+      hint: "JCGM 101. Für Monte-Carlo-Läufe aktiv genutzt; im Hybrid-Modus nur vorbereitend gespeichert.",
       enable: "Monte-Carlo-Einstellungen erfassen",
       runs: "Läufe",
       seed: "Seed",
@@ -206,9 +206,9 @@ export const de = {
     optional: "optional",
     guf: {
       title: "GUM/GUF-Auswertung",
-      badge: "GUM/GUF",
+      badge: "GUM/GUF Beta",
       subtitle:
-        "Lineare Unsicherheitsfortpflanzung nach JCGM 100 aus dem Messmodell. Die Engine rechnet; im Frontend wird nichts berechnet.",
+        "Lineare Unsicherheitsfortpflanzung nach JCGM 100 aus dem Messmodell. Aktive Beta-Funktion; noch nicht produktiv validiert.",
       help: {
         title: "Was berechnet die GUF-Auswertung?",
         body: "Die Engine parst die Messgleichung, bildet numerische Sensitivitäten (zentrale Differenzen), kombiniert die Standardunsicherheit u_c = sqrt(Σ (c_i·u_i)²) und — falls Freiheitsgrade gepflegt sind — die effektiven Freiheitsgrade (Welch-Satterthwaite). Kein Monte-Carlo, keine Korrelations- oder Hybrid-Rechnung.",
@@ -260,9 +260,9 @@ export const de = {
     },
     mc: {
       title: "Monte-Carlo-Auswertung",
-      badge: "Monte-Carlo",
+      badge: "Monte-Carlo Beta",
       subtitle:
-        "Verteilungspropagation nach JCGM 101. Die Simulation läuft vollständig serverseitig; im Frontend wird nichts berechnet oder aggregiert.",
+        "Verteilungspropagation nach JCGM 101. Aktive Beta-Funktion mit fester Stichprobenzahl; noch nicht produktiv validiert.",
       help: {
         title: "Was berechnet die Monte-Carlo-Auswertung?",
         body: "Die Engine zieht je Eingangsgröße Stichproben aus ihrer Verteilung (Normal, Rechteck, Dreieck, U-förmig), wertet das Messmodell pro Lauf aus und baut die Ausgabeverteilung (Mittelwert, Standardunsicherheit, 95-%-Intervall, Quantile, Histogramm). Feste Stichprobenzahl, deterministischer Seed (reproduzierbar). Keine adaptive Konvergenz, keine Korrelationen, kein Hybrid.",
