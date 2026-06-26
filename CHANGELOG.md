@@ -8,9 +8,26 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Pre-release hardening
+
+- Klarstellung des öffentlichen Status als `v0.1.0` Pre-Release/Beta, nicht als
+  validierte oder akkreditierte Produktionssoftware.
+- Dokumentiert, dass der Top-down-Ansatz der stabile Kern ist.
+- Markiert GUM/GUF und Monte-Carlo konsistent als aktive
+  Beta-/Experimental-Funktionen, bis eine belastbare Referenzvalidierung
+  vorliegt.
+- Markiert Hybrid konsistent als vorbereitet, aber nicht aktiv berechnet.
+- Korrigiert die Referenzvalidierungsdokumentation: synthetische Dummy-Suites
+  bleiben Testdaten, der vorhandene Nordtest-Fall ist der erste reale
+  öffentliche Referenzfall.
+- Keine Änderung an fachlicher Berechnungslogik.
+
 ### Planned (Roadmap)
 
-- [ ] GUM-Modul (Unsicherheitsbudget, Sensitivitäten, Verteilungen, Monte-Carlo)
+- [ ] GUM/GUF- und Monte-Carlo-Beta durch weitere öffentliche Referenzfälle
+      fachlich härten
+- [ ] Hybrid-Berechnung fachlich spezifizieren, validieren und erst danach
+      aktivieren
 - [ ] Native Excel-Unterstützung für Import/Export
 - [ ] Optionales Passwording für Projekte
 - [ ] Verschlüsselung lokaler Daten
@@ -21,11 +38,15 @@ Siehe [`docs/11-roadmap-gum-modul.md`](docs/11-roadmap-gum-modul.md) für detail
 
 ---
 
-## [1.0.0-MVP] — 2026-06-12
+## [0.1.0-beta] — Pre-Release
 
 ### Überblick
 
-Erste stabile Release des Minimum Viable Product (MVP) mit vollständiger ISO-11352-Unterstützung, Berichtswesen und Validierungsframework.
+Für öffentliche Sichtbarkeit und Beta-Tests vorbereitetes Pre-Release des
+Messunsicherheitsmoduls. Diese Version ist **keine validierte, akkreditierte
+Produktionssoftware** und stellt keine automatische ISO/IEC-17025- oder
+Akkreditierungskonformität her. Produktive Verwendung erfordert fachliche
+Validierung und Freigabe durch das anwendende Labor.
 
 ### Added
 
@@ -45,13 +66,13 @@ Erste stabile Release des Minimum Viable Product (MVP) mit vollständiger ISO-11
 - Manuelle Tabelleneingabe mit Validierung
 
 #### Berechnungslogik
-- **Präzision**: Standardabweichung (Einzelwerte), gepoolt (Gruppen), d2-Faktor-Methode (Spannweite)
-- **Bias (Einzelreferenz)**: `u_bias = sqrt(bias² + (s/sqrt(n))² + u_ref²)`
-- **Bias (Multiple)**: RMS-Aggregation über Referenzniveaus (Nordtest TR 537)
-- **Kombinierte Standardunsicherheit**: Quadratische Kombination aller Anteile
-- **Erweiterte Unsicherheit**: Mit konfigurierbarem k-Faktor
-- **Restunsicherheit**: Berechnung bei aktivem Korrekturmodus
-- **Relative Unsicherheit**: Mit Schutz vor Division durch Null
+- **Top-down-Kern**: Präzision, Bias, Kombination, erweiterte und relative
+  Unsicherheit als stabilster fachlicher Pfad.
+- **GUM/GUF**: aktive Beta-/Experimental-Funktion für lineare
+  Unsicherheitsfortpflanzung; noch nicht produktiv validiert.
+- **Monte-Carlo**: aktive Beta-/Experimental-Funktion mit fester
+  Stichprobenzahl; noch nicht produktiv validiert.
+- **Hybrid**: Datenmodell vorbereitet; keine aktive Hybrid-Berechnung.
 
 #### Validierung und Warnungen
 - Strukturelle JSON-Schema-Prüfung
@@ -71,8 +92,8 @@ Erste stabile Release des Minimum Viable Product (MVP) mit vollständiger ISO-11
 - **JSON-Export**: Vollständige Projektstruktur mit Profil-Snapshot
 - **Validierungsberichte**: JSON und Markdown mit Pass/Fail-Status
 
-#### Benutzeroberfläche (Avalonia)
-- 9 fokussierte Arbeitsbereiche (Projektliste, Eingabedaten, Berechnung, etc.)
+#### Benutzeroberfläche (React/Tauri)
+- Fokussierte Arbeitsbereiche (Dashboard, Projekt, Eingabedaten, Berechnung, etc.)
 - Linke Navigation mit klarer Struktur
 - Tabellarische Eingabe mit Copy/Paste-Unterstützung
 - Aufklappbarer Rechenweg-Bereich
@@ -83,15 +104,15 @@ Erste stabile Release des Minimum Viable Product (MVP) mit vollständiger ISO-11
 - **Domain Layer**: Formeln, Validierungsregeln, keine UI/Infrastruktur-Abhängigkeiten
 - **Application Layer**: Use Cases, Validierungsrunner, Berichtsbuilder
 - **Infrastructure Layer**: JSON-, optionale SQLite-Persistenz, CSV-, PDF-, JSON-Export
-- **UI Layer**: Avalonia-Views, MVVM-ViewModels, Seiten-Navigation
-- **.NET 8 Self-Contained**: Windows x64 portable EXE, keine Abhängigkeiten
+- **UI Layer**: React/Tauri-Oberfläche über der Engine-API
+- **.NET Engine.Host**: lokaler Engine-Sidecar/HTTP-Host
 
 #### Tests
-- 100+ Unit Tests (Domain, Application)
-- 25+ Integrationstests (End-to-End)
-- 10+ Export-Tests (PDF, CSV, JSON)
-- Dummy-Validierungssuite zum Testen
-- Snapshot-Tests für Berichtsausgaben
+- Unit Tests (Domain, Application, Engine.Host)
+- UI-Unit-/Integrationstests (Vitest)
+- Playwright-E2E-Tests
+- Referenzvalidierungsinfrastruktur mit synthetischen Dummy-Suites und erstem
+  realen öffentlichen Nordtest-Fall
 
 #### Dokumentation
 - Umfassende README mit Getting Started
@@ -102,11 +123,11 @@ Erste stabile Release des Minimum Viable Product (MVP) mit vollständiger ISO-11
 
 ### Changed
 
-- (Erste Release; kein Upgrade)
+- (Erster Pre-Release-Stand; kein Upgrade)
 
 ### Fixed
 
-- (Erste Release)
+- (Erster Pre-Release-Stand)
 
 ### Deprecated
 
@@ -130,10 +151,10 @@ Erste stabile Release des Minimum Viable Product (MVP) mit vollständiger ISO-11
 
 | Datum | Milestone | Status |
 |---|---|---|
-| 2026-06-12 | 1.0.0-MVP Release | ✅ Abgeschlossen |
-| Q3 2026 | Beta-Feedback & Bug-Fixes | 🔄 In Planung |
-| Q4 2026 | 1.1.0 Stabilisierung | 📋 Backlog |
-| 2027 | GUM-Modul (Phase 2.0) | 📋 Backlog |
+| 2026-06 | 0.1.0 Pre-Release/Beta vorbereiten | In Arbeit |
+| Q3 2026 | Referenzvalidierung und Beta-Feedback | Geplant |
+| Q4 2026 | Stabilisierung und Release-Kriterien | Backlog |
+| 2027 | Erweiterte GUM/MC-/Hybrid-Härtung | Backlog |
 
 ---
 
@@ -155,19 +176,9 @@ Prärelease-Versionen verwenden Suffixe:
 
 ## Download und Installation
 
-### Aktuelle Version: 1.0.0-MVP
-
-**[Downloads](../../releases/tag/v1.0.0-MVP)**
-
-```powershell
-# Portable Windows x64 EXE
-Messunsicherheit.Desktop-win-x64-1.0.0-MVP.exe
-```
-
-SHA-256:
-```
-(siehe Release-Notes)
-```
+Es gibt in diesem PR **kein Release, keinen Tag und keinen öffentlichen
+Download**. Veröffentlichte Artefakte werden erst über einen separaten
+Release-Prozess bereitgestellt.
 
 ---
 

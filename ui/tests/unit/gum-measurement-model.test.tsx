@@ -209,7 +209,7 @@ describe("MethodAndModelSection (passiv)", () => {
     expect(screen.queryByText(de.gum.model.title)).not.toBeInTheDocument();
   });
 
-  it("bereitet beim Wechsel auf eine passive GUM-Methode (Hybrid) ein Messmodell vor und zeigt den 'noch nicht aktiv'-Hinweis", () => {
+  it("bereitet beim Wechsel auf Hybrid ein Messmodell vor und zeigt den passiven Hybrid-Hinweis", () => {
     // Hybrid bleibt passiv: Vorbereitungs-Badge + Hinweis bleiben. (GumGuf/MonteCarlo aktiv.)
     useProjectStore.getState().setProject(baseProject("TopDown"));
     render(<MethodAndModelSection />);
@@ -224,7 +224,7 @@ describe("MethodAndModelSection (passiv)", () => {
     expect(project?.measurementModel).toBeTruthy();
     expect(useProjectStore.getState().isDirty).toBe(true);
 
-    // ... und die UI macht transparent, dass die Berechnung noch nicht aktiv ist.
+    // ... und die UI macht transparent, dass Hybrid vorbereitet/passiv bleibt.
     expect(screen.getByText(de.gum.preparedBadge)).toBeInTheDocument();
     expect(screen.getByText(de.gum.calcNotice.title)).toBeInTheDocument();
     expect(screen.getByText(de.gum.model.title)).toBeInTheDocument();

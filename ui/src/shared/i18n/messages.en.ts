@@ -121,34 +121,34 @@ export const en: Messages = {
   gum: {
     methodSection: {
       title: "Method & measurement model",
-      hint: "Selects the uncertainty approach. GUM/GUF and Monte Carlo are captured but not yet computed in this version.",
+      hint: "Selects the uncertainty approach. Top-down is the stable core; GUM/GUF and Monte Carlo are active beta features, Hybrid is prepared only.",
       label: "Uncertainty method",
     },
     methodDescriptions: {
       TopDown: "Empirical from validation/QC data (ISO 11352). Actively computed.",
-      GumGuf: "Bottom-up from the measurement model (GUM/GUF). Prepared — calculation to follow.",
-      GumMonteCarlo: "Distribution propagation (JCGM 101). Prepared — simulation to follow.",
-      Hybrid: "Top-down contributions as input quantities in the GUM budget. Prepared.",
+      GumGuf: "Bottom-up from the measurement model (GUM/GUF). Active, but beta/experimental and not production-validated yet.",
+      GumMonteCarlo: "Distribution propagation (JCGM 101). Active, but beta/experimental and not production-validated yet.",
+      Hybrid: "Top-down contributions as input quantities in the GUM budget. Prepared, but not actively computed.",
     },
-    preparedBadge: "GUM prepared — calculation not active yet",
+    preparedBadge: "Hybrid prepared — calculation not active",
     calcNotice: {
-      title: "Calculation still runs top-down",
-      body: "For GUM/GUF and Monte Carlo only the data model is prepared here. The engine still computes top-down (ISO 11352); no GUF/Monte-Carlo results are produced or shown.",
+      title: "Hybrid is prepared",
+      body: "Hybrid stores the measurement model and top-down contributions, but does not run a hybrid calculation. Use Top-down for the approved path; GUF and Monte Carlo are separate beta features.",
     },
     help: {
       title: "What is a GUM measurement model?",
-      body: "In the bottom-up approach (GUM/JCGM 100) you describe the result Y as a function of the input quantities X1..Xn. In this version the model is only captured and stored — the calculation (GUF or Monte Carlo) follows in a later stage. The active evaluation stays top-down (ISO 11352).",
+      body: "In the bottom-up approach (GUM/JCGM 100) you describe the result Y as a function of the input quantities X1..Xn. GUF and Monte Carlo can be actively run in this beta, but are not production-validated yet. Hybrid remains a prepared data model for now.",
     },
     model: {
       title: "Measurement model (GUM)",
-      hint: "Explicit model Y = f(X1..Xn). Captured and stored, not evaluated in this version.",
+      hint: "Explicit model Y = f(X1..Xn). GUF and Monte Carlo actively evaluate this model; Hybrid stores it as preparation only.",
       name: "Model name",
       quantitySymbol: "Output quantity symbol",
       quantityName: "Output quantity name",
       outputUnit: "Output quantity unit",
       equation: "Measurement equation",
       equationPlaceholder: "e.g. rho = m / V",
-      equationNote: "Descriptive expression — not parsed or computed.",
+      equationNote: "Measurement equation for GUF/Monte Carlo. During active evaluation the engine parses and evaluates it; in Hybrid mode it remains stored as preparation.",
     },
     inputs: {
       title: "Input quantities",
@@ -189,7 +189,7 @@ export const en: Messages = {
     },
     monteCarlo: {
       title: "Monte Carlo settings",
-      hint: "JCGM 101. Capture only — no simulation runs.",
+      hint: "JCGM 101. Used for active Monte Carlo runs; stored as preparation only in Hybrid mode.",
       enable: "Capture Monte Carlo settings",
       runs: "Runs",
       seed: "Seed",
@@ -205,9 +205,9 @@ export const en: Messages = {
     optional: "optional",
     guf: {
       title: "GUM/GUF evaluation",
-      badge: "GUM/GUF",
+      badge: "GUM/GUF Beta",
       subtitle:
-        "Linear uncertainty propagation per JCGM 100 from the measurement model. The engine computes; nothing is calculated in the frontend.",
+        "Linear uncertainty propagation per JCGM 100 from the measurement model. Active beta feature; not production-validated yet.",
       help: {
         title: "What does the GUF evaluation compute?",
         body: "The engine parses the measurement equation, builds numerical sensitivities (central differences), combines the standard uncertainty u_c = sqrt(Σ (c_i·u_i)²) and — when degrees of freedom are present — the effective degrees of freedom (Welch-Satterthwaite). No Monte Carlo, no correlation or hybrid calculation.",
@@ -259,9 +259,9 @@ export const en: Messages = {
     },
     mc: {
       title: "Monte Carlo evaluation",
-      badge: "Monte Carlo",
+      badge: "Monte Carlo Beta",
       subtitle:
-        "Distribution propagation per JCGM 101. The simulation runs entirely server-side; nothing is computed or aggregated in the frontend.",
+        "Distribution propagation per JCGM 101. Active beta feature with fixed sample count; not production-validated yet.",
       help: {
         title: "What does the Monte Carlo evaluation compute?",
         body: "The engine draws samples per input quantity from its distribution (normal, rectangular, triangular, U-shaped), evaluates the measurement model per run and builds the output distribution (mean, standard uncertainty, 95% interval, quantiles, histogram). Fixed sample count, deterministic seed (reproducible). No adaptive convergence, no correlations, no hybrid.",

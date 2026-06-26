@@ -2,7 +2,7 @@
 
 Werkzeug zur **normgerechten Bestimmung von Messunsicherheiten**.
 
-Normative Grundlage:
+Normative Bezugsrahmen:
 
 - **ISO/IEC 17025**
 - **Nordtest** (NT TR 537)
@@ -10,17 +10,22 @@ Normative Grundlage:
 - **GUM** (JCGM 100)
 - **Monte-Carlo** (JCGM 101)
 
-> **Pre-Release (v0.1.0).** Fokus liegt ausschließlich auf der
-> Messunsicherheitsberechnung. Dies ist das erste eigenständige Modul der
-> geplanten ISO/IEC-17025-Laborplattform; Plattform-, SPC-/MSA-/Ringversuch-,
-> Methodenvalidierungs-, Governance- und Enterprise-Funktionen sind **nicht**
-> enthalten (siehe *Nicht-Scope*).
+> **Pre-Release/Beta (v0.1.0).** Dieses Repository wird für öffentliche
+> Sichtbarkeit und Beta-Tests vorbereitet, ist aber **keine validierte,
+> akkreditierte Produktionssoftware**. Die Software stellt keine automatische
+> ISO/IEC-17025-, Norm- oder Akkreditierungskonformität her. Ergebnisse müssen
+> vor produktiver Verwendung durch das anwendende Labor fachlich validiert und
+> freigegeben werden.
 
 ## Funktionsumfang
 
-- **Top-down**-Messunsicherheit (ISO 11352 / Nordtest)
-- **GUM / GUF** — lineare Unsicherheitsfortpflanzung (JCGM 100)
-- **Monte-Carlo**-Simulation (JCGM 101)
+- **Top-down**-Messunsicherheit (ISO 11352 / Nordtest) als stabiler Kern
+- **GUM / GUF** — aktive Beta-/Experimental-Funktion für lineare
+  Unsicherheitsfortpflanzung (JCGM 100), noch nicht produktiv validiert
+- **Monte-Carlo** — aktive Beta-/Experimental-Funktion für
+  Verteilungspropagation (JCGM 101), feste Stichprobenzahl und noch nicht
+  produktiv validiert
+- **Hybrid** — Datenmodell vorbereitet, aber keine aktive Hybrid-Berechnung
 - **Unsicherheitsbudget** mit Varianzanteilen
 - **Berechnungshistorie** und Trends
 - **Projekt-/Workspace-Verwaltung**
@@ -68,9 +73,11 @@ dieses Werkzeug ist.
 
 ## Status
 
-**Pre-Release (v0.1.0)** — funktionsfähiges, getestetes Werkzeug, aber **keine
-validierte, akkreditierte Produktionssoftware**. CI (.NET, UI, E2E) ist grün;
-Änderungen siehe [`CHANGELOG.md`](CHANGELOG.md).
+**Pre-Release/Beta (v0.1.0)** — funktionsfähiges, getestetes Werkzeug, aber
+**keine validierte, akkreditierte Produktionssoftware**. Der Top-down-Kern ist
+der aktuell stabilste fachliche Pfad. GUM/GUF und Monte-Carlo sind sichtbar und
+ausführbar, bleiben bis zur erweiterten Referenzvalidierung jedoch
+Beta-/Experimental-Funktionen. Änderungen siehe [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Beitragen
 

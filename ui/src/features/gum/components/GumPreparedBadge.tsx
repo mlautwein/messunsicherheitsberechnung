@@ -3,9 +3,9 @@ import { Badge } from "@/components/ui/badge";
 import { useT } from "@/shared/i18n";
 
 /**
- * Klarer Hinweis-Badge: das GUM-Datenmodell ist erfasst/vorbereitet, aber die
- * Berechnung (GUF/Monte-Carlo) ist noch nicht aktiv. Verhindert die falsche
- * Erwartung eines GUM-Ergebnisses (docs/11 §4: keine stille Methodenumschaltung).
+ * Klarer Hinweis-Badge fuer Hybrid: das Datenmodell ist vorbereitet, aber es
+ * wird keine Hybrid-Berechnung ausgefuehrt. GUF und Monte-Carlo haben eigene
+ * explizite Beta-Auswertungspanels.
  */
 export function GumPreparedBadge() {
   const t = useT();

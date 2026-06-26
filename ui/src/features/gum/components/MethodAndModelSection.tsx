@@ -20,11 +20,12 @@ import { GufEvaluatePanel } from "./GufEvaluatePanel";
 import { MonteCarloEvaluatePanel } from "./MonteCarloEvaluatePanel";
 
 /**
- * Orchestriert Methodenauswahl + passiven GUM-Messmodell-Editor (Welle 1).
+ * Orchestriert Methodenauswahl + GUM-Messmodell-Editor.
  *
  * - Schreibt ausschliesslich ins Projekt-Datenmodell (methodKind, measurementModel).
- * - Loest KEINE Berechnung aus und schaltet sie nicht still um.
- * - Zeigt bei GUM-Methoden klar an, dass die Auswertung weiterhin Top-down ist.
+ * - Loest keine Berechnung durch Methodenwechsel aus und schaltet nichts still um.
+ * - GUF/Monte-Carlo werden nur ueber ihre expliziten Beta-Auswertungspanels gestartet.
+ * - Hybrid bleibt vorbereitet/passiv.
  */
 export function MethodAndModelSection() {
   const t = useT();
