@@ -37,8 +37,9 @@ describe("HelpBox (Was muss ich hier eintragen?)", () => {
   it("startet eingeklappt und merkt sich das Auf-/Einklappen je Bereich", () => {
     render(<HelpBox id="precision" title="Was muss ich hier eintragen?" body="Replikate erfassen." />);
 
-    // Standard: eingeklappt — Hilfe wird bewusst aufgerufen, nicht aufgedrängt.
-    expect(screen.queryByText("Replikate erfassen.")).not.toBeInTheDocument();
+    // Standard: eingeklappt — nur die kurze Preview steht im Header.
+    expect(screen.getByText("Replikate erfassen.")).toBeInTheDocument();
+    expect(document.querySelector("#precision-help-content")).not.toBeInTheDocument();
 
     // Aufklappen zeigt den Text und merkt sich die Entscheidung je Bereich.
     fireEvent.click(screen.getByRole("button", { name: /Was muss ich hier eintragen/ }));
@@ -47,7 +48,8 @@ describe("HelpBox (Was muss ich hier eintragen?)", () => {
 
     // Erneutes Klicken klappt wieder ein.
     fireEvent.click(screen.getByRole("button", { name: /Was muss ich hier eintragen/ }));
-    expect(screen.queryByText("Replikate erfassen.")).not.toBeInTheDocument();
+    expect(screen.getByText("Replikate erfassen.")).toBeInTheDocument();
+    expect(document.querySelector("#precision-help-content")).not.toBeInTheDocument();
     expect(useUiStore.getState().helpBoxCollapsed.precision).toBe(true);
   });
 
@@ -87,7 +89,8 @@ describe("HelpBox (Was muss ich hier eintragen?)", () => {
   it("startet eingeklappt, wenn der Bereich bereits eingeklappt wurde", () => {
     useUiStore.setState({ helpBoxCollapsed: { bias: true } });
     render(<HelpBox id="bias" title="Hilfe" body="Referenzen erfassen." />);
-    expect(screen.queryByText("Referenzen erfassen.")).not.toBeInTheDocument();
+    expect(screen.getByText("Referenzen erfassen.")).toBeInTheDocument();
+    expect(document.querySelector("#bias-help-content")).not.toBeInTheDocument();
   });
 
   it("rendert strukturierte Abschnitte und Glossar-Einträge", () => {
@@ -110,8 +113,9 @@ describe("HelpBox (Was muss ich hier eintragen?)", () => {
       <HelpBox id="mode-help" title="Wann Replicates?" body="Einzelwerte erfassen." defaultCollapsed />,
     );
 
-    expect(screen.queryByText("Einzelwerte erfassen.")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Wann Replicates?" }));
+    expect(screen.getByText("Einzelwerte erfassen.")).toBeInTheDocument();
+    expect(document.querySelector("#mode-help-help-content")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Wann Replicates/ }));
     expect(screen.getByText("Einzelwerte erfassen.")).toBeInTheDocument();
   });
 });

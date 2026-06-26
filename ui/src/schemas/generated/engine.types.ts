@@ -786,6 +786,19 @@ export interface UncertaintyCurveCrossover {
   relativeValue: number;
 }
 /**
+ * Funktionsansatz der u(c)-Kurve, von der Engine aus den berechneten Stuetzstellen abgeleitet. Dient der Anzeige von absoluter und relativer Messunsicherheitsfunktion; die UI berechnet keine Kurvenlogik nach.
+ *
+ * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
+ * via the `definition` "uncertaintyCurveFunctionSummary".
+ */
+export interface UncertaintyCurveFunctionSummary {
+  absoluteExpression: string;
+  relativeExpression: string;
+  absoluteConstantAcrossRange: boolean;
+  absoluteConstant: NullableNumber;
+  relativeNumeratorPercent: NullableNumber;
+}
+/**
  * Antwort von uncertainty:evaluate-curve. Reine Top-down-Auswertung ueber Stuetzstellen; die Engine berechnet, die UI visualisiert nur. crossoverPoint ist additiv/optional und fehlt, wenn kein fachlich eindeutiger Crossover bestimmbar ist (transparent via warnings).
  *
  * This interface was referenced by `MessunsicherheitEngineAPICommonDefinitions`'s JSON-Schema
@@ -797,6 +810,7 @@ export interface EvaluateCurveResponse {
   unit: string;
   points: UncertaintyCurvePoint[];
   crossoverPoint?: UncertaintyCurveCrossover;
+  functionSummary?: UncertaintyCurveFunctionSummary;
   warnings: DomainWarning[];
 }
 /**

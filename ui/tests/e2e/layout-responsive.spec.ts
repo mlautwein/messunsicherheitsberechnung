@@ -76,6 +76,70 @@ test.describe("Responsive Shell-Layout", () => {
     await expect(overlay).not.toBeVisible();
   });
 
+  test("Statusleiste bleibt nach Seitenwechseln am unteren Viewport-Rand", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 820 });
+    await page.goto("/");
+
+    const targets = [
+      "Projekt",
+      "Präzision",
+      "Bias / Referenz",
+      "Berechnung",
+      "Validierung",
+      "Export",
+      "Einstellungen",
+      "Dashboard",
+    ];
+
+    for (const name of targets) {
+      await page.getByRole("link", { name: new RegExp(`^${escapeRegExp(name)}`) }).click();
+      await expect(page.getByRole("main")).toBeVisible();
+      const footerBox = await page.locator("footer").boundingBox();
+      expect(footerBox, `Footer muss auf ${name} sichtbar sein`).toBeTruthy();
+      expect(
+        Math.abs(footerBox!.y + footerBox!.height - 820),
+        `Statusleiste darf auf ${name} nicht nach oben rutschen`,
+      ).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test("Statusleiste bleibt mit geladenem Projekt auf allen Arbeitsseiten unten", async ({ page }) => {
+    const height = 820;
+    await page.setViewportSize({ width: 1280, height });
+    await page.goto("/");
+    await page
+      .getByTestId("first-run-cards")
+      .getByRole("button", { name: "Demo öffnen" })
+      .click();
+    await expect(page.getByText(/Nitrat in Trinkwasser/).first()).toBeVisible();
+
+    const targets = [
+      "Dashboard",
+      "Projekt",
+      "Präzision",
+      "Bias / Referenz",
+      "Berechnung",
+      "Rechenweg",
+      "Validierung",
+      "Vergleich",
+      "Export",
+      "Einstellungen",
+    ];
+    const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
+
+    for (const name of targets) {
+      await nav.getByRole("link", { name: new RegExp(`^${escapeRegExp(name)}`) }).click();
+      await expect(page.getByRole("main")).toBeVisible();
+      await expect(page.getByText("Engine verbunden").first()).toBeVisible();
+      const footerBox = await page.locator("footer").boundingBox();
+      expect(footerBox, `Footer muss auf ${name} sichtbar sein`).toBeTruthy();
+      expect(
+        Math.abs(footerBox!.y + footerBox!.height - height),
+        `Statusleiste darf mit geladenem Projekt auf ${name} nicht nach oben rutschen`,
+      ).toBeLessThanOrEqual(2);
+    }
+  });
+
   // Regression: Die kompakte BudgetChart in der Ergebnis-Rail rendert eine
   // visuell versteckte Wertetabelle. Lag `sr-only` direkt auf dem <table>,
   // klippte das Tabellen-Layout nicht und schob das gesamte Dokument ~520 px
@@ -151,3 +215,7 @@ test.describe("Responsive Shell-Layout", () => {
     });
   }
 });
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

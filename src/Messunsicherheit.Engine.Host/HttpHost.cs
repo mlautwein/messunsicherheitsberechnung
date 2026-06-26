@@ -296,6 +296,12 @@ public static class HttpHost
             curve.Crossover is null
                 ? null
                 : new CurveCrossoverDto(curve.Crossover.X, curve.Crossover.AbsoluteValue, curve.Crossover.RelativeValue),
+            new CurveFunctionSummaryDto(
+                curve.FunctionSummary.AbsoluteExpression,
+                curve.FunctionSummary.RelativeExpression,
+                curve.FunctionSummary.AbsoluteConstantAcrossRange,
+                curve.FunctionSummary.AbsoluteConstant,
+                curve.FunctionSummary.RelativeNumeratorPercent),
             curve.Warnings);
 
     /// <summary>

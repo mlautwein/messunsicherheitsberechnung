@@ -334,7 +334,7 @@ export const en: Messages = {
     errorsCount: "Errors",
     missingStepsCount: "Missing steps",
     staleHint: "Inputs changed — result outdated",
-    checklistTitle: "Project checklist",
+    checklistTitle: "Workflow checklist",
     profileLabel: "Profile",
     welcomeTitle: "Welcome to Messunsicherheit",
     welcomeBody:
@@ -388,7 +388,8 @@ export const en: Messages = {
     recommendationLoadProjectDetail: "Open an existing project file and continue working.",
     recommendationEngineTitle: "Check engine connection",
     recommendationEngineDetail: "Calculation, validation and export are unavailable without the engine.",
-    recommendationNextStepDetail: "This step blocks the next reliable project state.",
+    recommendationNextStepDetail:
+      "Open this step, add the missing information, then continue with the calculation.",
     recommendationWarningsTitle: "Review warnings",
     recommendationWarningsDetail: (count: number) =>
       count === 1
@@ -423,7 +424,7 @@ export const en: Messages = {
   },
   project: {
     title: "Project",
-    subtitle: "Load, save and maintain master data.",
+    subtitle: "Open or create a project and maintain the master data for every following step.",
     load: "Load project",
     loadAction: "Load",
     loading: "Loading …",
@@ -473,6 +474,29 @@ export const en: Messages = {
     progressLabel: "Wizard progress",
     templateTitle: "Project template",
     templateHint: "The template only defines structure and modes; results come from the engine.",
+    templates: {
+      "demo-synthetic": {
+        name: "Demo project (synthetic)",
+        summary:
+          "Fully populated example: precision, bias with correction, additional components.",
+      },
+      "iso-11352-standard": {
+        name: "ISO 11352 standard",
+        summary: "Replicates, no bias data, profile iso-11352-2025.",
+      },
+      "nordtest-single-reference": {
+        name: "Nordtest single reference",
+        summary: "Replicates and one reference measurement.",
+      },
+      "multiple-reference": {
+        name: "Multiple references",
+        summary: "Replicates and several reference levels.",
+      },
+      empty: {
+        name: "Empty project",
+        summary: "Only the required engine structure, without technical values.",
+      },
+    },
     stepNames: {
       info: "Project information",
       precisionMode: "Precision mode",
@@ -509,11 +533,11 @@ export const en: Messages = {
   },
   precision: {
     title: "Precision",
-    subtitle: "Repeatability/laboratory precision as the data basis.",
+    subtitle: "Enter spread data: individual values, groups or ranges matching the selected mode.",
   },
   bias: {
     title: "Bias / Reference",
-    subtitle: "References/CRM, correction mode, additional components.",
+    subtitle: "Enter reference data, correction mode and additional uncertainty contributions.",
   },
   components: {
     title: "Additional components",
@@ -571,7 +595,7 @@ export const en: Messages = {
       referenceValueAria: (n: number) => `Reference ${n} reference value`,
       uRefAria: (n: number) => `Reference ${n} u_ref`,
       unitAriaRow: (n: number) => `Reference ${n} unit`,
-      noteSingleOne: "SingleReference should structurally contain exactly one reference.",
+      noteSingleOne: "Single reference should structurally contain exactly one reference.",
       noteRequired: "Reference measurements are required for the selected mode.",
       noteUnnamed: "References without a name are structurally incomplete.",
       noteNoObserved: "References without observed values are structurally incomplete.",
@@ -602,7 +626,7 @@ export const en: Messages = {
   },
   calculation: {
     title: "Calculation",
-    subtitle: "Run the calculation through the engine.",
+    subtitle: "Review the project and start the engine calculation; result and trace follow from there.",
     notCalculated: "Not calculated yet",
     notCalculatedHint:
       "The input data lives in the local project draft. Results only exist after an engine calculation.",
@@ -613,7 +637,7 @@ export const en: Messages = {
     resultReceived: (profile: string) => `Result received (profile: ${profile}).`,
     showTrace: "Show calculation trace",
     noProjectTitle: "No project loaded",
-    noProjectHint: "Load a project on the project page first.",
+    noProjectHint: "Create a project first or load an existing project file.",
     toProject: "To the project page",
     combined: "Combined standard uncertainty",
     expanded: "Expanded uncertainty",
@@ -649,7 +673,7 @@ export const en: Messages = {
   },
   validation: {
     title: "Validation",
-    subtitle: "Run inline and reference validation through the engine.",
+    subtitle: "Check the project inline; optionally compare reference cases from a folder.",
     referenceDir: "Reference directory (optional)",
     referenceDirHint: "Without a directory only the inline validation of the loaded project runs.",
     run: "Run validation",
@@ -682,7 +706,7 @@ export const en: Messages = {
   },
   export: {
     title: "Export",
-    subtitle: "Audit report as JSON / PDF / CSV — generated by the engine.",
+    subtitle: "Create a report from the calculated project; check trace and target path first.",
     currentTitle: "Current project & result",
     exportTitle: "Export report",
     format: "Format",
@@ -912,9 +936,9 @@ export const en: Messages = {
       "precision.too-few-values":
         "Open the precision page and enter more matching replicates, group values or ranges. If fewer data are all that is technically available, document the rationale in the report.",
       "precision.invalid-data":
-        "Check precision mode and table structure: Replicates need individual values, PooledGroups need group values, Ranges need positive ranges and n.",
+        "Check precision mode and table structure: replicates need individual values, pooled groups need group values, ranges need positive ranges and n.",
       "precision.range-factor-missing":
-        "Check Ranges: the profile must contain a d2 factor for the entered replicate count n. Choose another n or update the profile through a technical review.",
+        "Check ranges: the profile must contain a d2 factor for the entered replicate count n. Choose another n or update the profile through a technical review.",
       "precision.unit-mismatch":
         "Align the unit on the project and precision pages or convert the data before entering them; the UI does not convert units.",
       "bias.no-data":
@@ -948,7 +972,7 @@ export const en: Messages = {
       title: "Project master data",
       body: {
         intro:
-          "Master data describe what the uncertainty evaluation applies to. They drive documentation and data assignment, but they do not calculate results in the frontend.",
+          "Start here: Master data describe what the uncertainty evaluation applies to. They drive documentation and data assignment; results are created later by the engine.",
         sections: [
           {
             title: "Data source",
@@ -973,20 +997,20 @@ export const en: Messages = {
       title: "What do I enter here?",
       body: {
         intro:
-          "Precision data describe the spread of the measurement method under conditions that apply to routine results. The UI only collects values; the engine evaluates them and emits warnings.",
+          "Enter the method spread data here. Choose the mode based on the data source; the UI stores inputs, while the engine evaluates them and reports warnings.",
         sections: [
           {
             title: "Decision guide",
             items: [
               "Replicates: individual measured values are available and belong to one shared material or level.",
-              "PooledGroups: several runs, days, levels or control materials should jointly form the precision basis.",
+              "Pooled groups: several runs, days, levels or control materials should jointly form the precision basis.",
               "Ranges: only ranges from duplicate or replicate determinations are documented.",
             ],
           },
           {
             title: "Avoid common mistakes",
             items: [
-              "Do not enter means instead of individual values in Replicates.",
+              "Do not enter means instead of individual values in replicate mode.",
               "Only use data covering the whole analytical process when that checkbox is selected.",
               "Do not mix units; the UI performs no automatic conversion.",
             ],
@@ -995,10 +1019,10 @@ export const en: Messages = {
       },
       modes: {
         Replicates: {
-          title: "When Replicates?",
+          title: "When replicates?",
           body: {
             intro:
-              "Use Replicates when individual repeat measurements are available and the engine should derive the precision spread from them.",
+              "Use replicates when individual repeat measurements are available and the engine should derive the precision spread from them.",
             sections: [
               {
                 title: "Data source",
@@ -1018,10 +1042,10 @@ export const en: Messages = {
           },
         },
         PooledGroups: {
-          title: "When PooledGroups?",
+          title: "When pooled groups?",
           body: {
             intro:
-              "Use PooledGroups when precision data are available in technically distinct groups that should be evaluated together.",
+              "Use pooled groups when precision data are available in technically distinct groups that should be evaluated together.",
             sections: [
               {
                 title: "Data source",
@@ -1041,10 +1065,10 @@ export const en: Messages = {
           },
         },
         Ranges: {
-          title: "When Ranges?",
+          title: "When ranges?",
           body: {
             intro:
-              "Use Ranges when only ranges from duplicate or replicate determinations are documented.",
+              "Use ranges when only ranges from duplicate or replicate determinations are documented.",
             sections: [
               {
                 title: "Data source",
@@ -1069,14 +1093,14 @@ export const en: Messages = {
       title: "What do I enter here?",
       body: {
         intro:
-          "Bias/reference data describe trueness of the method against a reference value. The UI collects reference value, reference uncertainty and observed measurements; the engine calculates and warns.",
+          "Enter how you support method trueness here. Reference value, reference uncertainty and observed values must belong together technically and use the same unit.",
         sections: [
           {
             title: "Decision guide",
             items: [
               "None: no technically reliable bias data are available or bias is deliberately not included.",
-              "SingleReference: one CRM, one reference material or one representative level is available.",
-              "MultipleReferences: several reference levels cover the working range.",
+              "Single reference: one CRM, one reference material or one representative level is available.",
+              "Multiple references: several reference levels cover the working range.",
             ],
           },
           {
@@ -1091,10 +1115,10 @@ export const en: Messages = {
       },
       modes: {
         None: {
-          title: "Bias None",
+          title: "No bias data",
           body: {
             intro:
-              "None means that no bias/trueness data are sent to the engine for the current project state.",
+              "No bias data means that no bias/trueness data are sent to the engine for the current project state.",
             sections: [
               {
                 title: "When to use it",
@@ -1106,7 +1130,7 @@ export const en: Messages = {
               {
                 title: "Avoid common mistakes",
                 items: [
-                  "Do not choose None only because reference data are inconvenient to prepare.",
+                  "Do not choose this mode only because reference data are inconvenient to prepare.",
                   "Check the report for any engine warning about the missing bias component.",
                 ],
               },
@@ -1114,10 +1138,10 @@ export const en: Messages = {
           },
         },
         SingleReference: {
-          title: "When SingleReference?",
+          title: "When single reference?",
           body: {
             intro:
-              "SingleReference fits when one technically representative reference value with observed measurements is available.",
+              "Single reference fits when one technically representative reference value with observed measurements is available.",
             sections: [
               {
                 title: "Data source",
@@ -1137,10 +1161,10 @@ export const en: Messages = {
           },
         },
         MultipleReferences: {
-          title: "When MultipleReferences?",
+          title: "When multiple references?",
           body: {
             intro:
-              "MultipleReferences is useful when several reference levels cover the relevant measurement range.",
+              "Multiple references are useful when several reference levels cover the relevant measurement range.",
             sections: [
               {
                 title: "Data source",
@@ -1183,10 +1207,10 @@ export const en: Messages = {
           },
         },
         ExternalQualityControl: {
-          title: "Bias ExternalQualityControl",
+          title: "Bias from external quality control",
           body: {
             intro:
-              "ExternalQualityControl fits when external QC, proficiency tests or interlaboratory comparisons are used as trueness sources.",
+              "External quality control fits when external QC, proficiency tests or interlaboratory comparisons are used as trueness sources.",
             sections: [
               {
                 title: "Data source",
@@ -1215,9 +1239,9 @@ export const en: Messages = {
             {
               title: "Decision guide",
               items: [
-                "NoCorrection: the result remains uncorrected; bias is included as an uncertainty contribution.",
-                "CorrectedResult: the observed bias should be subtracted from the reported result.",
-                "MethodCorrection: the method already contains a technically defined correction.",
+                "No correction: the result remains uncorrected; bias is included as an uncertainty contribution.",
+                "Corrected result: the observed bias should be subtracted from the reported result.",
+                "Method correction: the method already contains a technically defined correction.",
               ],
             },
             {
@@ -1235,7 +1259,7 @@ export const en: Messages = {
       title: "What do I enter here?",
       body: {
         intro:
-          "Additional components capture uncertainty contributions that are not already covered by precision or bias.",
+          "Use additional components only for contributions not already covered by precision or bias. This avoids double-counting uncertainty contributions in the report.",
         sections: [
           {
             title: "Data source",
@@ -1259,7 +1283,7 @@ export const en: Messages = {
       title: "How does the calculation work?",
       body: {
         intro:
-          "Calculation runs exclusively in the engine. The UI sends the project state, displays status, result, budget and warnings, and does not alter engine texts.",
+          "Flow: review project, precision and bias first, then calculate. The UI sends the project state to the engine and displays result, budget, warnings and trace unchanged.",
         sections: [
           {
             title: "Check before starting",
@@ -1308,7 +1332,7 @@ export const en: Messages = {
         "Without a reference directory, only inline validation runs. With a directory, the engine also checks reference cases with expected results, tolerances and warning codes.",
       body: {
         intro:
-          "Validation is an engine check: inline for the current project and optionally against stored reference suites.",
+          "Validation checks the current project state in the engine. Optionally, a reference folder can add test cases with expected values, tolerances and warning codes.",
         sections: [
           {
             title: "Data source",
@@ -1332,7 +1356,7 @@ export const en: Messages = {
       title: "What does the report contain?",
       body: {
         intro:
-          "Export creates an audit report through the engine. The UI selects format and target path and displays prerequisites.",
+          "Export is the final step: a calculated project and loaded calculation trace are written by the engine as PDF, JSON or CSV.",
         sections: [
           {
             title: "Data source",
@@ -1525,6 +1549,14 @@ export const en: Messages = {
       axisAbsolute: "Expanded uncertainty",
       axisRelative: "Relative uncertainty",
       combined: "Combined standard uncertainty",
+      functionTitle: "Function model",
+      functionDescription:
+        "Display of the absolute and relative measurement uncertainty functions derived from the engine curve.",
+      absoluteFunction: "Absolute function",
+      relativeFunction: "Relative function",
+      functionVariable: (unit: string) => `c in ${unit}`,
+      functionConstantBadge: "constant in range",
+      functionPointsBadge: "via support points",
       crossoverShort: "Crossover",
       crossoverTitle: "Crossover point",
       crossoverDetail: (x: string, unit: string, abs: string, rel: string) =>
@@ -1541,6 +1573,17 @@ export const en: Messages = {
     Error: "Error",
     Info: "Info",
     Success: "Success",
+    Replicates: "Replicates",
+    PooledGroups: "Pooled groups",
+    Ranges: "Ranges",
+    None: "No bias data",
+    SingleReference: "Single reference",
+    MultipleReferences: "Multiple references",
+    Recovery: "Recovery",
+    ExternalQualityControl: "External quality control",
+    NoCorrection: "No correction",
+    CorrectedResult: "Corrected result",
+    MethodCorrection: "Method correction",
     dummy: "Dummy",
     reference: "Reference",
     "hand-calculated": "Hand-calculated",

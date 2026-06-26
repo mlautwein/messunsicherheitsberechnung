@@ -51,6 +51,21 @@ public sealed class UncertaintyCurveTests
     }
 
     [Fact]
+    public async Task EvaluateCurve_ReturnsAbsoluteAndRelativeFunctionSummary()
+    {
+        var useCase = CreateUseCase();
+
+        var result = await useCase.ExecuteAsync(CreateProject(switchConcentration: null), new UncertaintyCurveRange(1.0, 100.0, 8));
+
+        var firstExpanded = result.Points[0].ExpandedUncertainty;
+        Assert.True(result.FunctionSummary.AbsoluteConstantAcrossRange);
+        Assert.Equal(firstExpanded, result.FunctionSummary.AbsoluteConstant!.Value, 6);
+        Assert.Equal(firstExpanded * 100.0, result.FunctionSummary.RelativeNumeratorPercent!.Value, 6);
+        Assert.Contains("U_abs(c)", result.FunctionSummary.AbsoluteExpression);
+        Assert.Contains("U_rel(c)", result.FunctionSummary.RelativeExpression);
+    }
+
+    [Fact]
     public async Task EvaluateCurve_WithSwitchConcentrationInRange_ReturnsCrossover()
     {
         var useCase = CreateUseCase();

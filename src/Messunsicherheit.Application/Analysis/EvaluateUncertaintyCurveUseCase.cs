@@ -3,6 +3,7 @@ using Messunsicherheit.Application.Ports;
 using Messunsicherheit.Domain.Formulas;
 using Messunsicherheit.Domain.Models;
 using Messunsicherheit.Domain.Services;
+using System.Globalization;
 
 namespace Messunsicherheit.Application.UseCases;
 
@@ -85,6 +86,7 @@ public sealed class EvaluateUncertaintyCurveUseCase
             unit,
             points,
             crossover,
+            BuildFunctionSummary(points),
             warnings);
     }
 
@@ -154,6 +156,45 @@ public sealed class EvaluateUncertaintyCurveUseCase
             }
         }
     }
+
+    private static UncertaintyCurveFunctionSummary BuildFunctionSummary(IReadOnlyList<UncertaintyCurvePoint> points)
+    {
+        if (points.Count == 0)
+        {
+            return new UncertaintyCurveFunctionSummary(
+                "U_abs(c) = U(c)",
+                "U_rel(c) = 100 * U_abs(c) / c",
+                AbsoluteConstantAcrossRange: false,
+                AbsoluteConstant: null,
+                RelativeNumeratorPercent: null);
+        }
+
+        var firstAbsolute = points[0].ExpandedUncertainty;
+        var absoluteConstant = points.All(p => NearlyEqual(p.ExpandedUncertainty, firstAbsolute));
+        var relativeNumerator = absoluteConstant && double.IsFinite(firstAbsolute)
+            ? firstAbsolute * 100.0
+            : (double?)null;
+
+        return new UncertaintyCurveFunctionSummary(
+            absoluteConstant
+                ? $"U_abs(c) = {FormatInvariant(firstAbsolute)}"
+                : "U_abs(c) = U(c)",
+            relativeNumerator is double numerator
+                ? $"U_rel(c) = {FormatInvariant(numerator)} / c"
+                : "U_rel(c) = 100 * U_abs(c) / c",
+            absoluteConstant,
+            absoluteConstant ? firstAbsolute : null,
+            relativeNumerator);
+    }
+
+    private static bool NearlyEqual(double left, double right)
+    {
+        var scale = Math.Max(1.0, Math.Max(Math.Abs(left), Math.Abs(right)));
+        return Math.Abs(left - right) <= scale * 1e-9;
+    }
+
+    private static string FormatInvariant(double value) =>
+        value.ToString("G12", CultureInfo.InvariantCulture);
 
     private static void ValidateRange(UncertaintyCurveRange range)
     {

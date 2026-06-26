@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type {
@@ -10,6 +10,7 @@ import type {
 } from "@/schemas";
 import { routes } from "@/app/routes";
 import { BiasDataEditor } from "@/components/BiasDataEditor";
+import { InfoTip } from "@/components/InfoTip";
 import { PrecisionDataEditor } from "@/components/PrecisionDataEditor";
 import { ProjectMetadataForm } from "@/components/ProjectMetadataForm";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +22,7 @@ import {
 } from "@/features/project/project-templates";
 import { useProjectStore } from "@/stores/project-store";
 import { getMissingMasterDataFields } from "@/features/project/project-status";
-import { useT } from "@/shared/i18n";
+import { tokenLabel, useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 
 const STEP_KEYS = ["info", "precisionMode", "biasMode", "data", "summary", "calculation"] as const;
@@ -108,26 +109,12 @@ export function ProjectWizard() {
             </div>
             <div className="grid gap-2 md:grid-cols-2">
               {PROJECT_TEMPLATES.map((template) => (
-                <button
+                <TemplateButton
                   key={template.id}
-                  type="button"
-                  aria-pressed={selectedTemplateId === template.id}
+                  template={template}
+                  selected={selectedTemplateId === template.id}
                   onClick={() => applyTemplate(template.id)}
-                  className={cn(
-                    "rounded-md border p-3 text-left text-sm transition-colors",
-                    selectedTemplateId === template.id
-                      ? "border-primary bg-secondary text-secondary-foreground"
-                      : "border-border bg-background hover:bg-accent",
-                  )}
-                >
-                  <span className="flex items-center justify-between gap-3">
-                    <span className="font-medium">{template.name}</span>
-                    {selectedTemplateId === template.id ? (
-                      <CheckCircle2 className="size-4 text-success" aria-hidden />
-                    ) : null}
-                  </span>
-                  <span className="mt-1 block text-xs text-muted-foreground">{template.summary}</span>
-                </button>
+                />
               ))}
             </div>
           </section>
@@ -157,6 +144,18 @@ export function ProjectWizard() {
             modes={precisionModes}
             value={project.precisionData.mode}
             onChange={setPrecisionMode}
+            getInfo={(mode) => {
+              const help = t.help.precision.modes[mode];
+              return {
+                label: help.title,
+                body: (
+                  <ModeHelpSnippet
+                    intro={help.body.intro}
+                    items={help.body.sections[0]?.items ?? []}
+                  />
+                ),
+              };
+            }}
           />
         ) : null}
 
@@ -167,6 +166,18 @@ export function ProjectWizard() {
             modes={biasModes}
             value={project.biasData.mode}
             onChange={setBiasMode}
+            getInfo={(mode) => {
+              const help = t.help.bias.modes[mode];
+              return {
+                label: help.title,
+                body: (
+                  <ModeHelpSnippet
+                    intro={help.body.intro}
+                    items={help.body.sections[0]?.items ?? []}
+                  />
+                ),
+              };
+            }}
           />
         ) : null}
 
@@ -218,6 +229,42 @@ export function ProjectWizard() {
   );
 }
 
+function TemplateButton({
+  template,
+  selected,
+  onClick,
+}: {
+  template: (typeof PROJECT_TEMPLATES)[number];
+  selected: boolean;
+  onClick: () => void;
+}) {
+  const t = useT();
+  const text = t.wizard.templates[template.id] ?? {
+    name: template.name,
+    summary: template.summary,
+  };
+
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(
+        "rounded-md border p-3 text-left text-sm transition-colors",
+        selected
+          ? "border-primary bg-secondary text-secondary-foreground"
+          : "border-border bg-background hover:bg-accent",
+      )}
+    >
+      <span className="flex items-center justify-between gap-3">
+        <span className="font-medium">{text.name}</span>
+        {selected ? <CheckCircle2 className="size-4 text-success" aria-hidden /> : null}
+      </span>
+      <span className="mt-1 block text-xs text-muted-foreground">{text.summary}</span>
+    </button>
+  );
+}
+
 function StepProgress({ current }: { current: number }) {
   const t = useT();
   return (
@@ -249,32 +296,61 @@ function ModeStep<T extends string>({
   modes,
   value,
   onChange,
+  getInfo,
 }: {
   title: string;
   label: string;
   modes: T[];
   value: T;
   onChange: (value: T) => void;
+  getInfo?: (value: T) => { label: string; body: ReactNode };
 }) {
+  const t = useT();
   return (
     <section className="space-y-3 rounded-md border border-border bg-card p-4">
       <h2 className="text-sm font-semibold">{title}</h2>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label={label}>
-        {modes.map((mode) => (
-          <Button
-            key={mode}
-            type="button"
-            variant={mode === value ? "default" : "outline"}
-            role="radio"
-            aria-checked={mode === value}
-            onClick={() => onChange(mode)}
-            className="justify-start"
-          >
-            {mode}
-          </Button>
-        ))}
+        {modes.map((mode) => {
+          const info = getInfo?.(mode);
+          return (
+            <div key={mode} className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant={mode === value ? "default" : "outline"}
+                role="radio"
+                aria-checked={mode === value}
+                onClick={() => onChange(mode)}
+                className="min-h-10 flex-1 justify-start"
+              >
+                {tokenLabel(t, mode)}
+              </Button>
+              {info ? (
+                <InfoTip label={info.label} className="shrink-0">
+                  {info.body}
+                </InfoTip>
+              ) : null}
+            </div>
+          );
+        })}
       </div>
     </section>
+  );
+}
+
+function ModeHelpSnippet({ intro, items }: { intro: string; items: string[] }) {
+  return (
+    <span className="block space-y-2">
+      <span className="block">{intro}</span>
+      {items.length > 0 ? (
+        <span className="block space-y-1">
+          {items.map((item) => (
+            <span key={item} className="block">
+              {item}
+            </span>
+          ))}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
@@ -299,13 +375,15 @@ function ProjectSummary({
         <SummaryRow label={t.wizard.summaryAnalyte} value={project.method.parameter || "—"} />
         <SummaryRow label={t.wizard.summaryMatrix} value={project.method.matrix || "—"} />
         <SummaryRow label={t.project.unit} value={project.method.unit || "—"} />
-        {/* Modus-Werte sind Vertrags-Tokens und bleiben verbatim sichtbar. */}
-        <SummaryRow label={t.wizard.summaryPrecisionMode} value={project.precisionData.mode} />
+        <SummaryRow
+          label={t.wizard.summaryPrecisionMode}
+          value={tokenLabel(t, project.precisionData.mode)}
+        />
         <SummaryRow
           label={t.wizard.summaryPrecisionCount}
           value={String(countPrecisionValues(project.precisionData))}
         />
-        <SummaryRow label={t.wizard.summaryBiasMode} value={project.biasData.mode} />
+        <SummaryRow label={t.wizard.summaryBiasMode} value={tokenLabel(t, project.biasData.mode)} />
         <SummaryRow
           label={t.wizard.summaryReferenceCount}
           value={String(countReferenceValues(project.biasData))}

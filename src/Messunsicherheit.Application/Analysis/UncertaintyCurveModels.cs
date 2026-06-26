@@ -32,6 +32,18 @@ public sealed record UncertaintyCurveCrossover(
     double RelativeValue);
 
 /// <summary>
+/// Lesbarer Funktionsansatz der Kurve. Werte werden in der Engine aus den
+/// Stuetzstellen abgeleitet, damit die UI keine fachliche Kurvenlogik
+/// nachbilden muss.
+/// </summary>
+public sealed record UncertaintyCurveFunctionSummary(
+    string AbsoluteExpression,
+    string RelativeExpression,
+    bool AbsoluteConstantAcrossRange,
+    double? AbsoluteConstant,
+    double? RelativeNumeratorPercent);
+
+/// <summary>
 /// Ergebnis der u(c)-Kurvenauswertung. Reine Top-down-Auswertung ueber
 /// Stuetzstellen; die Engine berechnet, die UI visualisiert nur.
 /// <see cref="Crossover"/> ist optional und fehlt, wenn kein fachlich
@@ -43,4 +55,5 @@ public sealed record UncertaintyCurveResult(
     string Unit,
     IReadOnlyList<UncertaintyCurvePoint> Points,
     UncertaintyCurveCrossover? Crossover,
+    UncertaintyCurveFunctionSummary FunctionSummary,
     IReadOnlyList<DomainWarning> Warnings);

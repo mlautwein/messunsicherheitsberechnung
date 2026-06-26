@@ -11,10 +11,11 @@ export function normalizeMethodKind(value?: string | null): MethodKind {
 export function MethodKindBadge({ kind }: { kind?: MethodKind | null }) {
   const t = useT();
   const normalized = normalizeMethodKind(kind);
+  const label = t.methodKind.values[normalized];
 
   return (
-    <Badge variant="outline" title={t.methodKind.title} aria-label={t.methodKind.aria(normalized)}>
-      {t.methodKind.label}: {t.methodKind.values[normalized]}
+    <Badge variant="outline" title={t.methodKind.title} aria-label={t.methodKind.aria(label)}>
+      {t.methodKind.label}: {label}
     </Badge>
   );
 }

@@ -26,13 +26,13 @@ describe("Projekt-Wizard Integration", () => {
       </AppProviders>,
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: /Multiple Reference/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Mehrere Referenzen/ }));
     fireEvent.change(screen.getByLabelText("Projektname"), { target: { value: "Wizard Projekt" } });
 
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
-    fireEvent.click(screen.getByRole("radio", { name: "PooledGroups" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Gepoolte Gruppen" }));
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
-    fireEvent.click(screen.getByRole("radio", { name: "MultipleReferences" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Mehrere Referenzen" }));
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
 
     fireEvent.click(screen.getByRole("button", { name: /Gruppe hinzufügen/ }));

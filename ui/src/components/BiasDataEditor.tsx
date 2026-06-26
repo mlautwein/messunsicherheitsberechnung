@@ -10,7 +10,7 @@ import { InfoTip } from "@/components/InfoTip";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { parseDecimalInput } from "@/shared/lib/number-format";
-import { useT } from "@/shared/i18n";
+import { tokenLabel, useT } from "@/shared/i18n";
 
 interface BiasDataEditorProps {
   value: BiasDataSet;
@@ -161,6 +161,7 @@ function ModeButtons<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={label}>
       {modes.map((mode) => (
@@ -173,8 +174,7 @@ function ModeButtons<T extends string>({
           aria-checked={mode === value}
           onClick={() => onChange(mode)}
         >
-          {/* Vertrags-Token, bleibt verbatim sichtbar. */}
-          {mode}
+          {tokenLabel(t, mode)}
         </Button>
       ))}
     </div>

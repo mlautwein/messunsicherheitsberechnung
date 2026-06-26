@@ -886,6 +886,25 @@
         "relativeValue": { "type": "number" }
       }
     },
+    "uncertaintyCurveFunctionSummary": {
+      "type": "object",
+      "description": "Funktionsansatz der u(c)-Kurve, von der Engine aus den berechneten Stuetzstellen abgeleitet. Dient der Anzeige von absoluter und relativer Messunsicherheitsfunktion; die UI berechnet keine Kurvenlogik nach.",
+      "additionalProperties": false,
+      "required": [
+        "absoluteExpression",
+        "relativeExpression",
+        "absoluteConstantAcrossRange",
+        "absoluteConstant",
+        "relativeNumeratorPercent"
+      ],
+      "properties": {
+        "absoluteExpression": { "type": "string" },
+        "relativeExpression": { "type": "string" },
+        "absoluteConstantAcrossRange": { "type": "boolean" },
+        "absoluteConstant": { "$ref": "#/$defs/nullableNumber" },
+        "relativeNumeratorPercent": { "$ref": "#/$defs/nullableNumber" }
+      }
+    },
     "evaluateCurveResponse": {
       "type": "object",
       "description": "Antwort von uncertainty:evaluate-curve. Reine Top-down-Auswertung ueber Stuetzstellen; die Engine berechnet, die UI visualisiert nur. crossoverPoint ist additiv/optional und fehlt, wenn kein fachlich eindeutiger Crossover bestimmbar ist (transparent via warnings).",
@@ -900,6 +919,7 @@
           "items": { "$ref": "#/$defs/uncertaintyCurvePoint" }
         },
         "crossoverPoint": { "$ref": "#/$defs/uncertaintyCurveCrossover" },
+        "functionSummary": { "$ref": "#/$defs/uncertaintyCurveFunctionSummary" },
         "warnings": { "type": "array", "items": { "$ref": "#/$defs/domainWarning" } }
       }
     },

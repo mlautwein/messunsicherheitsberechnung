@@ -208,6 +208,7 @@ public sealed record EvaluateCurveResponse(
     string Unit,
     IReadOnlyList<CurvePointDto> Points,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CurveCrossoverDto? CrossoverPoint,
+    CurveFunctionSummaryDto FunctionSummary,
     IReadOnlyList<DomainWarning> Warnings);
 
 public sealed record CurvePointDto(
@@ -219,6 +220,13 @@ public sealed record CurvePointDto(
     double? RelativeUncertaintyPercent);
 
 public sealed record CurveCrossoverDto(double X, double AbsoluteValue, double RelativeValue);
+
+public sealed record CurveFunctionSummaryDto(
+    string AbsoluteExpression,
+    string RelativeExpression,
+    bool AbsoluteConstantAcrossRange,
+    double? AbsoluteConstant,
+    double? RelativeNumeratorPercent);
 
 // --- GUM/GUF (Welle 2): lineare Unsicherheitsfortpflanzung (JCGM 100) ---
 

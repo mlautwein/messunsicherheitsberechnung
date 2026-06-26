@@ -25,6 +25,13 @@
       "absoluteValue": 0.5385,
       "relativeValue": 10.77
     },
+    "functionSummary": {
+      "absoluteExpression": "U_abs(c) = 0.5385",
+      "relativeExpression": "U_rel(c) = 53.85 / c",
+      "absoluteConstantAcrossRange": true,
+      "absoluteConstant": 0.5385,
+      "relativeNumeratorPercent": 53.85
+    },
     "warnings": [
       {
         "code": "precision.too-few-values",

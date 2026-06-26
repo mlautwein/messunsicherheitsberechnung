@@ -176,6 +176,10 @@ function CurveResultView({
         <CurveTable points={points} unit={unit} locale={locale} t={t} />
       )}
 
+      {result.functionSummary ? (
+        <CurveFunctionSummary summary={result.functionSummary} unit={unit} locale={locale} t={t} />
+      ) : null}
+
       <CrossoverInfo crossover={crossoverPoint ?? null} unit={unit} locale={locale} t={t} />
 
       {warnings.length > 0 ? (
@@ -186,6 +190,67 @@ function CurveResultView({
           <WarningPanel warnings={warnings} />
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function CurveFunctionSummary({
+  summary,
+  unit,
+  locale,
+  t,
+}: {
+  summary: NonNullable<NonNullable<ReturnType<typeof useEvaluateCurve>["data"]>["functionSummary"]>;
+  unit: string;
+  locale: string;
+  t: ReturnType<typeof useT>;
+}) {
+  const absoluteExpression =
+    summary.absoluteConstant === null || summary.absoluteConstant === undefined
+      ? summary.absoluteExpression
+      : `U_abs(c) = ${formatNumber(summary.absoluteConstant, locale, { maximumFractionDigits: 4 })} ${unit}`;
+  const relativeExpression =
+    summary.relativeNumeratorPercent === null || summary.relativeNumeratorPercent === undefined
+      ? summary.relativeExpression
+      : `U_rel(c) = ${formatNumber(summary.relativeNumeratorPercent, locale, { maximumFractionDigits: 4 })} / c %`;
+
+  return (
+    <section
+      className="rounded-md border border-border bg-muted/30 px-3 py-2"
+      aria-label={t.analysis.curve.functionTitle}
+      data-testid="curve-function-summary"
+    >
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <p className="text-xs font-medium text-foreground">{t.analysis.curve.functionTitle}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {t.analysis.curve.functionDescription}
+          </p>
+        </div>
+        <Badge variant="outline" className="shrink-0">
+          {summary.absoluteConstantAcrossRange
+            ? t.analysis.curve.functionConstantBadge
+            : t.analysis.curve.functionPointsBadge}
+        </Badge>
+      </div>
+      <div className="grid gap-2 text-xs sm:grid-cols-2">
+        <FunctionExpression label={t.analysis.curve.absoluteFunction} value={absoluteExpression} />
+        <FunctionExpression label={t.analysis.curve.relativeFunction} value={relativeExpression} />
+      </div>
+      <p className="mt-2 text-[0.7rem] text-muted-foreground">
+        {t.analysis.curve.functionVariable(unit)}
+      </p>
+    </section>
+  );
+}
+
+function FunctionExpression({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0 rounded-md border border-border/70 bg-background px-2.5 py-2">
+      <p className="mb-1 text-muted-foreground">{label}</p>
+      <code className="block overflow-x-auto whitespace-nowrap font-mono text-foreground">
+        {value}
+      </code>
     </div>
   );
 }

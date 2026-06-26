@@ -41,7 +41,7 @@ export function PageLayout({
     return (
       <div className={cn("flex h-full min-h-0 flex-col p-6 pb-4", className)}>
         {header}
-        <div className="min-h-0 flex-1 space-y-[var(--density-section-gap)] overflow-y-auto pb-2 pr-1">
+        <div className="min-h-0 flex-1 space-y-[var(--density-section-gap)] overflow-y-auto overscroll-contain pb-2 pr-1">
           {children}
         </div>
       </div>
@@ -49,8 +49,8 @@ export function PageLayout({
   }
 
   return (
-    <div className={cn("h-full overflow-y-auto p-6", className)}>
-      <div className={cn(variant === "form" ? "mx-auto w-full max-w-3xl" : undefined)}>
+    <div className={cn("h-full min-h-0 overflow-y-auto overscroll-contain p-6", className)}>
+      <div className={cn("min-h-full", variant === "form" ? "mx-auto w-full max-w-3xl" : undefined)}>
         {header}
         <div className="space-y-[var(--density-section-gap)]">{children}</div>
       </div>

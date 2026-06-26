@@ -52,6 +52,7 @@ export function HelpBox({
   const collapsed = useUiStore((s) => s.helpBoxCollapsed[id] ?? defaultCollapsed);
   const setCollapsed = useUiStore((s) => s.setHelpBoxCollapsed);
   const contentId = `${id}-help-content`;
+  const preview = collapsed ? getHelpPreview(body) : null;
 
   return (
     <section
@@ -63,14 +64,21 @@ export function HelpBox({
         onClick={() => setCollapsed(id, !collapsed)}
         aria-expanded={!collapsed}
         aria-controls={contentId}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex w-full items-start gap-2 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <HelpCircle className="size-4 shrink-0 text-info" aria-hidden />
-        <span className="flex-1">{title}</span>
+        <HelpCircle className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium text-foreground">{title}</span>
+          {preview ? (
+            <span className="mt-0.5 block overflow-hidden text-ellipsis whitespace-nowrap text-xs font-normal text-muted-foreground">
+              {preview}
+            </span>
+          ) : null}
+        </span>
         {collapsed ? (
-          <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+          <ChevronRight className="mt-0.5 size-4 text-muted-foreground" aria-hidden />
         ) : (
-          <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
+          <ChevronDown className="mt-0.5 size-4 text-muted-foreground" aria-hidden />
         )}
       </button>
       {!collapsed ? (
@@ -80,6 +88,14 @@ export function HelpBox({
       ) : null}
     </section>
   );
+}
+
+function getHelpPreview(body: HelpBoxBody): string | null {
+  if (typeof body === "string") return body;
+  if (Array.isArray(body)) return body[0] ?? null;
+  const content = body as HelpBoxContent;
+  if (content.intro) return content.intro;
+  return content.paragraphs?.[0] ?? content.sections?.[0]?.body ?? content.sections?.[0]?.items?.[0] ?? null;
 }
 
 function HelpBoxBodyView({ body }: { body: HelpBoxBody }) {

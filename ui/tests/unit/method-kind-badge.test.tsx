@@ -26,7 +26,7 @@ function renderWithProviders(children: ReactNode) {
 
 function expectBadge() {
   expect(
-    screen.getByLabelText(`Unsicherheitsmethode TopDown`),
+    screen.getByLabelText(`Unsicherheitsmethode ${de.methodKind.values.TopDown}`),
   ).toHaveTextContent(`${de.methodKind.label}: ${de.methodKind.values.TopDown}`);
 }
 

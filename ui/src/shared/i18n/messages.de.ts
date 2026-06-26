@@ -335,7 +335,7 @@ export const de = {
     errorsCount: "Fehler",
     missingStepsCount: "Fehlende Schritte",
     staleHint: "Eingaben geändert — Ergebnis veraltet",
-    checklistTitle: "Projekt-Checkliste",
+    checklistTitle: "Ablauf-Checkliste",
     profileLabel: "Profil",
     welcomeTitle: "Willkommen bei Messunsicherheit",
     welcomeBody:
@@ -389,7 +389,8 @@ export const de = {
     recommendationLoadProjectDetail: "Vorhandene Projektdatei öffnen und weiterbearbeiten.",
     recommendationEngineTitle: "Engine-Verbindung prüfen",
     recommendationEngineDetail: "Ohne Engine sind Berechnung, Validierung und Export nicht verfügbar.",
-    recommendationNextStepDetail: "Dieser Schritt blockiert den nächsten belastbaren Projektstand.",
+    recommendationNextStepDetail:
+      "Öffne diesen Schritt, ergänze die fehlenden Angaben und fahre danach mit der Berechnung fort.",
     recommendationWarningsTitle: "Warnungen prüfen",
     recommendationWarningsDetail: (count: number) =>
       count === 1
@@ -424,7 +425,7 @@ export const de = {
   },
   project: {
     title: "Projekt",
-    subtitle: "Laden, speichern und Stammdaten pflegen.",
+    subtitle: "Projekt öffnen oder erstellen und die Stammdaten für alle folgenden Schritte pflegen.",
     load: "Projekt laden",
     loadAction: "Laden",
     loading: "Lädt …",
@@ -471,9 +472,32 @@ export const de = {
     title: "Neues Projekt",
     subtitle: "Geführt in sechs Schritten zum Projektentwurf.",
     step: (n: number) => `Schritt ${n}`,
-    progressLabel: "Wizard-Fortschritt",
+    progressLabel: "Fortschritt im Projektassistenten",
     templateTitle: "Projektvorlage",
     templateHint: "Die Vorlage legt nur Struktur und Modi fest; Ergebnisse kommen von der Engine.",
+    templates: {
+      "demo-synthetic": {
+        name: "Demoprojekt (synthetisch)",
+        summary:
+          "Vollständig befülltes Beispiel: Präzision, Bias mit Korrektur, Zusatzkomponenten.",
+      },
+      "iso-11352-standard": {
+        name: "ISO 11352 Standard",
+        summary: "Einzelwerte, keine Biasdaten, Profil iso-11352-2025.",
+      },
+      "nordtest-single-reference": {
+        name: "Nordtest Einzelreferenz",
+        summary: "Einzelwerte und eine Referenzmessung.",
+      },
+      "multiple-reference": {
+        name: "Mehrere Referenzen",
+        summary: "Einzelwerte und mehrere Referenzniveaus.",
+      },
+      empty: {
+        name: "Leeres Projekt",
+        summary: "Nur die Engine-Pflichtstruktur, ohne fachliche Werte.",
+      },
+    },
     stepNames: {
       info: "Projektinformationen",
       precisionMode: "Präzisionsmodus",
@@ -484,9 +508,9 @@ export const de = {
     },
     missingFieldsTitle: "Strukturelle Pflichtfelder fehlen",
     precisionModeTitle: "Präzisionsmodus wählen",
-    precisionModeLabel: "Präzisionsmodus im Wizard",
+    precisionModeLabel: "Präzisionsmodus im Projektassistenten",
     biasModeTitle: "Biasmodus wählen",
-    biasModeLabel: "Biasmodus im Wizard",
+    biasModeLabel: "Biasmodus im Projektassistenten",
     finishTitle: "Zur Berechnungsseite wechseln",
     finishHint: "Das Projekt liegt im lokalen Entwurf. Die nächste Aktion startet noch keine Berechnung.",
     finishAction: "Zur Berechnungsseite wechseln",
@@ -510,11 +534,11 @@ export const de = {
   } as Record<string, string>,
   precision: {
     title: "Präzision",
-    subtitle: "Wiederhol-/Laborpräzision als Datengrundlage.",
+    subtitle: "Streuungsdaten erfassen: Einzelwerte, Gruppen oder Spannweiten passend zum Modus.",
   },
   bias: {
     title: "Bias / Referenz",
-    subtitle: "Referenzen/CRM, Korrekturmodus, Zusatzkomponenten.",
+    subtitle: "Referenzdaten, Korrekturmodus und zusätzliche Unsicherheitsbeiträge erfassen.",
   },
   components: {
     title: "Zusatzkomponenten",
@@ -551,7 +575,7 @@ export const de = {
       rangeNameAria: (n: number) => `Spannweite ${n} Name`,
       rangeAria: (n: number) => `Spannweite ${n}`,
       rangeCountAria: (n: number) => `Spannweite ${n} n`,
-      noteNoReplicates: "Keine Replikate erfasst.",
+      noteNoReplicates: "Keine Wiederholmessungen erfasst.",
       noteGroupsUnnamed: "Gruppen ohne Namen sind strukturell unvollständig.",
       noteRangesPositive: "Spannweiten brauchen eine positive Anzahl n.",
     },
@@ -573,7 +597,7 @@ export const de = {
       referenceValueAria: (n: number) => `Referenz ${n} Referenzwert`,
       uRefAria: (n: number) => `Referenz ${n} u_ref`,
       unitAriaRow: (n: number) => `Referenz ${n} Einheit`,
-      noteSingleOne: "SingleReference sollte strukturell genau eine Referenz enthalten.",
+      noteSingleOne: "Einzelreferenz sollte strukturell genau eine Referenz enthalten.",
       noteRequired: "Für den gewählten Modus sind Referenzmessungen zu erfassen.",
       noteUnnamed: "Referenzen ohne Namen sind strukturell unvollständig.",
       noteNoObserved: "Referenzen ohne beobachtete Werte sind strukturell unvollständig.",
@@ -604,7 +628,7 @@ export const de = {
   },
   calculation: {
     title: "Berechnung",
-    subtitle: "Berechnung über die Engine ausführen.",
+    subtitle: "Projekt prüfen und die Engine-Berechnung starten; danach stehen Ergebnis und Rechenweg bereit.",
     notCalculated: "Noch nicht berechnet",
     notCalculatedHint:
       "Die Eingabedaten liegen lokal im Projektentwurf. Ergebnisse entstehen erst nach einer Engine-Berechnung.",
@@ -615,7 +639,7 @@ export const de = {
     resultReceived: (profile: string) => `Ergebnis erhalten (Profil: ${profile}).`,
     showTrace: "Rechenweg anzeigen",
     noProjectTitle: "Kein Projekt geladen",
-    noProjectHint: "Lade zuerst auf der Projekt-Seite ein Projekt.",
+    noProjectHint: "Lege zuerst ein Projekt an oder lade eine vorhandene Projektdatei.",
     toProject: "Zur Projekt-Seite",
     combined: "Kombinierte Standardunsicherheit",
     expanded: "Erweiterte Unsicherheit",
@@ -651,7 +675,7 @@ export const de = {
   },
   validation: {
     title: "Validierung",
-    subtitle: "Inline- und Referenzvalidierung über die Engine ausführen.",
+    subtitle: "Projekt intern prüfen; optional zusätzlich Referenzfälle aus einem Ordner vergleichen.",
     referenceDir: "Referenzverzeichnis (optional)",
     referenceDirHint: "Ohne Verzeichnis läuft nur die Inline-Validierung des geladenen Projekts.",
     run: "Validierung ausführen",
@@ -684,7 +708,7 @@ export const de = {
   },
   export: {
     title: "Export",
-    subtitle: "Auditbericht als JSON / PDF / CSV — erzeugt von der Engine.",
+    subtitle: "Bericht aus dem berechneten Projekt erzeugen; vorher Rechenweg und Zielpfad prüfen.",
     currentTitle: "Aktuelles Projekt & Ergebnis",
     exportTitle: "Bericht exportieren",
     format: "Format",
@@ -917,13 +941,13 @@ export const de = {
       "precision.too-few-values":
         "Präzisionsseite öffnen und mehr passende Replikate, Gruppenwerte oder Spannweiten erfassen. Falls nur weniger Daten fachlich verfügbar sind, im Bericht begründen.",
       "precision.invalid-data":
-        "Präzisionsmodus und Tabellenstruktur prüfen: Replicates brauchen Einzelwerte, PooledGroups Gruppenwerte, Ranges positive Spannweiten und n.",
+        "Präzisionsmodus und Tabellenstruktur prüfen: Einzelwerte brauchen Messwerte, gepoolte Gruppen brauchen Gruppenwerte, Spannweiten brauchen positive Spannweiten und n.",
       "precision.range-factor-missing":
-        "Ranges prüfen: Für die angegebene Wiederholungszahl n muss im Profil ein d2-Faktor vorhanden sein. Anderes n wählen oder Profil fachlich ergänzen.",
+        "Spannweiten prüfen: Für die angegebene Wiederholungszahl n muss im Profil ein d2-Faktor vorhanden sein. Anderes n wählen oder Profil fachlich ergänzen.",
       "precision.unit-mismatch":
         "Einheit auf Projekt- und Präzisionsseite angleichen oder Daten vor dem Eintragen fachlich umrechnen; die UI rechnet keine Einheiten um.",
       "bias.no-data":
-        "Bias-Seite prüfen: Wenn Richtigkeitsdaten fachlich verfügbar sind, passenden Modus wählen und Referenzen erfassen; sonst None bewusst dokumentieren.",
+        "Bias-Seite prüfen: Wenn Richtigkeitsdaten fachlich verfügbar sind, passenden Modus wählen und Referenzen erfassen; sonst „Keine Biasdaten“ bewusst dokumentieren.",
       "bias.too-few-values":
         "Weitere beobachtete Werte zu den Referenzen erfassen oder im Bericht begründen, warum weniger Biasdaten belastbar sind.",
       "bias.invalid-data":
@@ -953,7 +977,7 @@ export const de = {
       title: "Projekt-Stammdaten",
       body: {
         intro:
-          "Die Stammdaten beschreiben, wofür die Messunsicherheitsbetrachtung gilt. Sie steuern die Dokumentation und die Zuordnung der Eingabedaten, berechnen aber keine Ergebnisse im Frontend.",
+          "Beginne hier: Die Stammdaten beschreiben, wofür die Messunsicherheitsbetrachtung gilt. Sie steuern Dokumentation und Datenzuordnung; Ergebnisse entstehen erst später in der Engine.",
         sections: [
           {
             title: "Datenquelle",
@@ -978,20 +1002,20 @@ export const de = {
       title: "Was muss ich hier eintragen?",
       body: {
         intro:
-          "Präzisionsdaten beschreiben die Streuung des Messverfahrens unter den Bedingungen, die für Routineergebnisse gelten. Die UI sammelt nur Werte; die Engine entscheidet über Auswertung und Warnungen.",
+          "Trage hier die Streuungsdaten des Verfahrens ein. Wähle den Modus nach der Datenquelle; die UI speichert Eingaben, die Engine wertet sie aus und meldet Warnungen.",
         sections: [
           {
             title: "Entscheidungshilfe",
             items: [
-              "Replicates: Einzelmesswerte liegen vor und gehören zu einem gemeinsamen Material oder Niveau.",
-              "PooledGroups: mehrere Serien, Tage, Niveaus oder Kontrollmaterialien sollen gemeinsam als Präzisionsbasis genutzt werden.",
-              "Ranges: nur Spannweiten aus Doppel- oder Mehrfachbestimmungen sind dokumentiert.",
+              "Einzelwerte: Einzelmesswerte liegen vor und gehören zu einem gemeinsamen Material oder Niveau.",
+              "Gepoolte Gruppen: mehrere Serien, Tage, Niveaus oder Kontrollmaterialien sollen gemeinsam als Präzisionsbasis genutzt werden.",
+              "Spannweiten: nur Spannweiten aus Doppel- oder Mehrfachbestimmungen sind dokumentiert.",
             ],
           },
           {
             title: "Typische Fehler vermeiden",
             items: [
-              "Keine Mittelwerte statt Einzelwerte in Replicates eintragen.",
+              "Keine Mittelwerte statt Einzelwerte im Modus Einzelwerte eintragen.",
               "Nur Daten verwenden, die den gesamten analytischen Prozess abdecken, wenn der Haken entsprechend gesetzt ist.",
               "Einheiten nicht mischen; die UI nimmt keine automatische Umrechnung vor.",
             ],
@@ -1000,10 +1024,10 @@ export const de = {
       },
       modes: {
         Replicates: {
-          title: "Wann Replicates?",
+          title: "Wann Einzelwerte?",
           body: {
             intro:
-              "Nutze Replicates, wenn einzelne Wiederholmessungen verfügbar sind und die Engine daraus die Präzisionsstreuung bestimmen soll.",
+              "Nutze Einzelwerte, wenn einzelne Wiederholmessungen verfügbar sind und die Engine daraus die Präzisionsstreuung bestimmen soll.",
             sections: [
               {
                 title: "Datenquelle",
@@ -1023,10 +1047,10 @@ export const de = {
           },
         },
         PooledGroups: {
-          title: "Wann PooledGroups?",
+          title: "Wann gepoolte Gruppen?",
           body: {
             intro:
-              "Nutze PooledGroups, wenn Präzisionsdaten in fachlich getrennten Gruppen vorliegen, die gemeinsam bewertet werden sollen.",
+              "Nutze gepoolte Gruppen, wenn Präzisionsdaten in fachlich getrennten Gruppen vorliegen, die gemeinsam bewertet werden sollen.",
             sections: [
               {
                 title: "Datenquelle",
@@ -1046,10 +1070,10 @@ export const de = {
           },
         },
         Ranges: {
-          title: "Wann Ranges?",
+          title: "Wann Spannweiten?",
           body: {
             intro:
-              "Nutze Ranges, wenn nur Spannweiten aus Doppel- oder Mehrfachbestimmungen dokumentiert sind.",
+              "Nutze Spannweiten, wenn nur Spannweiten aus Doppel- oder Mehrfachbestimmungen dokumentiert sind.",
             sections: [
               {
                 title: "Datenquelle",
@@ -1074,14 +1098,14 @@ export const de = {
       title: "Was muss ich hier eintragen?",
       body: {
         intro:
-          "Bias-/Referenzdaten beschreiben die Richtigkeit des Verfahrens gegenüber einem Referenzwert. Die UI sammelt Referenzwert, Referenzunsicherheit und beobachtete Messwerte; die Engine berechnet und warnt.",
+          "Trage hier ein, womit du die Richtigkeit des Verfahrens belegst. Referenzwert, Referenzunsicherheit und beobachtete Werte müssen fachlich zusammengehören und dieselbe Einheit verwenden.",
         sections: [
           {
             title: "Entscheidungshilfe",
             items: [
-              "None: keine fachlich belastbaren Biasdaten vorhanden oder Bias wird bewusst nicht angesetzt.",
-              "SingleReference: ein CRM, ein Referenzmaterial oder ein repräsentatives Niveau liegt vor.",
-              "MultipleReferences: mehrere Referenzniveaus decken den Arbeitsbereich ab.",
+              "Keine Biasdaten: keine fachlich belastbaren Biasdaten vorhanden oder Bias wird bewusst nicht angesetzt.",
+              "Einzelreferenz: ein CRM, ein Referenzmaterial oder ein repräsentatives Niveau liegt vor.",
+              "Mehrere Referenzen: mehrere Referenzniveaus decken den Arbeitsbereich ab.",
             ],
           },
           {
@@ -1096,10 +1120,10 @@ export const de = {
       },
       modes: {
         None: {
-          title: "Bias None",
+          title: "Keine Biasdaten",
           body: {
             intro:
-              "None bedeutet: Für diesen Projektstand werden keine Bias-/Richtigkeitsdaten an die Engine übergeben.",
+              "Keine Biasdaten bedeutet: Für diesen Projektstand werden keine Bias-/Richtigkeitsdaten an die Engine übergeben.",
             sections: [
               {
                 title: "Wann verwenden?",
@@ -1111,7 +1135,7 @@ export const de = {
               {
                 title: "Typische Fehler vermeiden",
                 items: [
-                  "None nicht wählen, nur weil Referenzdaten noch unbequem aufzubereiten sind.",
+                  "Diesen Modus nicht wählen, nur weil Referenzdaten noch unbequem aufzubereiten sind.",
                   "Im Bericht prüfen, ob die Engine eine fehlende Biaskomponente als Warnung ausweist.",
                 ],
               },
@@ -1119,10 +1143,10 @@ export const de = {
           },
         },
         SingleReference: {
-          title: "Wann SingleReference?",
+          title: "Wann Einzelreferenz?",
           body: {
             intro:
-              "SingleReference passt, wenn ein fachlich repräsentativer Referenzwert mit beobachteten Messwerten vorliegt.",
+              "Einzelreferenz passt, wenn ein fachlich repräsentativer Referenzwert mit beobachteten Messwerten vorliegt.",
             sections: [
               {
                 title: "Datenquelle",
@@ -1142,10 +1166,10 @@ export const de = {
           },
         },
         MultipleReferences: {
-          title: "Wann MultipleReferences?",
+          title: "Wann mehrere Referenzen?",
           body: {
             intro:
-              "MultipleReferences ist sinnvoll, wenn mehrere Referenzniveaus den relevanten Messbereich abdecken.",
+              "Mehrere Referenzen sind sinnvoll, wenn mehrere Referenzniveaus den relevanten Messbereich abdecken.",
             sections: [
               {
                 title: "Datenquelle",
@@ -1188,10 +1212,10 @@ export const de = {
           },
         },
         ExternalQualityControl: {
-          title: "Bias ExternalQualityControl",
+          title: "Bias aus externer Qualitätskontrolle",
           body: {
             intro:
-              "ExternalQualityControl passt, wenn externe QK, Ringversuche oder Eignungsprüfungen als Richtigkeitsquelle genutzt werden.",
+              "Externe Qualitätskontrolle passt, wenn externe QK, Ringversuche oder Eignungsprüfungen als Richtigkeitsquelle genutzt werden.",
             sections: [
               {
                 title: "Datenquelle",
@@ -1220,9 +1244,9 @@ export const de = {
             {
               title: "Entscheidungshilfe",
               items: [
-                "NoCorrection: Ergebnis bleibt unkorrektiert; Bias wird als Unsicherheitsbeitrag berücksichtigt.",
-                "CorrectedResult: der beobachtete Bias soll vom berichteten Ergebnis abgezogen werden.",
-                "MethodCorrection: die Methode enthält bereits eine fachlich festgelegte Korrektur.",
+                "Keine Korrektur: Ergebnis bleibt unkorrektiert; Bias wird als Unsicherheitsbeitrag berücksichtigt.",
+                "Korrigiertes Ergebnis: der beobachtete Bias soll vom berichteten Ergebnis abgezogen werden.",
+                "Methodenkorrektur: die Methode enthält bereits eine fachlich festgelegte Korrektur.",
               ],
             },
             {
@@ -1240,7 +1264,7 @@ export const de = {
       title: "Was muss ich hier eintragen?",
       body: {
         intro:
-          "Zusatzkomponenten erfassen Unsicherheitsbeiträge, die nicht bereits in Präzision oder Bias enthalten sind.",
+          "Nutze Zusatzkomponenten nur für Beiträge, die noch nicht in Präzision oder Bias enthalten sind. So vermeidest du doppelte Unsicherheitsanteile im Bericht.",
         sections: [
           {
             title: "Datenquelle",
@@ -1264,7 +1288,7 @@ export const de = {
       title: "Wie funktioniert die Berechnung?",
       body: {
         intro:
-          "Die Berechnung läuft ausschließlich in der Engine. Die UI übergibt den Projektstand, zeigt Status, Ergebnis, Budget und Warnungen an und verändert keine Engine-Texte.",
+          "Ablauf: erst Projekt, Präzision und Bias prüfen, dann berechnen. Die UI übergibt den Projektstand an die Engine und zeigt Ergebnis, Budget, Warnungen und Rechenweg unverändert an.",
         sections: [
           {
             title: "Vor dem Start prüfen",
@@ -1313,7 +1337,7 @@ export const de = {
         "Ohne Referenzverzeichnis läuft nur die Inline-Validierung. Mit Verzeichnis prüft die Engine zusätzlich Referenzfälle mit erwarteten Ergebnissen, Toleranzen und Warncodes.",
       body: {
         intro:
-          "Validierung ist eine Engine-Prüfung: Inline für das aktuelle Projekt und optional gegen gespeicherte Referenzsuiten.",
+          "Validierung prüft den aktuellen Projektstand in der Engine. Optional kann ein Referenzordner zusätzliche Testfälle mit Sollwerten, Toleranzen und Warncodes liefern.",
         sections: [
           {
             title: "Datenquelle",
@@ -1337,7 +1361,7 @@ export const de = {
       title: "Was enthält der Bericht?",
       body: {
         intro:
-          "Der Export erzeugt einen Auditbericht über die Engine. Die UI wählt Format und Zielpfad und zeigt Voraussetzungen an.",
+          "Export ist der letzte Schritt: Ein berechnetes Projekt und ein geladener Rechenweg werden von der Engine zu PDF, JSON oder CSV geschrieben.",
         sections: [
           {
             title: "Datenquelle",
@@ -1530,6 +1554,14 @@ export const de = {
       axisAbsolute: "Erweiterte Unsicherheit",
       axisRelative: "Relative Unsicherheit",
       combined: "Kombinierte Standardunsicherheit",
+      functionTitle: "Funktionsansatz",
+      functionDescription:
+        "Aus der Engine-Kurve abgeleitete Anzeige der absoluten und relativen Messunsicherheitsfunktion.",
+      absoluteFunction: "Absolute Funktion",
+      relativeFunction: "Relative Funktion",
+      functionVariable: (unit: string) => `c in ${unit}`,
+      functionConstantBadge: "konstant im Bereich",
+      functionPointsBadge: "über Stützstellen",
       crossoverShort: "Crossover",
       crossoverTitle: "Crossover-Punkt",
       crossoverDetail: (x: string, unit: string, abs: string, rel: string) =>
@@ -1546,6 +1578,17 @@ export const de = {
     Error: "Fehler",
     Info: "Info",
     Success: "Erfolg",
+    Replicates: "Einzelwerte",
+    PooledGroups: "Gepoolte Gruppen",
+    Ranges: "Spannweiten",
+    None: "Keine Biasdaten",
+    SingleReference: "Einzelreferenz",
+    MultipleReferences: "Mehrere Referenzen",
+    Recovery: "Wiederfindung",
+    ExternalQualityControl: "Externe Qualitätskontrolle",
+    NoCorrection: "Keine Korrektur",
+    CorrectedResult: "Korrigiertes Ergebnis",
+    MethodCorrection: "Methodenkorrektur",
     dummy: "Dummy",
     reference: "Referenz",
     "hand-calculated": "Handgerechnet",

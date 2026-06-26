@@ -3,6 +3,7 @@ import { CheckCircle2, Circle, CircleDashed, MinusCircle, RefreshCw } from "luci
 import { routes } from "@/app/routes";
 import { useProjectStatus } from "@/features/project/use-project-status";
 import type { ProjectStepId, StepState } from "@/features/project/project-status";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
@@ -31,7 +32,7 @@ const STATE_ICON: Record<StepState, { Icon: typeof Circle; className: string }> 
 
 export function ProjectChecklist({ className }: { className?: string }) {
   const t = useT();
-  const { steps, hasProject } = useProjectStatus();
+  const { steps, nextStep, hasProject } = useProjectStatus();
 
   if (!hasProject) return null;
 
@@ -44,14 +45,23 @@ export function ProjectChecklist({ className }: { className?: string }) {
         <ul className="space-y-1.5">
           {steps.map((step) => {
             const { Icon, className: iconClass } = STATE_ICON[step.state];
+            const isNextStep = nextStep?.id === step.id;
             return (
               <li key={step.id}>
                 <Link
                   to={STEP_ROUTES[step.id]}
-                  className="flex items-center gap-2.5 rounded-md px-1.5 py-1 text-sm transition-colors hover:bg-accent"
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-md px-1.5 py-1 text-sm transition-colors hover:bg-accent",
+                    isNextStep && "bg-primary/5 ring-1 ring-primary/25",
+                  )}
                 >
                   <Icon className={cn("size-4 shrink-0", iconClass)} aria-hidden />
                   <span className="min-w-0 flex-1 truncate">{t.steps[step.id]}</span>
+                  {isNextStep ? (
+                    <Badge variant="outline" className="hidden shrink-0 sm:inline-flex">
+                      {t.nextStep.title}
+                    </Badge>
+                  ) : null}
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {step.count != null && step.count > 0 ? `${step.count} · ` : ""}
                     {t.stepStatus[step.state]}

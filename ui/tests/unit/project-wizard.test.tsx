@@ -21,7 +21,7 @@ describe("ProjectWizard", () => {
     await screen.findByText("Projektinformationen");
     expect(screen.getByRole("button", { name: /Weiter/ })).toBeDisabled();
 
-    fireEvent.click(screen.getByRole("button", { name: /Nordtest Single Reference/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Nordtest Einzelreferenz/ }));
 
     await waitFor(() =>
       expect(useProjectStore.getState().project?.biasData.mode).toBe("SingleReference"),
@@ -37,15 +37,15 @@ describe("ProjectWizard", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: /Nordtest Single Reference/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Nordtest Einzelreferenz/ }));
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
     expect(screen.getByText("Präzisionsmodus wählen")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("radio", { name: "Ranges" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Spannweiten" }));
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
     expect(screen.getByText("Biasmodus wählen")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("radio", { name: "Recovery" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Wiederfindung" }));
     fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
     expect(screen.getAllByText("Spannweiten").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Referenzmessungen").length).toBeGreaterThan(0);

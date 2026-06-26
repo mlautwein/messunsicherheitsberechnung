@@ -27,7 +27,7 @@ export function LayoutShell() {
   return (
     <div
       data-density={density}
-      className="grid h-full grid-rows-[auto_auto_1fr_auto] bg-background text-foreground"
+      className="fixed inset-0 flex flex-col overflow-hidden bg-background text-foreground"
     >
       <a
         href="#main-content"
@@ -38,7 +38,7 @@ export function LayoutShell() {
       <Header />
       <SidecarErrorBanner />
 
-      <div className="flex min-h-0">
+      <div className="flex min-h-0 flex-1 overflow-hidden pb-8">
         <AppSidebar />
         <main
           id="main-content"
@@ -51,7 +51,7 @@ export function LayoutShell() {
         <ResultRail />
       </div>
 
-      <footer aria-label={t.shell.statusBarLabel}>
+      <footer className="fixed inset-x-0 bottom-0 z-50" aria-label={t.shell.statusBarLabel}>
         <WarningHub />
         <StatusBar />
       </footer>

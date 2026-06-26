@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useDescribeProfile } from "@/shared/hooks/use-describe-profile";
-import { useT } from "@/shared/i18n";
+import { tokenLabel, useT } from "@/shared/i18n";
 
 /**
  * Diagnose-Karte „Aktives Profil": zeigt die rein beschreibenden Profil-
@@ -11,6 +11,10 @@ import { useT } from "@/shared/i18n";
 export function ActiveProfileCard() {
   const t = useT();
   const { data, isError } = useDescribeProfile();
+  const formatTokens = (tokens: string[]) => tokens.map((token) => tokenLabel(t, token)).join(", ");
+  const methodKindLabel = data
+    ? (t.methodKind.values[data.methodKind as keyof typeof t.methodKind.values] ?? data.methodKind)
+    : "";
 
   return (
     <Card>
@@ -25,15 +29,15 @@ export function ActiveProfileCard() {
             <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[12rem_1fr]">
               <Row label={data.profileName} value={data.profileId} />
               <Row label={t.settings.profileVersion} value={data.version} />
-              <Row label={t.settings.profileMethodKind} value={data.methodKind} />
+              <Row label={t.settings.profileMethodKind} value={methodKindLabel} />
               <Row
                 label={t.settings.profilePrecisionModes}
-                value={data.supportedPrecisionModes.join(", ")}
+                value={formatTokens(data.supportedPrecisionModes)}
               />
-              <Row label={t.settings.profileBiasModes} value={data.supportedBiasModes.join(", ")} />
+              <Row label={t.settings.profileBiasModes} value={formatTokens(data.supportedBiasModes)} />
               <Row
                 label={t.settings.profileCorrectionModes}
-                value={data.supportedCorrectionModes.join(", ")}
+                value={formatTokens(data.supportedCorrectionModes)}
               />
               <Row
                 label={t.settings.profileFormulaCount}

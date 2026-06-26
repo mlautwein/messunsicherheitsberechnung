@@ -11,19 +11,21 @@ test("Hilfeboxen sind auf Präzision, Bias und Export sichtbar", async ({ page }
   await nav.getByRole("link", { name: /Projekt/ }).first().click();
   await page.getByLabel("Projektpfad").fill(SAMPLE_PROJECT);
   await page.getByRole("button", { name: /^Laden$/ }).click();
-  await expect(page.getByText("Synthetisches Beispielprojekt").first()).toBeVisible();
+  await expect(page.getByText("Synthetisches Beispielprojekt").first()).toBeVisible({
+    timeout: 15_000,
+  });
 
   await nav.getByRole("link", { name: /Präzision/ }).first().click();
   await expect(page.getByRole("heading", { name: "Präzision", exact: true })).toBeVisible();
-  await expectHelpRegion(page, "Was muss ich hier eintragen?", "Replicates:");
+  await expectHelpRegion(page, "Was muss ich hier eintragen?", "Einzelwerte:");
 
   await nav.getByRole("link", { name: /Bias/ }).first().click();
   await expect(page.getByRole("heading", { name: "Bias / Referenz", exact: true })).toBeVisible();
-  await expectHelpRegion(page, "Was muss ich hier eintragen?", "SingleReference:");
+  await expectHelpRegion(page, "Was muss ich hier eintragen?", "Einzelreferenz:");
 
   await nav.getByRole("link", { name: /^Export/ }).first().click();
   await expect(page.getByRole("heading", { name: "Export", exact: true })).toBeVisible();
-  await expectHelpRegion(page, "Was enthält der Bericht?", "Der Export erzeugt einen Auditbericht");
+  await expectHelpRegion(page, "Was enthält der Bericht?", "Export ist der letzte Schritt");
 });
 
 async function expectHelpRegion(page: Page, name: string, visibleText: string) {

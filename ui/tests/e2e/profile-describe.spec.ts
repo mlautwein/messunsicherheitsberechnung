@@ -14,6 +14,6 @@ test("Einstellungen zeigen das aktive Profil aus profiles:describe", async ({ pa
 
   // Aus der Engine geladene Metadaten erscheinen (Version, Methodik, Modi).
   await expect(page.getByText("2025.1")).toBeVisible();
-  await expect(page.getByText("TopDown")).toBeVisible();
-  await expect(page.getByText(/Replicates/)).toBeVisible();
+  await expect(page.getByText("Top-down")).toBeVisible();
+  await expect(page.getByText(/Einzelwerte/)).toBeVisible();
 });

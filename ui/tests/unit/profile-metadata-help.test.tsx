@@ -68,7 +68,8 @@ describe("Profil-Metadaten ergaenzen die UI-Hilfe (mit Endpunkt)", () => {
 
     await waitFor(() => expect(screen.getByText(meta.profileName)).toBeInTheDocument());
     expect(screen.getByText(meta.version)).toBeInTheDocument();
-    expect(screen.getByText("TopDown")).toBeInTheDocument();
+    expect(screen.getByText("Top-down")).toBeInTheDocument();
+    expect(screen.getByText(/Einzelwerte/)).toBeInTheDocument();
     expect(screen.getByText(String(meta.formulaMetadata.length))).toBeInTheDocument();
   });
 });

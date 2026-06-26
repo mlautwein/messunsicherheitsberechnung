@@ -7,17 +7,17 @@ test("Neues Projekt erstellen -> Wizard durchlaufen -> Berechnungsseite", async 
   await page.getByRole("link", { name: /Neues Projekt/ }).click();
   await expect(page.getByRole("heading", { name: "Neues Projekt" })).toBeVisible();
 
-  await page.getByRole("button", { name: /Nordtest Single Reference/ }).click();
+  await page.getByRole("button", { name: /Nordtest Einzelreferenz/ }).click();
   await page.getByLabel("Projektname").fill("E2E Wizard Projekt");
   await page.getByLabel("Autor").fill("Playwright");
 
   await page.getByRole("button", { name: /Weiter/ }).click();
   await expect(page.getByText("Präzisionsmodus wählen")).toBeVisible();
-  await page.getByRole("radio", { name: "Replicates" }).click();
+  await page.getByRole("radio", { name: "Einzelwerte" }).click();
 
   await page.getByRole("button", { name: /Weiter/ }).click();
   await expect(page.getByText("Biasmodus wählen")).toBeVisible();
-  await page.getByRole("radio", { name: "SingleReference" }).click();
+  await page.getByRole("radio", { name: "Einzelreferenz" }).click();
 
   await page.getByRole("button", { name: /Weiter/ }).click();
   await expect(page.getByRole("heading", { name: "Wiederholmessungen" })).toBeVisible();

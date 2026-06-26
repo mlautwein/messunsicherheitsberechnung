@@ -91,7 +91,7 @@ describe("BiasDataEditor", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("radio", { name: "CorrectedResult" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Korrigiertes Ergebnis" }));
     fireEvent.click(screen.getByRole("button", { name: /Referenz hinzufügen/ }));
 
     const observed = screen.getByLabelText("Referenz 1 beobachtete Werte");
@@ -107,7 +107,7 @@ describe("BiasDataEditor", () => {
     fireEvent.blur(refUncertainty);
 
     expect(screen.getByText("n beobachtete Werte = 3")).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "CorrectedResult" })).toHaveAttribute(
+    expect(screen.getByRole("radio", { name: "Korrigiertes Ergebnis" })).toHaveAttribute(
       "aria-checked",
       "true",
     );
